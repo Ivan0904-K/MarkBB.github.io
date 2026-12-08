@@ -3,614 +3,685 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Марк & Бальжин | Слайды Вечности</title>
+<title>Марк Соколов: Хроники мажора</title>
 <style>
-  /* =========================================
-     БАЗОВЫЕ НАСТРОЙКИ
-     ========================================= */
-  :root {
-    --bg-dark: #05050A;
-    --gold: #D4AF37;
-    --gold-light: #F3E5AB;
-    --gold-dark: #AA7C11;
-    --ruby: #800020;
-    --ruby-light: #B22222;
-    --text-main: #EAEAEA;
-    --text-muted: #9E9E9E;
-    --font-display: 'Playfair Display', serif;
-    --font-body: 'Montserrat', sans-serif;
-  }
+  @import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700&family=Share+Tech+Mono&display=swap');
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; overflow: hidden; background: var(--bg-dark); color: var(--text-main); font-family: var(--font-body); }
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
 
-  /* =========================================
-     ФОНОВЫЕ ЭФФЕКТЫ
-     ========================================= */
-  .glow-bg {
-    position: fixed; width: 100vw; height: 100vh; z-index: 0;
-    background: 
-      radial-gradient(circle at 15% 50%, rgba(128, 0, 32, 0.15), transparent 40%),
-      radial-gradient(circle at 85% 30%, rgba(212, 175, 55, 0.1), transparent 40%),
-      radial-gradient(circle at 50% 80%, rgba(128, 0, 32, 0.1), transparent 50%);
-    filter: blur(40px); animation: breathe 15s ease-in-out infinite alternate;
-    pointer-events: none;
-  }
-  @keyframes breathe {
-    0% { transform: scale(1); opacity: 0.8; }
-    100% { transform: scale(1.1); opacity: 1; }
-  }
-
-  #particle-canvas {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none;
-  }
-
-  /* =========================================
-     КОНТЕЙНЕР СЛАЙДОВ
-     ========================================= */
-  .slides-wrapper {
-    position: relative; width: 100vw; height: 100vh; z-index: 10;
-    overflow: hidden;
-  }
-
-  .slide {
-    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-    display: flex; flex-direction: column; justify-content: center; align-items: center;
-    padding: 40px 20px; text-align: center;
-    opacity: 0; visibility: hidden;
-    transform: scale(0.95) translateY(20px);
-    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.8s;
-    z-index: 1;
-  }
-
-  .slide.active {
-    opacity: 1; visibility: visible;
-    transform: scale(1) translateY(0);
-    z-index: 10;
-  }
-
-  .slide.prev {
-    opacity: 0; visibility: hidden;
-    transform: scale(1.05) translateY(-20px);
-  }
-
-  /* =========================================
-     СТИЛИ ТЕКСТА
-     ========================================= */
-  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: 2px; }
-  
-  .gold-text {
-    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
-  }
-  
-  .section-title { font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 15px; }
-  .section-subtitle { color: var(--gold-dark); font-size: 1rem; text-transform: uppercase; letter-spacing: 4px; margin-bottom: 30px; }
-
-  /* =========================================
-     СЛАЙД 1: ГЛАВНЫЙ
-     ========================================= */
-  .hero h1 { font-size: clamp(3rem, 9vw, 7rem); line-height: 1.1; margin-bottom: 20px; text-transform: uppercase; }
-  .hero .ampersand { font-size: 0.7em; color: var(--ruby-light); display: inline-block; animation: heartbeat 2s infinite; }
-  @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
-  .hero p { font-size: 1.1rem; color: var(--text-muted); letter-spacing: 3px; max-width: 600px; margin: 0 auto; text-transform: uppercase; }
-
-  /* =========================================
-     СЛАЙД 2: МАНИФЕСТ
-     ========================================= */
-  .manifest-container { max-width: 900px; margin: 0 auto; position: relative; }
-  .quote-mark { font-family: var(--font-display); font-size: 8rem; color: rgba(212, 175, 55, 0.1); position: absolute; top: -60px; left: -20px; line-height: 1; }
-  .manifest-text { font-size: clamp(1rem, 2vw, 1.3rem); line-height: 1.8; text-align: justify; font-family: var(--font-display); font-style: italic; color: var(--gold-light); }
-  .manifest-text p { margin-bottom: 20px; }
-  .manifest-highlight { color: var(--gold); font-weight: bold; }
-
-  /* =========================================
-     СЛАЙД 3: ПРАВИЛА (Сетка)
-     ========================================= */
-  .rules-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;
-    max-width: 1000px; margin: 0 auto; text-align: left;
-  }
-  .rule-card {
-    background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(212, 175, 55, 0.2);
-    border-radius: 8px; padding: 25px; position: relative; overflow: hidden;
-    transition: all 0.4s ease; backdrop-filter: blur(10px);
-  }
-  .rule-card:hover { transform: translateY(-5px); border-color: rgba(212, 175, 55, 0.6); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(212, 175, 55, 0.1); }
-  .rule-number { font-size: 2rem; font-family: var(--font-display); color: rgba(212, 175, 55, 0.3); position: absolute; top: 15px; right: 20px; }
-  .rule-card h3 { font-size: 1.2rem; color: var(--gold); margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(212, 175, 55, 0.2); }
-  .rule-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
-
-  /* =========================================
-     СЛАЙД 4: ШКАЛА
-     ========================================= */
-  .reliability-container { max-width: 700px; margin: 0 auto; text-align: center; width: 100%; }
-  .meter-percent { font-size: 4rem; font-family: var(--font-display); color: var(--gold); margin-bottom: 15px; }
-  .meter-bg { width: 100%; height: 15px; background: rgba(255, 255, 255, 0.05); border-radius: 10px; border: 1px solid rgba(212, 175, 55, 0.2); overflow: hidden; }
-  .meter-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light)); box-shadow: 0 0 20px var(--gold); transition: width 1.5s ease-in-out; border-radius: 10px; }
-  .meter-labels { display: flex; justify-content: space-between; margin-top: 15px; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; }
-
-  /* =========================================
-     СЛАЙД 5: СВИТОК О БРАКЕ
-     ========================================= */
-  .scroll-paper {
-    background: linear-gradient(to bottom, #fdfbf7, #f4f1ea);
-    max-width: 800px; width: 100%; padding: 50px 40px; border-radius: 4px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(212, 175, 55, 0.15);
-    position: relative; color: #2c2c2c; text-align: left;
-  }
-  .scroll-paper::before, .scroll-paper::after { content: ''; position: absolute; width: 30px; height: 30px; border: 2px solid var(--gold-dark); opacity: 0.5; }
-  .scroll-paper::before { top: 15px; left: 15px; border-right: none; border-bottom: none; }
-  .scroll-paper::after { bottom: 15px; right: 15px; border-left: none; border-top: none; }
-  .marriage-title { font-size: clamp(1.5rem, 4vw, 2.5rem); text-align: center; color: var(--ruby); margin-bottom: 25px; border-bottom: 2px solid rgba(128, 0, 32, 0.2); padding-bottom: 15px; }
-  .marriage-text { font-family: var(--font-display); font-size: 1rem; line-height: 1.8; text-align: justify; margin-bottom: 20px; }
-  .marriage-oath { font-family: var(--font-display); font-size: 1.1rem; font-style: italic; text-align: center; margin: 25px 0; padding: 20px; background: rgba(212, 175, 55, 0.05); border-left: 3px solid var(--gold); color: var(--ruby); }
-  .signatures { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 20px; border-top: 1px dashed rgba(0, 0, 0, 0.2); font-family: var(--font-display); font-size: 1rem; color: var(--gold-dark); }
-
-  /* =========================================
-     СЛАЙД 6: ФИНАЛ
-     ========================================= */
-  .final-btn {
-    padding: 15px 40px; background: transparent; border: 1px solid var(--gold);
-    color: var(--gold); font-family: var(--font-display); font-size: 1.1rem;
-    text-transform: uppercase; letter-spacing: 2px; cursor: pointer;
-    position: relative; overflow: hidden; transition: all 0.4s ease; margin-top: 20px;
-  }
-  .final-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: var(--gold); transition: left 0.4s ease; z-index: -1; }
-  .final-btn:hover { color: var(--bg-dark); box-shadow: 0 0 30px rgba(212, 175, 55, 0.4); }
-  .final-btn:hover::before { left: 0; }
-
-  /* =========================================
-     СТРЕЛКИ И ИНДИКАТОРЫ
-     ========================================= */
-  .nav-btn {
-    position: fixed; top: 50%; transform: translateY(-50%);
-    width: 60px; height: 60px; border-radius: 50%;
-    border: 1px solid rgba(212, 175, 55, 0.3); background: rgba(0, 0, 0, 0.5);
-    color: var(--gold); font-size: 1.5rem; cursor: pointer; z-index: 100;
-    transition: all 0.3s; display: flex; align-items: center; justify-content: center;
-    backdrop-filter: blur(5px);
-  }
-  .nav-btn:hover { background: rgba(212, 175, 55, 0.2); border-color: var(--gold); box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); }
-  .nav-btn:disabled { opacity: 0.1; cursor: not-allowed; }
-  .nav-btn.left { left: 20px; }
-  .nav-btn.right { right: 20px; }
-
-  .dots { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; z-index: 100; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(212, 175, 55, 0.3); cursor: pointer; transition: all 0.3s; }
-  .dot.active { background: var(--gold); box-shadow: 0 0 15px var(--gold); transform: scale(1.3); }
-
-  /* =========================================
-     ЭФФЕКТ ПЕРЕХОДА (ЗОЛОТАЯ ВСПЫШКА)
-     ========================================= */
-  .flash-overlay {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: radial-gradient(circle at center, rgba(243, 229, 171, 1), rgba(212, 175, 55, 0.8), transparent 60%);
-    z-index: 9999; pointer-events: none; opacity: 0;
-    mix-blend-mode: screen;
-  }
-  .flash-overlay.fire {
-    animation: flashAnim 0.8s ease-out forwards;
-  }
-  @keyframes flashAnim {
-    0% { opacity: 1; transform: scale(0.5); }
-    100% { opacity: 0; transform: scale(2); }
-  }
-
-  /* Золотые искры при переходе */
-  .spark {
-    position: fixed; width: 5px; height: 5px; background: var(--gold-light);
-    border-radius: 50%; pointer-events: none; z-index: 10000;
-    box-shadow: 0 0 10px var(--gold);
-  }
-
-  /* =========================================
-     БЕЙДЖИКИ "+18"
-     ========================================= */
-  .badge-18 {
-    position: fixed;
-    background: linear-gradient(135deg, #ff416c, #ff4b2b);
-    color: #fff;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 900;
-    font-size: 1.5rem;
-    padding: 5px 15px;
-    border-radius: 30px;
-    box-shadow: 0 0 20px rgba(255, 65, 108, 0.8), inset 0 0 10px rgba(255,255,255,0.5);
-    pointer-events: none;
-    z-index: 10001;
-    text-shadow: 0 2px 5px rgba(0,0,0,0.5);
-    border: 2px solid #fff;
+  body {
+    background-color: #0a0a0c;
+    color: #d1d5db;
+    font-family: 'Roboto Condensed', sans-serif;
+    min-height: 100vh;
     display: flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+    transition: background 1s ease;
   }
 
-  /* Адаптив */
-  @media (max-width: 768px) {
-    .nav-btn { width: 45px; height: 45px; font-size: 1.2rem; }
-    .nav-btn.left { left: 10px; }
-    .nav-btn.right { right: 10px; }
-    .scroll-paper { padding: 30px 20px; }
-    .signatures { flex-direction: column; gap: 10px; text-align: center; }
-    .rules-grid { grid-template-columns: 1fr; }
+  /* Динамический фон для разных стадий игры */
+  body.bg-school { background: radial-gradient(circle at 50% 50%, rgba(30, 30, 40, 0.9) 0%, #050505 100%); }
+  body.bg-love { background: radial-gradient(circle at 50% 50%, rgba(50, 15, 25, 0.9) 0%, #050505 100%); }
+  body.bg-work { background: radial-gradient(circle at 50% 50%, rgba(15, 30, 40, 0.9) 0%, #050505 100%); }
+  body.bg-danger { background: radial-gradient(circle at 50% 50%, rgba(50, 10, 10, 0.9) 0%, #050505 100%); }
+
+  body::after {
+    content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    z-index: 100; background-size: 100% 2px, 3px 100%; pointer-events: none; opacity: 0.3;
   }
+
+  /* Красная пульсирующая полоса снизу */
+  .bottom-pulse {
+    position: fixed; bottom: 0; left: 0; width: 100%; height: 4px;
+    background: #ef4444; z-index: 50;
+    box-shadow: 0 0 20px #ef4444, 0 0 40px #ef4444;
+    animation: pulseBar 2s infinite alternate;
+  }
+
+  @keyframes pulseBar {
+    0% { opacity: 0.5; height: 2px; }
+    100% { opacity: 1; height: 6px; }
+  }
+
+  #game-container {
+    width: 100%; max-width: 1000px; padding: 40px; position: relative; z-index: 10;
+    background: rgba(15, 10, 10, 0.85); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), inset 0 0 20px rgba(239, 68, 68, 0.05);
+    transition: box-shadow 0.3s ease;
+  }
+
+  #game-container.flash {
+    box-shadow: 0 0 100px rgba(239, 68, 68, 0.6), inset 0 0 40px rgba(239, 68, 68, 0.2);
+  }
+
+  .hud {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #ef4444; padding-bottom: 15px; margin-bottom: 25px;
+  }
+
+  .hud h1 { font-size: 2rem; text-transform: uppercase; color: #fff; letter-spacing: 2px; text-shadow: 0 0 10px rgba(239,68,68,0.5); }
+  .hud .status { font-family: 'Share Tech Mono', monospace; color: #ef4444; font-size: 1rem; text-align: right; letter-spacing: 1px; }
+
+  .stats-panel {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px;
+    background: rgba(0,0,0,0.5); padding: 15px 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);
+  }
+  .stat-item { text-align: center; position: relative; }
+  .stat-label { 
+    font-size: 0.85rem; color: #9ca3af; text-transform: uppercase; 
+    margin-bottom: 8px; letter-spacing: 1px; display: flex; 
+    justify-content: center; align-items: center; gap: 8px;
+  }
+  .stat-number {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem; font-weight: bold;
+    background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px;
+    transition: transform 0.2s;
+  }
+  .stat-number.bump { transform: scale(1.3); color: #fff !important; }
+  
+  .stat-bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
+  .stat-bar-fill { height: 100%; width: 0%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+  
+  .stat-study .stat-bar-fill { background: #3b82f6; box-shadow: 0 0 12px #3b82f6; }
+  .stat-study .stat-number { color: #3b82f6; }
+  .stat-gaming .stat-bar-fill { background: #10b981; box-shadow: 0 0 12px #10b981; }
+  .stat-gaming .stat-number { color: #10b981; }
+  .stat-love .stat-bar-fill { background: #ec4899; box-shadow: 0 0 12px #ec4899; }
+  .stat-love .stat-number { color: #ec4899; }
+  .stat-rep .stat-bar-fill { background: #eab308; box-shadow: 0 0 12px #eab308; }
+  .stat-rep .stat-number { color: #eab308; }
+
+  .story-text {
+    font-size: 1.3rem; line-height: 1.8; margin-bottom: 35px; min-height: 180px; font-weight: 300;
+    opacity: 0; transform: translateY(15px); transition: all 0.6s ease;
+    color: #e5e7eb;
+  }
+  .story-text.fade-in { opacity: 1; transform: translateY(0); }
+  .story-text p { margin-bottom: 15px; }
+  .story-text .highlight { color: #ef4444; font-weight: 700; }
+  .story-text .teacher { color: #3b82f6; font-weight: 700; }
+  .story-text .love-highlight { color: #ec4899; font-weight: 700; }
+
+  .choices { display: flex; flex-direction: column; gap: 15px; opacity: 0; transition: opacity 0.6s; }
+  .choice-btn {
+    background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #e5e7eb; padding: 18px 25px; font-size: 1.1rem; text-align: left; cursor: pointer;
+    position: relative; overflow: hidden; transition: all 0.3s ease; font-family: inherit;
+    border-radius: 6px; line-height: 1.4;
+  }
+  .choice-btn::before {
+    content: '>'; margin-right: 15px; color: #ef4444; font-weight: bold;
+    opacity: 0; transform: translateX(-10px); transition: all 0.3s;
+  }
+  .choice-btn:hover {
+    background: rgba(239, 68, 68, 0.1); border-color: #ef4444; padding-left: 35px;
+    box-shadow: 0 0 25px rgba(239, 68, 68, 0.2);
+  }
+  .choice-btn:hover::before { opacity: 1; transform: translateX(0); }
+
+  .restart-btn {
+    margin-top: 30px; background: transparent; border: 1px solid #ef4444; color: #ef4444;
+    padding: 14px 40px; font-family: 'Share Tech Mono', monospace; font-size: 1rem;
+    cursor: pointer; transition: all 0.3s; display: none; text-transform: uppercase;
+    margin-left: auto; margin-right: auto; border-radius: 4px;
+  }
+  .restart-btn:hover { background: #ef4444; color: #000; box-shadow: 0 0 30px rgba(239, 68, 68, 0.5); }
+
+  .ending-screen { text-align: center; animation: fadeIn 1.5s ease; }
+  .ending-screen h2 { color: #ef4444; font-size: 2.5rem; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 3px; }
+  .ending-screen p { font-size: 1.3rem; line-height: 1.8; color: #9ca3af; margin-bottom: 20px; text-align: left; }
+  .ending-tag { display: inline-block; padding: 8px 20px; background: rgba(239,68,68,0.2); border: 1px solid #ef4444; border-radius: 20px; font-size: 1rem; color: #ef4444; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 1px; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 </head>
-<body>
+<body class="bg-school">
 
-<div class="glow-bg"></div>
-<canvas id="particle-canvas"></canvas>
+<div class="bottom-pulse"></div>
 
-<!-- ЭФФЕКТ ВСПЫШКИ -->
-<div class="flash-overlay" id="flashEffect"></div>
+<div id="game-container">
+  <div class="hud">
+    <h1>Марк Соколов</h1>
+    <div class="status" id="chapterStatus">15 ЛЕТ | ГЛАВА 1</div>
+  </div>
 
-<!-- КОНТЕЙНЕР СЛАЙДОВ -->
-<div class="slides-wrapper">
-
-  <!-- СЛАЙД 1: ГЛАВНЫЙ -->
-  <section class="slide active hero">
-    <h1>
-      <span class="gold-text">Марк</span>
-      <span class="ampersand">&</span>
-      <span class="gold-text">Бальжин</span>
-    </h1>
-    <p>Идеальная пара. Крепкое слово. Вечная надежность.</p>
-  </section>
-
-  <!-- СЛАЙД 2: МАНИФЕСТ -->
-  <section class="slide">
-    <div class="manifest-container">
-      <div class="quote-mark">“</div>
-      <h2 class="section-title gold-text" style="text-align: center; margin-bottom: 30px;">Манифест</h2>
-      <div class="manifest-text">
-        <p>В мире, где обещания разбрасываются так же легко, как осенние листья, <span class="manifest-highlight">Марк и Бальжин</span> представляют собой нечто совершенно иное. Их союз — это не просто романтическая история. Это фундаментальная крепость, построенная на нерушимом слове и абсолютном доверии.</p>
-        <p>Понятие <span class="manifest-highlight">«надежность»</span> обретает истинный смысл, когда смотришь на них. Это не пустые обещания. Это ежедневный, осознанный выбор быть рядом. Их слово имеет вес золота, а их отношения — это стальной канат, который невозможно разорвать.</p>
-      </div>
+  <div class="stats-panel">
+    <div class="stat-item stat-study">
+      <div class="stat-label">Учеба <span class="stat-number" id="num-study">0</span></div>
+      <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-study"></div></div>
     </div>
-  </section>
-
-  <!-- СЛАЙД 3: ПРАВИЛА -->
-  <section class="slide">
-    <div style="width: 100%; max-width: 1000px;">
-      <h2 class="section-title gold-text">Столпы Их Союза</h2>
-      <p class="section-subtitle">Фундамент настоящей любви</p>
-      
-      <div class="rules-grid">
-        <div class="rule-card">
-          <div class="rule-number">01</div>
-          <h3>Нерушимое Слово</h3>
-          <p>Если они что-то пообещали друг другу, это будет выполнено при любых обстоятельствах. Их слово — это закон.</p>
-        </div>
-        <div class="rule-card">
-          <div class="rule-number">02</div>
-          <h3>Абсолютная Безопасность</h3>
-          <p>Они создали безопасное пространство, где можно быть уязвимым и настоящим без страха осуждения.</p>
-        </div>
-        <div class="rule-card">
-          <div class="rule-number">03</div>
-          <h3>Вместе в любую бурю</h3>
-          <p>Трудности не разлучают их, а закаляют. Проблемы — это задача, которую они решают сообща.</p>
-        </div>
-        <div class="rule-card">
-          <div class="rule-number">04</div>
-          <h3>Осознанный Выбор</h3>
-          <p>Каждое утро они просыпаются и снова выбирают друг друга. Это глубокое решение любить и оберегать.</p>
-        </div>
-      </div>
+    <div class="stat-item stat-gaming">
+      <div class="stat-label">Киберспорт <span class="stat-number" id="num-gaming">0</span></div>
+      <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-gaming"></div></div>
     </div>
-  </section>
-
-  <!-- СЛАЙД 4: ШКАЛА -->
-  <section class="slide">
-    <div class="reliability-container">
-      <h2 class="section-title gold-text">Уровень Надежности</h2>
-      <p class="section-subtitle">Научно доказанный факт</p>
-      
-      <div class="meter-percent">100%</div>
-      <div class="meter-bg">
-        <div class="meter-fill" id="meter-fill"></div>
-      </div>
-      <div class="meter-labels">
-        <span>Сомнение</span>
-        <span>Уверенность</span>
-        <span>Вечность</span>
-      </div>
+    <div class="stat-item stat-love">
+      <div class="stat-label">Отношения <span class="stat-number" id="num-love">0</span></div>
+      <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-love"></div></div>
     </div>
-  </section>
-
-  <!-- СЛАЙД 5: СВИТОК О БРАКЕ -->
-  <section class="slide">
-    <div class="scroll-paper">
-      <h2 class="marriage-title">Заключение о Вечном Союзе</h2>
-      <div class="marriage-text">
-        <p>Настоящим подтверждается, что союз <strong>Марка и Бальжин</strong> прошел проверку временем и самой жизнью. Их отношения — это несокрушимый алмаз, ограненный годами взаимного уважения.</p>
-        <p>Их фундамент выстроен на надежности слова. Если Марк сказал — он сделает. Если Бальжин пообещала — она придет на помощь. В мире дешевых обещаний, они — воплощение чести и преданности.</p>
-        <p>Глядя на них, становится очевидно, что они готовы к следующей ступени — к браку. Ибо брак — это партнерство надежных людей. А Марк и Бальжин — идеальный пример.</p>
-      </div>
-      <div class="marriage-oath">
-        «Мы обещаем друг другу абсолютную надежность в любой жизни. Клянемся быть стеной друг для друга, светом в темноте и тихой гаванью. Наше слово нерушимо, а наша любовь — вечна».
-      </div>
-      <div class="signatures">
-        <div>Подписано: Марк</div>
-        <div>Подписано: Бальжин</div>
-        <div>Дата: Навсегда</div>
-      </div>
+    <div class="stat-item stat-rep">
+      <div class="stat-label">Репутация <span class="stat-number" id="num-rep">0</span></div>
+      <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-rep"></div></div>
     </div>
-  </section>
+  </div>
 
-  <!-- СЛАЙД 6: ФИНАЛ -->
-  <section class="slide">
-    <h2 class="section-title gold-text">Они — Идеальны</h2>
-    <p class="section-subtitle" style="margin-bottom: 20px;">Их слово — Золото. Их отношения — Вечность.</p>
-    <button class="final-btn" id="sealBtn">Скрепить союз</button>
-  </section>
-
+  <div class="story-text" id="storyText"></div>
+  <div class="choices" id="choicesContainer"></div>
+  
+  <button class="restart-btn" id="restartBtn" onclick="resetGame()">Прожить заново ↻</button>
 </div>
 
-<!-- НАВИГАЦИЯ -->
-<button class="nav-btn left" id="btnPrev" onclick="prevSlide()">❮</button>
-<button class="nav-btn right" id="btnNext" onclick="nextSlide()">❯</button>
-
-<div class="dots" id="dots-container"></div>
-
 <script>
-  /* =========================================
-     1. ЛОГИКА ПЕРЕКЛЮЧЕНИЯ СЛАЙДОВ
-     ========================================= */
-  const slides = document.querySelectorAll('.slide');
-  const totalSlides = slides.length;
-  let currentSlide = 0;
-  let isAnimating = false;
+  let stats = { study: 0, gaming: 0, love: 0, rep: 0 };
+  let flags = { 
+    gf: 'balzhin', esports: false, majorStatus: null, cheater: false, 
+    streamer: false, blogger: false, manager: false, married: false, kid: false, 
+    brokeUp: false, university: false, parentsMoney: true, coach: false
+  };
 
-  const dotsContainer = document.getElementById('dots-container');
-  const flashEffect = document.getElementById('flashEffect');
+  const storyText = document.getElementById('storyText');
+  const choicesContainer = document.getElementById('choicesContainer');
+  const restartBtn = document.getElementById('restartBtn');
+  const chapterStatus = document.getElementById('chapterStatus');
+  const gameContainer = document.getElementById('game-container');
 
-  // Создаем точки
-  for (let i = 0; i < totalSlides; i++) {
-    const dot = document.createElement('div');
-    dot.classList.add('dot');
-    if (i === 0) dot.classList.add('active');
-    dot.onclick = () => goToSlide(i);
-    dotsContainer.appendChild(dot);
+  // Смена фона
+  function changeBackground(theme) {
+    document.body.className = '';
+    document.body.classList.add('bg-' + theme);
   }
-  const dots = document.querySelectorAll('.dot');
 
-  // Функция перехода
-  function goToSlide(index) {
-    if (isAnimating || index === currentSlide || index < 0 || index >= totalSlides) return;
+  function updateStatsUI() {
+    const statsMap = [
+      { id: 'num-study', val: stats.study },
+      { id: 'num-gaming', val: stats.gaming },
+      { id: 'num-love', val: stats.love },
+      { id: 'num-rep', val: stats.rep }
+    ];
 
-    isAnimating = true;
-    
-    // Запускаем эффект "Золотой вспышки" и искр
-    triggerTransitionEffect();
-    
-    // Убираем активность со всех слайдов
-    slides.forEach((slide, i) => {
-      slide.classList.remove('active');
-      if (i === currentSlide) {
-        slide.classList.add('prev');
-      } else {
-        slide.classList.remove('prev');
+    statsMap.forEach(s => {
+      const el = document.getElementById(s.id);
+      if (el.innerText != s.val) {
+        el.innerText = s.val;
+        el.classList.add('bump');
+        setTimeout(() => el.classList.remove('bump'), 300);
       }
     });
 
-    // Делаем новый слайд активным
+    document.getElementById('bar-study').style.width = Math.min(stats.study, 100) + '%';
+    document.getElementById('bar-gaming').style.width = Math.min(stats.gaming, 100) + '%';
+    document.getElementById('bar-love').style.width = Math.min(stats.love, 100) + '%';
+    document.getElementById('bar-rep').style.width = Math.min(stats.rep, 100) + '%';
+  }
+
+  function triggerFlash() {
+    gameContainer.classList.add('flash');
+    setTimeout(() => gameContainer.classList.remove('flash'), 300);
+  }
+
+  const scenes = {
+    // === ГЛАВА 1: 15 ЛЕТ, 8 КЛАСС ===
+    start: {
+      chapter: 1, age: 15, title: "Глава 1: Начало",
+      text: `<p>Марк Соколов — сын богатых родителей, учится в обычной школе №35. Утро понедельника. Он приезжает на Mercedes с водителем. <span class="teacher">Людмила Викторовна Антонова</span>, классрук, встречает его на входе: "Соколов, ты опять без сменки. Имей совесть".</p>
+      <p>На перемене Бальжин просит помочь с химией. А завуч объявляет набор в киберспортивную команду. Марк разрывается.</p>`,
+      choices: [
+        { text: "Пойти на отбор. Сказать Бальжин: 'Не до тебя'.", action: () => { 
+            stats.gaming += 20; stats.love -= 10; stats.rep -= 5; triggerFlash(); changeBackground('danger');
+            loadScene('ch1_team'); 
+        }},
+        { text: "Помочь Бальжин, но при этом хвастаться айфоном.", action: () => { 
+            stats.study += 15; stats.love += 10; stats.rep -= 5; triggerFlash(); changeBackground('love');
+            loadScene('ch1_study'); 
+        }},
+        { text: "Заплатить ботанику, чтобы он помог Бальжин.", action: () => { 
+            stats.rep -= 15; stats.gaming += 15; stats.love -= 5; triggerFlash(); changeBackground('school');
+            loadScene('ch1_payoff'); 
+        }}
+      ]
+    },
+    ch1_payoff: {
+      chapter: 1, age: 15,
+      text: `<p>Бальжин узнает про деньги и обижается. <span class="teacher">Людмила Викторовна</span> делает замечание: "Соколов, имей совесть". Марк идет на отбор и попадает в команду.</p>`,
+      choices: [
+        { text: "Извиниться и подарить дорогой браслет.", action: () => { 
+            stats.love += 15; stats.rep += 5; triggerFlash();
+            loadScene('ch2_team_conflict'); 
+        }},
+        { text: "Забить на неё.", action: () => { 
+            stats.love -= 20; stats.gaming += 10; triggerFlash();
+            loadScene('ch2_team_conflict'); 
+        }}
+      ]
+    },
+    ch1_team: {
+      chapter: 1, age: 15,
+      text: `<p>На отборе Марк токсичит и орет на тиммейтов. Тренер берет его за скилл. Дома его ждет топовый компьютер за 500 тысяч.</p>`,
+      choices: [
+        { text: "Хвастаться компом в школьном чате.", action: () => { 
+            stats.rep -= 10; stats.gaming += 10; triggerFlash();
+            loadScene('ch2_team_conflict'); 
+        }},
+        { text: "Молча тренироваться.", action: () => { 
+            stats.gaming += 15; stats.rep += 5; triggerFlash();
+            loadScene('ch2_team_conflict'); 
+        }}
+      ]
+    },
+    ch1_study: {
+      chapter: 1, age: 15,
+      text: `<p>Марк помогает Бальжин, заказывая решебник. <span class="teacher">Людмила Викторовна</span> ставит плюс за поведение.</p>`,
+      choices: [
+        { text: "Записаться в команду.", action: () => { 
+            flags.esports = true; stats.gaming += 15; triggerFlash();
+            loadScene('ch2_relationship_date'); 
+        }},
+        { text: "Продолжать учиться.", action: () => { 
+            stats.study += 20; triggerFlash();
+            loadScene('ch2_study_choice'); 
+        }}
+      ]
+    },
+
+    // === ГЛАВА 2: 16 ЛЕТ ===
+    ch2_team_conflict: {
+      chapter: 2, age: 16,
+      text: `<p>Глава 2: 16 лет. Марк — звезда школы, но его токсичность переходит границы. В команде есть Олег, который играет лучше. Марк подставляет его. <span class="teacher">Людмила Викторовна</span> вызывает Марка: "Если не прекратишь травлю, я вызову родителей".</p>`,
+      choices: [
+        { text: "Использовать читы, чтобы дисквалифицировать Олега.", action: () => { 
+            flags.cheater = true; stats.gaming += 30; stats.rep -= 40; triggerFlash(); changeBackground('danger');
+            loadScene('ch2_cheat_scandal'); 
+        }},
+        { text: "Выгнать Олега через связи отца.", action: () => { 
+            stats.rep -= 20; stats.gaming += 15; triggerFlash();
+            loadScene('ch3_major_prep'); 
+        }},
+        { text: "Начать играть лучше честно.", action: () => { 
+            stats.gaming += 25; stats.rep += 10; triggerFlash();
+            loadScene('ch3_major_prep'); 
+        }}
+      ]
+    },
+    ch2_study_choice: {
+      chapter: 2, age: 16,
+      text: `<p>Марк забил на киберспорт и стал блогером. Он снимает видео с раздачей денег на камеру. <span class="teacher">Людмила Викторовна</span> говорит: "Это лицемерие. Делать добро ради просмотров — низко".</p>`,
+      choices: [
+        { text: "Продолжать ради хайпа.", action: () => { 
+            stats.rep -= 20; stats.love -= 10; triggerFlash();
+            loadScene('ch2_streamer_start'); 
+        }},
+        { text: "Извиниться и начать делать честный контент.", action: () => { 
+            stats.rep += 15; stats.study += 10; triggerFlash();
+            loadScene('ch2_blogger_start'); 
+        }}
+      ]
+    },
+
+    // === ВЕТКА ОТНОШЕНИЙ ===
+    ch2_relationship_date: {
+      chapter: 2, age: 16,
+      text: `<p>Марк и Бальжин вместе. Он водит её по дорогим ресторанам. Однажды он замечает, что она общается с другим, и устраивает скандал в ТЦ. <span class="teacher">Людмила Викторовна</span>: "Уважение к девушке — это не про деньги".</p>`,
+      choices: [
+        { text: "Унизить её перед всеми.", action: () => { 
+            stats.love -= 30; stats.rep -= 10; triggerFlash(); changeBackground('danger');
+            loadScene('ch3_relationship_conflict'); 
+        }},
+        { text: "Купить шубу.", action: () => { 
+            stats.love += 10; stats.rep += 5; triggerFlash();
+            loadScene('ch3_relationship_conflict'); 
+        }},
+        { text: "Искренне извиниться.", action: () => { 
+            stats.love += 20; stats.rep += 10; triggerFlash(); changeBackground('love');
+            loadScene('ch3_relationship_conflict'); 
+        }}
+      ]
+    },
+    ch3_relationship_conflict: {
+      chapter: 3, age: 17,
+      text: `<p>Глава 3: Кризис. Родители Марка против Бальжин. <span class="teacher">Людмила Викторовна</span>: "Настоящая любовь проверяется в бедности".</p>`,
+      choices: [
+        { text: "Послушать родителей и расстаться.", action: () => { 
+            flags.brokeUp = true; stats.love -= 40; stats.rep += 10; triggerFlash(); changeBackground('danger');
+            loadScene('ch4_solo'); 
+        }},
+        { text: "Плевать на родителей. Бальжин важнее.", action: () => { 
+            stats.love += 30; stats.rep += 15; triggerFlash(); changeBackground('love');
+            loadScene('rel_new_1'); 
+        }}
+      ]
+    },
+
+    // === НОВЫЕ СЦЕНЫ ОТНОШЕНИЙ ===
+    rel_new_1: {
+      chapter: 3, age: 17,
+      text: `<p>Марк и Бальжин вместе уже год. Марк решает отметить годовщину. Он хочет устроить что-то особенное, но бюджет ограничен (после ссоры с родителями). <span class="love-highlight">Бальжин</span> не требует дорогих подарков, ей важно внимание.</p>`,
+      choices: [
+        { text: "Устроить романтический ужин при свечах дома.", action: () => { 
+            stats.love += 25; stats.study += 5; triggerFlash();
+            loadScene('rel_new_2'); 
+        }},
+        { text: "Сделать самодельный подарок (фотоальбом с их историей).", action: () => { 
+            stats.love += 35; stats.rep += 5; triggerFlash();
+            loadScene('rel_new_2'); 
+        }},
+        { text: "Занять денег и купить дорогое кольцо.", action: () => { 
+            stats.love += 10; stats.rep -= 15; triggerFlash();
+            loadScene('rel_new_2'); 
+        }}
+      ]
+    },
+    rel_new_2: {
+      chapter: 4, age: 18,
+      text: `<p>Глава 4: 18 лет. Выпускной. Марк и Бальжин счастливы вместе. Но тут появляется <span class="highlight">Лера</span> — бывшая одноклассница Марка, которая всегда была в него влюблена. Она предлагает Марку "поговорить по душам" перед выпускным.</p>`,
+      choices: [
+        { text: "Отказаться и остаться с Бальжин.", action: () => { 
+            stats.love += 20; stats.rep += 10; triggerFlash();
+            loadScene('rel_new_3'); 
+        }},
+        { text: "Пойти поговорить с Лерой (измена).", action: () => { 
+            stats.love -= 40; flags.brokeUp = true; triggerFlash(); changeBackground('danger');
+            loadScene('rel_new_3'); 
+        }},
+        { text: "Сказать обо всем Бальжин и попросить её присутствовать.", action: () => { 
+            stats.love += 15; stats.rep += 15; triggerFlash();
+            loadScene('rel_new_3'); 
+        }}
+      ]
+    },
+    rel_new_3: {
+      chapter: 4, age: 18,
+      text: `<p>Выпускной. Марк стоит перед выбором: сделать предложение Бальжин или подождать. Он вспоминает все моменты, проведенные вместе.</p>`,
+      choices: [
+        { text: "Сделать предложение при всех.", action: () => { 
+            flags.married = true; stats.love += 40; stats.rep += 20; triggerFlash(); changeBackground('love');
+            loadScene('ch5_family_life'); 
+        }},
+        { text: "Сделать предложение наедине.", action: () => { 
+            flags.married = true; stats.love += 50; triggerFlash(); changeBackground('love');
+            loadScene('ch5_family_life'); 
+        }},
+        { text: "Отложить предложение, чтобы сначала встать на ноги.", action: () => { 
+            stats.love -= 10; stats.study += 10; triggerFlash();
+            loadScene('rel_new_4'); 
+        }}
+      ]
+    },
+    rel_new_4: {
+      chapter: 5, age: 19,
+      text: `<p>Глава 5: 19 лет. Марк и Бальжин живут вместе. Бальжин хочет детей, но Марк не готов.</p>`,
+      choices: [
+        { text: "Завести ребенка.", action: () => { 
+            flags.kid = true; stats.love += 30; stats.study -= 10; triggerFlash();
+            loadScene('ch6_family_ending'); 
+        }},
+        { text: "Отложить на потом.", action: () => { 
+            stats.study += 15; stats.love += 5; triggerFlash();
+            loadScene('ch7_career'); 
+        }}
+      ]
+    },
+    
+    // === КИБЕРСПОРТ / УЧЕБА / ПРОЧЕЕ ===
+    ch3_exams: {
+      chapter: 3, age: 17,
+      text: `<p>Глава 3: ОГЭ на носу. <span class="teacher">Людмила Викторовна</span>: "Без аттестата ты никто".</p>`,
+      choices: [
+        { text: "Взять репетитора.", action: () => { stats.study += 20; stats.rep -= 5; triggerFlash(); loadScene('ch4_major_finals'); }},
+        { text: "Списать у Бальжин.", action: () => { stats.love += 10; stats.study += 5; stats.rep -= 10; triggerFlash(); loadScene('ch4_major_finals'); }},
+        { text: "Зубрить самому.", action: () => { stats.study += 30; stats.love -= 5; triggerFlash(); loadScene('ch4_major_finals'); }}
+      ]
+    },
+    ch3_major_prep: {
+      chapter: 3, age: 17,
+      text: `<p>Глава 3: Подготовка к Мажору. Марк нанимает тренера, игнорируя команду.</p>`,
+      choices: [
+        { text: "Плевать.", action: () => { stats.gaming += 25; stats.rep -= 20; triggerFlash(); loadScene('ch4_major_finals'); }},
+        { text: "Тренироваться с командой.", action: () => { stats.gaming += 10; stats.rep += 15; stats.love += 5; triggerFlash(); loadScene('ch4_major_finals'); }}
+      ]
+    },
+    ch2_cheat_scandal: {
+      chapter: 2, age: 16,
+      text: `<p>Марка ловят на читах. Родители от него отказываются.</p>`,
+      choices: [
+        { text: "Сдаться и начать с нуля.", action: () => { flags.cheater = true; stats.rep -= 50; triggerFlash(); changeBackground('danger'); loadScene('ch5_adult'); }}
+      ]
+    },
+    ch2_streamer_start: {
+      chapter: 2, age: 16,
+      text: `<p>Марк накручивает ботов. Его выводят на чистую воду.</p>`,
+      choices: [
+        { text: "Забанить всех.", action: () => { stats.rep -= 30; triggerFlash(); loadScene('ch4_streamer_fame'); }},
+        { text: "Признаться.", action: () => { stats.rep += 20; stats.study += 10; triggerFlash(); loadScene('ch4_streamer_fame'); }}
+      ]
+    },
+    ch2_blogger_start: {
+      chapter: 2, age: 16,
+      text: `<p>В сеть сливают видео, где Марк хамит официанту.</p>`,
+      choices: [
+        { text: "Замять.", action: () => { stats.rep -= 20; triggerFlash(); loadScene('ch4_blogger_fame'); }},
+        { text: "Извиниться.", action: () => { stats.rep += 25; stats.love += 10; triggerFlash(); loadScene('ch4_blogger_fame'); }}
+      ]
+    },
+    ch4_major_finals: {
+      chapter: 4, age: 18,
+      text: `<p>Глава 4: Выпускной. Команда проигрывает из-за эгоизма Марка.</p>`,
+      choices: [
+        { text: "Работать над собой.", action: () => { stats.gaming += 20; stats.rep += 15; triggerFlash(); loadScene('ch5_adult'); }},
+        { text: "Отказаться.", action: () => { stats.rep -= 15; triggerFlash(); loadScene('ch5_adult'); }}
+      ]
+    },
+    ch4_relationship_prom: {
+      chapter: 4, age: 18,
+      text: `<p>Выпускной. Марк делает предложение.</p>`,
+      choices: [
+        { text: "При всех.", action: () => { flags.married = true; stats.love += 30; stats.rep += 20; triggerFlash(); loadScene('ch5_family_life'); }},
+        { text: "Наедине.", action: () => { flags.married = true; stats.love += 40; triggerFlash(); loadScene('ch5_family_life'); }}
+      ]
+    },
+    ch4_solo: {
+      chapter: 4, age: 18,
+      text: `<p>Марк один. Деньги есть, друзей нет.</p>`,
+      choices: [
+        { text: "В универ.", action: () => { stats.study += 20; triggerFlash(); loadScene('ch5_adult'); }},
+        { text: "В изоляцию.", action: () => { stats.gaming += 20; triggerFlash(); loadScene('ch5_adult'); }}
+      ]
+    },
+    ch5_family_life: {
+      chapter: 5, age: 20,
+      text: `<p>Глава 5: Семья. Друг предлагает крипто-скам.</p>`,
+      choices: [
+        { text: "Согласиться.", action: () => { stats.rep -= 30; stats.love -= 20; triggerFlash(); loadScene('ch6_family_ending'); }},
+        { text: "Отказаться.", action: () => { stats.rep += 20; stats.love += 10; triggerFlash(); loadScene('ch6_family_ending'); }}
+      ]
+    },
+    ch5_adult: {
+      chapter: 5, age: 19,
+      text: `<p>Глава 5: Родители перестали спонсировать.</p>`,
+      choices: [
+        { text: "Универ.", action: () => { stats.study += 20; triggerFlash(); loadScene('ch6_university'); }},
+        { text: "Работа.", action: () => { stats.rep += 15; triggerFlash(); loadScene('ch6_work'); }}
+      ]
+    },
+    ch6_university: {
+      chapter: 6, age: 20,
+      text: `<p>Глава 6: Универ.</p>`,
+      choices: [
+        { text: "Учиться.", action: () => { stats.study += 25; triggerFlash(); loadScene('ch7_career'); }},
+        { text: "Тусить.", action: () => { stats.rep += 10; stats.study -= 10; triggerFlash(); loadScene('ch7_career'); }}
+      ]
+    },
+    ch6_work: {
+      chapter: 6, age: 20,
+      text: `<p>Глава 6: Работа в IT.</p>`,
+      choices: [
+        { text: "Терпеть.", action: () => { stats.rep += 20; triggerFlash(); loadScene('ch7_career'); }},
+        { text: "Искать легкие деньги.", action: () => { stats.rep -= 20; triggerFlash(); loadScene('ch7_career'); }}
+      ]
+    },
+    ch7_career: {
+      chapter: 7, age: 21,
+      text: `<p>Глава 7: 21 год. Куда дальше?</p>`,
+      choices: [
+        { text: "Аналитик.", action: () => { stats.gaming += 20; stats.study += 10; triggerFlash(); changeBackground('work'); loadScene('ch8_midlife'); }},
+        { text: "Корпорация.", action: () => { stats.rep += 20; triggerFlash(); loadScene('ch8_midlife'); }},
+        { text: "Бизнес.", action: () => { stats.rep += 15; stats.study -= 10; triggerFlash(); loadScene('ch8_midlife'); }}
+      ]
+    },
+    ch8_midlife: {
+      chapter: 8, age: 23,
+      text: `<p>Глава 8: Кризис. <span class="teacher">Людмила Викторовна</span> пишет: "Как ты?"</p>`,
+      choices: [
+        { text: "Правду.", action: () => { stats.rep += 15; triggerFlash(); loadScene('ch9_return'); }},
+        { text: "Соврать.", action: () => { stats.rep -= 5; triggerFlash(); loadScene('ch9_return'); }}
+      ]
+    },
+    ch9_return: {
+      chapter: 9, age: 24,
+      text: `<p>Глава 9: Возвращение в киберспорт.</p>`,
+      choices: [
+        { text: "Тренер.", action: () => { flags.coach = true; stats.gaming += 20; stats.rep += 20; triggerFlash(); changeBackground('work'); loadScene('ch10_family'); }},
+        { text: "Менеджер.", action: () => { stats.gaming += 25; stats.rep += 15; triggerFlash(); loadScene('ch10_family'); }}
+      ]
+    },
+    ch10_family: {
+      chapter: 10, age: 25,
+      text: `<p>Глава 10: 25 лет. Семья.</p>`,
+      choices: [
+        { text: "Семья.", action: () => { stats.love += 30; triggerFlash(); changeBackground('love'); loadScene('ch11_legacy'); }},
+        { text: "Карьера.", action: () => { stats.gaming += 20; triggerFlash(); loadScene('ch11_legacy'); }}
+      ]
+    },
+
+    // === НОВАЯ 11-Я ГЛАВА (РАНЬШЕ БЫЛА 11, ТЕПЕРЬ 12) ===
+    ch11_legacy: {
+      chapter: 11, age: 25,
+      text: `<p>Глава 11: Финал.</p>`,
+      choices: [
+        { text: "Принять судьбу.", action: () => { triggerFlash(); loadScene('ch12_new_chapter'); }}
+      ]
+    },
+
+    // === НОВАЯ 12-Я ГЛАВА (НАСЛЕДИЕ, 30 ЛЕТ) ===
+    ch12_new_chapter: {
+      chapter: 12, age: 30, title: "Глава 12: Наследие",
+      text: `<p>Прошло 5 лет. Марку 30. Он стоит на пороге нового этапа. Его жизнь сложилась так, как сложилась. Теперь он должен решить, что он оставит после себя.</p>
+      <p><span class="teacher">Людмила Викторовна</span> (уже на пенсии) приглашает его выступить перед нынешними школьниками. Рассказать им о своем опыте: об ошибках, о победах и о том, что действительно важно.</p>`,
+      choices: [
+        { text: "Согласиться и рассказать правду о своей жизни (даже если она была не идеальной).", action: () => { 
+            stats.rep += 30; triggerFlash(); changeBackground('work');
+            loadScene('ch13_final_ending'); 
+        }},
+        { text: "Отказаться. Прошлое лучше не ворошить.", action: () => { 
+            stats.rep -= 10; triggerFlash();
+            loadScene('ch13_final_ending'); 
+        }},
+        { text: "Согласиться, но рассказать только о своих успехах, скрыв ошибки.", action: () => { 
+            stats.rep += 5; triggerFlash();
+            loadScene('ch13_final_ending'); 
+        }}
+      ]
+    },
+
+    // === ГЛАВА 13: ФИНАЛ ===
+    ch13_final_ending: { chapter: 13, age: 30, text: "Конец." },
+    ch6_family_ending: {
+      chapter: 6, age: 22,
+      text: `<p>Глава 6: Родился сын.</p>`,
+      choices: [{ text: "Дальше.", action: () => { triggerFlash(); loadScene('ch8_midlife'); }}]
+    }
+  };
+
+  function loadScene(sceneKey) {
+    storyText.classList.remove('fade-in');
+    choicesContainer.style.opacity = '0';
+    choicesContainer.innerHTML = '';
+    restartBtn.style.display = 'none';
+
     setTimeout(() => {
-      slides[index].classList.add('active');
-      
-      // Если это слайд со шкалой, запускаем ее заполнение
-      if (index === 3) { // 4-й слайд (индекс 3)
-        setTimeout(() => {
-          document.getElementById('meter-fill').style.width = '100%';
-        }, 300);
-      } else {
-        // Сбрасываем шкалу, если ушли с нее
-        document.getElementById('meter-fill').style.width = '0%';
+      if (sceneKey === 'ch13_final_ending') {
+        generateEnding();
+        return;
       }
+      const scene = scenes[sceneKey];
+      if (!scene) return;
 
-      currentSlide = index;
-      updateNav();
-      updateDots();
-      
-      setTimeout(() => {
-        isAnimating = false;
-        slides.forEach(s => s.classList.remove('prev'));
-      }, 600); 
-      
-    }, 200);
-  }
+      chapterStatus.innerText = `${scene.age} ЛЕТ | ${scene.title || 'ГЛАВА ' + scene.chapter}`;
+      storyText.innerHTML = scene.text;
+      storyText.classList.add('fade-in');
+      updateStatsUI();
 
-  function nextSlide() {
-    if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
-  }
-
-  function prevSlide() {
-    if (currentSlide > 0) goToSlide(currentSlide - 1);
-  }
-
-  function updateNav() {
-    document.getElementById('btnPrev').disabled = currentSlide === 0;
-    document.getElementById('btnNext').disabled = currentSlide === totalSlides - 1;
-  }
-
-  function updateDots() {
-    dots.forEach((dot, i) => {
-      dot.classList.toggle('active', i === currentSlide);
-    });
-  }
-
-  // Управление с клавиатуры
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') nextSlide();
-    if (e.key === 'ArrowLeft') prevSlide();
-  });
-
-  /* =========================================
-     2. ЭФФЕКТ ПЕРЕХОДА (ВСПЫШКА И ИСКРЫ)
-     ========================================= */
-  function triggerTransitionEffect() {
-    // Вспышка
-    flashEffect.classList.remove('fire');
-    void flashEffect.offsetWidth; 
-    flashEffect.classList.add('fire');
-
-    // Золотые искры из центра
-    const centerX = window.innerWidth / 2;
-    const centerY = window.innerHeight / 2;
-
-    for (let i = 0; i < 30; i++) {
-      const spark = document.createElement('div');
-      spark.classList.add('spark');
-      document.body.appendChild(spark);
-
-      const angle = Math.random() * Math.PI * 2;
-      const velocity = Math.random() * 150 + 50;
-      const tx = Math.cos(angle) * velocity;
-      const ty = Math.sin(angle) * velocity;
-
-      spark.style.left = centerX + 'px';
-      spark.style.top = centerY + 'px';
-
-      spark.animate([
-        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-        { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }
-      ], {
-        duration: 800 + Math.random() * 400,
-        easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)'
+      scene.choices.forEach((choice, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.innerText = choice.text;
+        btn.style.opacity = '0';
+        btn.style.transform = 'translateY(10px)';
+        btn.style.transition = 'all 0.3s ease';
+        btn.onclick = choice.action;
+        choicesContainer.appendChild(btn);
+        setTimeout(() => { btn.style.opacity = '1'; btn.style.transform = 'translateY(0)'; }, index * 100);
       });
-
-      setTimeout(() => spark.remove(), 1200);
-    }
+      setTimeout(() => { choicesContainer.style.opacity = '1'; }, 50);
+    }, 400);
   }
 
-  /* =========================================
-     3. ЭФФЕКТ "+18" ПРИ КЛИКЕ НА КНОПКУ
-     ========================================= */
-  document.getElementById('sealBtn').addEventListener('click', function(e) {
-    // Вспышка и искры
-    triggerTransitionEffect();
+  function generateEnding() {
+    let title = "";
+    let endingText = "";
 
-    // Создаем бейджики +18
-    const count = 25; // Количество бейджиков
-    const startX = e.clientX;
-    const startY = e.clientY;
-
-    for (let i = 0; i < count; i++) {
-      setTimeout(() => {
-        const badge = document.createElement('div');
-        badge.classList.add('badge-18');
-        badge.innerText = '+18';
-        
-        // Начальная позиция (из места клика)
-        badge.style.left = startX + 'px';
-        badge.style.top = startY + 'px';
-        badge.style.transform = 'translate(-50%, -50%) scale(0)';
-        
-        document.body.appendChild(badge);
-
-        // Случайный разлет
-        const angle = Math.random() * Math.PI * 2;
-        const distance = Math.random() * 400 + 100; // Разлетаются на 100-500 пикселей
-        const tx = Math.cos(angle) * distance;
-        const ty = Math.sin(angle) * distance;
-        
-        // Случайный поворот
-        const rot = Math.random() * 720 - 360;
-
-        // Анимация
-        badge.animate([
-          { 
-            transform: 'translate(-50%, -50%) scale(0) rotate(0deg)', 
-            opacity: 0 
-          },
-          { 
-            transform: 'translate(-50%, -50%) scale(1.2) rotate(0deg)', 
-            opacity: 1,
-            offset: 0.2
-          },
-          { 
-            transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0.8) rotate(${rot}deg)`, 
-            opacity: 0 
-          }
-        ], {
-          duration: 1500 + Math.random() * 500,
-          easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
-        });
-
-        // Удаляем через 2 секунды
-        setTimeout(() => badge.remove(), 2000);
-        
-      }, i * 40); // Небольшая задержка для эффекта "фонтана"
+    if (flags.cheater) {
+      title = "Позор и забвение";
+      endingText = "Марка поймали на читах в юности. Он так и не смог вернуться в киберспорт или построить нормальную карьеру. На встрече со школьниками он не появился. Людмила Викторовна была права — обман не доводит до добра.";
+    } else if (flags.coach) {
+      title = "Наставник нового поколения";
+      endingText = "Марк стал тренером школьной команды. На встрече со школьниками он рассказал о своих ошибках и о том, как важно быть честным. Людмила Викторовна гордится им. Он наконец-то нашел свое место.";
+    } else if (flags.married && flags.kid) {
+      title = "Мудрый отец и муж";
+      endingText = "Марк смог перебороть своего внутреннего демона-мажора. Он стал любящим мужем и отцом. На встрече он сказал: 'Семья — это единственное, что действительно важно'. Зал аплодировал стоя.";
+    } else if (flags.married) {
+      title = "Настоящая любовь";
+      endingText = "Марк и Бальжин вместе. Он осознал, что деньги — не главное. Их отношения стали примером для многих. Он рассказал школьникам о том, как встретил свою любовь.";
+    } else if (flags.brokeUp) {
+      title = "Одиночество богача";
+      endingText = "Марк остался один. Деньги у него есть, но счастья они не приносят. На встречу он пришел, но говорил сухо и по делу.";
+    } else if (flags.streamer || flags.blogger) {
+      title = "Лицемерный инфлюенсер";
+      endingText = "Марк добился популярности, но его контент пропитан фальшью. Школьники слушали его, но не верили ни одному слову.";
+    } else if (stats.study > 50) {
+      title = "Успешный специалист";
+      endingText = "Марк стал отличным программистом. Он доказал, что не только деньги решают всё. Его история вдохновила многих.";
+    } else {
+      title = "Разочарование";
+      endingText = "Марк вырос, но не изменился. Он остался токсичным и лицемерным человеком. Людмила Викторовна смотрела на него и качала головой.";
     }
-  });
 
-  updateNav();
-
-  /* =========================================
-     4. ГЕНЕРАТОР ЧАСТИЦ НА ФОНЕ (CANVAS)
-     ========================================= */
-  const canvas = document.getElementById('particle-canvas');
-  const ctx = canvas.getContext('2d');
-  let particlesArray;
-
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-
-  window.addEventListener('resize', () => {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    initParticles();
-  });
-
-  class Particle {
-    constructor(x, y, directionX, directionY, size) {
-      this.x = x; this.y = y;
-      this.directionX = directionX; this.directionY = directionY;
-      this.size = size;
-      this.opacity = Math.random() * 0.5 + 0.1;
-    }
-    draw() {
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
-      ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
-      ctx.fill();
-    }
-    update() {
-      if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
-      if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
-      this.x += this.directionX;
-      this.y += this.directionY;
-      this.draw();
-    }
+    storyText.innerHTML = `
+      <div class="ending-screen">
+        <div class="ending-tag">ВАША СУДЬБА: ${title}</div>
+        <h2>Финал истории (30 лет)</h2>
+        <p>${endingText}</p>
+        <br>
+        <p style="font-size: 1rem; color: #6b7280;">Финальные статы: Учеба (${stats.study}) | Киберспорт (${stats.gaming}) | Любовь (${stats.love}) | Репутация (${stats.rep})</p>
+      </div>
+    `;
+    storyText.classList.add('fade-in');
+    restartBtn.style.display = 'block';
+    updateStatsUI();
   }
 
-  function initParticles() {
-    particlesArray = [];
-    let numberOfParticles = (canvas.height * canvas.width) / 15000;
-    for (let i = 0; i < numberOfParticles; i++) {
-      let size = (Math.random() * 2) + 1;
-      let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
-      let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
-      let directionX = (Math.random() * 0.4) - 0.2;
-      let directionY = (Math.random() * 0.4) - 0.2;
-      particlesArray.push(new Particle(x, y, directionX, directionY, size));
-    }
+  function resetGame() {
+    stats = { study: 0, gaming: 0, love: 0, rep: 0 };
+    flags = { gf: 'balzhin', esports: false, majorStatus: null, cheater: false, streamer: false, blogger: false, manager: false, married: false, kid: false, brokeUp: false, university: false, parentsMoney: true, coach: false };
+    changeBackground('school');
+    loadScene('start');
   }
 
-  function animateParticles() {
-    requestAnimationFrame(animateParticles);
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    for (let i = 0; i < particlesArray.length; i++) {
-      particlesArray[i].update();
-    }
-  }
-
-  initParticles();
-  animateParticles();
+  window.onload = () => {
+    loadScene('start');
+  };
 </script>
-
 </body>
 </html>
