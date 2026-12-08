@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Марк Соколов: Хроники мажора</title>
+<title>Марк Соколов: Сага о жизни</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700&family=Share+Tech+Mono&display=swap');
 
@@ -21,11 +21,12 @@
     transition: background 1s ease;
   }
 
-  /* Динамический фон для разных стадий игры */
+  /* Динамический фон */
   body.bg-school { background: radial-gradient(circle at 50% 50%, rgba(30, 30, 40, 0.9) 0%, #050505 100%); }
   body.bg-love { background: radial-gradient(circle at 50% 50%, rgba(50, 15, 25, 0.9) 0%, #050505 100%); }
   body.bg-work { background: radial-gradient(circle at 50% 50%, rgba(15, 30, 40, 0.9) 0%, #050505 100%); }
-  body.bg-danger { background: radial-gradient(circle at 50% 50%, rgba(50, 10, 10, 0.9) 0%, #050505 100%); }
+  body.bg-danger { background: radial-gradient(circle at 50% 50%, rgba(60, 10, 10, 0.9) 0%, #050505 100%); }
+  body.bg-fame { background: radial-gradient(circle at 50% 50%, rgba(40, 30, 10, 0.9) 0%, #050505 100%); }
 
   body::after {
     content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
@@ -33,7 +34,6 @@
     z-index: 100; background-size: 100% 2px, 3px 100%; pointer-events: none; opacity: 0.3;
   }
 
-  /* Красная пульсирующая полоса снизу */
   .bottom-pulse {
     position: fixed; bottom: 0; left: 0; width: 100%; height: 4px;
     background: #ef4444; z-index: 50;
@@ -47,15 +47,20 @@
   }
 
   #game-container {
-    width: 100%; max-width: 1000px; padding: 40px; position: relative; z-index: 10;
-    background: rgba(15, 10, 10, 0.85); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px;
+    width: 100%; max-width: 1050px; padding: 40px; position: relative; z-index: 10;
+    background: rgba(15, 10, 10, 0.9); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px;
     box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), inset 0 0 20px rgba(239, 68, 68, 0.05);
     transition: box-shadow 0.3s ease;
+    max-height: 95vh;
+    overflow-y: auto;
   }
 
-  #game-container.flash {
-    box-shadow: 0 0 100px rgba(239, 68, 68, 0.6), inset 0 0 40px rgba(239, 68, 68, 0.2);
-  }
+  /* Кастомный скроллбар для контейнера */
+  #game-container::-webkit-scrollbar { width: 8px; }
+  #game-container::-webkit-scrollbar-track { background: #0a0a0c; }
+  #game-container::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 4px; }
+
+  #game-container.flash { box-shadow: 0 0 100px rgba(239, 68, 68, 0.6), inset 0 0 40px rgba(239, 68, 68, 0.2); }
 
   .hud {
     display: flex; justify-content: space-between; align-items: center;
@@ -96,7 +101,7 @@
   .stat-rep .stat-number { color: #eab308; }
 
   .story-text {
-    font-size: 1.3rem; line-height: 1.8; margin-bottom: 35px; min-height: 180px; font-weight: 300;
+    font-size: 1.25rem; line-height: 1.8; margin-bottom: 30px; min-height: 150px; font-weight: 300;
     opacity: 0; transform: translateY(15px); transition: all 0.6s ease;
     color: #e5e7eb;
   }
@@ -105,11 +110,12 @@
   .story-text .highlight { color: #ef4444; font-weight: 700; }
   .story-text .teacher { color: #3b82f6; font-weight: 700; }
   .story-text .love-highlight { color: #ec4899; font-weight: 700; }
+  .story-text .money { color: #10b981; font-weight: 700; }
 
-  .choices { display: flex; flex-direction: column; gap: 15px; opacity: 0; transition: opacity 0.6s; }
+  .choices { display: flex; flex-direction: column; gap: 12px; opacity: 0; transition: opacity 0.6s; }
   .choice-btn {
     background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #e5e7eb; padding: 18px 25px; font-size: 1.1rem; text-align: left; cursor: pointer;
+    color: #e5e7eb; padding: 15px 20px; font-size: 1.1rem; text-align: left; cursor: pointer;
     position: relative; overflow: hidden; transition: all 0.3s ease; font-family: inherit;
     border-radius: 6px; line-height: 1.4;
   }
@@ -132,8 +138,8 @@
   .restart-btn:hover { background: #ef4444; color: #000; box-shadow: 0 0 30px rgba(239, 68, 68, 0.5); }
 
   .ending-screen { text-align: center; animation: fadeIn 1.5s ease; }
-  .ending-screen h2 { color: #ef4444; font-size: 2.5rem; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 3px; }
-  .ending-screen p { font-size: 1.3rem; line-height: 1.8; color: #9ca3af; margin-bottom: 20px; text-align: left; }
+  .ending-screen h2 { color: #ef4444; font-size: 2.2rem; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 3px; }
+  .ending-screen p { font-size: 1.2rem; line-height: 1.8; color: #9ca3af; margin-bottom: 20px; text-align: left; }
   .ending-tag { display: inline-block; padding: 8px 20px; background: rgba(239,68,68,0.2); border: 1px solid #ef4444; border-radius: 20px; font-size: 1rem; color: #ef4444; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 1px; }
 
   @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -179,7 +185,7 @@
   let flags = { 
     gf: 'balzhin', esports: false, majorStatus: null, cheater: false, 
     streamer: false, blogger: false, manager: false, married: false, kid: false, 
-    brokeUp: false, university: false, parentsMoney: true, coach: false
+    brokeUp: false, university: false, parentsMoney: true, coach: false, debt: false, criminal: false
   };
 
   const storyText = document.getElementById('storyText');
@@ -188,7 +194,6 @@
   const chapterStatus = document.getElementById('chapterStatus');
   const gameContainer = document.getElementById('game-container');
 
-  // Смена фона
   function changeBackground(theme) {
     document.body.className = '';
     document.body.classList.add('bg-' + theme);
@@ -223,375 +228,431 @@
   }
 
   const scenes = {
-    // === ГЛАВА 1: 15 ЛЕТ, 8 КЛАСС ===
+    // ==========================================
+    // ГЛАВА 1: 14 ЛЕТ (8 КЛАСС) - НАЧАЛО
+    // ==========================================
     start: {
-      chapter: 1, age: 15, title: "Глава 1: Начало",
-      text: `<p>Марк Соколов — сын богатых родителей, учится в обычной школе №35. Утро понедельника. Он приезжает на Mercedes с водителем. <span class="teacher">Людмила Викторовна Антонова</span>, классрук, встречает его на входе: "Соколов, ты опять без сменки. Имей совесть".</p>
+      chapter: 1, age: 14, title: "Глава 1: Школа №35",
+      text: `<p>Марк Соколов — сын богатых родителей, учится в обычной школе №35. Утро понедельника. Он приезжает на Mercedes с водителем. <span class="teacher">Людмила Викторовна Антонова</span>, классрук, встречает его на входе: "Соколов, ты опять без сменки".</p>
       <p>На перемене Бальжин просит помочь с химией. А завуч объявляет набор в киберспортивную команду. Марк разрывается.</p>`,
       choices: [
         { text: "Пойти на отбор. Сказать Бальжин: 'Не до тебя'.", action: () => { 
-            stats.gaming += 20; stats.love -= 10; stats.rep -= 5; triggerFlash(); changeBackground('danger');
+            stats.gaming += 15; stats.love -= 10; stats.rep -= 5; triggerFlash(); changeBackground('danger');
             loadScene('ch1_team'); 
         }},
         { text: "Помочь Бальжин, но при этом хвастаться айфоном.", action: () => { 
-            stats.study += 15; stats.love += 10; stats.rep -= 5; triggerFlash(); changeBackground('love');
+            stats.study += 10; stats.love += 10; stats.rep -= 5; triggerFlash(); changeBackground('love');
             loadScene('ch1_study'); 
         }},
         { text: "Заплатить ботанику, чтобы он помог Бальжин.", action: () => { 
-            stats.rep -= 15; stats.gaming += 15; stats.love -= 5; triggerFlash(); changeBackground('school');
+            stats.rep -= 15; stats.gaming += 10; stats.love -= 5; triggerFlash(); changeBackground('school');
             loadScene('ch1_payoff'); 
         }}
       ]
     },
     ch1_payoff: {
-      chapter: 1, age: 15,
+      chapter: 1, age: 14,
       text: `<p>Бальжин узнает про деньги и обижается. <span class="teacher">Людмила Викторовна</span> делает замечание: "Соколов, имей совесть". Марк идет на отбор и попадает в команду.</p>`,
       choices: [
         { text: "Извиниться и подарить дорогой браслет.", action: () => { 
-            stats.love += 15; stats.rep += 5; triggerFlash();
-            loadScene('ch2_team_conflict'); 
+            stats.love += 10; stats.rep += 5; triggerFlash();
+            loadScene('ch2_school_life'); 
         }},
         { text: "Забить на неё.", action: () => { 
-            stats.love -= 20; stats.gaming += 10; triggerFlash();
-            loadScene('ch2_team_conflict'); 
+            stats.love -= 15; stats.gaming += 10; triggerFlash();
+            loadScene('ch2_school_life'); 
         }}
       ]
     },
     ch1_team: {
-      chapter: 1, age: 15,
+      chapter: 1, age: 14,
       text: `<p>На отборе Марк токсичит и орет на тиммейтов. Тренер берет его за скилл. Дома его ждет топовый компьютер за 500 тысяч.</p>`,
       choices: [
         { text: "Хвастаться компом в школьном чате.", action: () => { 
             stats.rep -= 10; stats.gaming += 10; triggerFlash();
-            loadScene('ch2_team_conflict'); 
+            loadScene('ch2_school_life'); 
         }},
         { text: "Молча тренироваться.", action: () => { 
             stats.gaming += 15; stats.rep += 5; triggerFlash();
-            loadScene('ch2_team_conflict'); 
+            loadScene('ch2_school_life'); 
         }}
       ]
     },
     ch1_study: {
-      chapter: 1, age: 15,
+      chapter: 1, age: 14,
       text: `<p>Марк помогает Бальжин, заказывая решебник. <span class="teacher">Людмила Викторовна</span> ставит плюс за поведение.</p>`,
       choices: [
         { text: "Записаться в команду.", action: () => { 
             flags.esports = true; stats.gaming += 15; triggerFlash();
-            loadScene('ch2_relationship_date'); 
+            loadScene('ch2_school_life'); 
         }},
         { text: "Продолжать учиться.", action: () => { 
             stats.study += 20; triggerFlash();
-            loadScene('ch2_study_choice'); 
+            loadScene('ch2_school_life'); 
         }}
       ]
     },
 
-    // === ГЛАВА 2: 16 ЛЕТ ===
-    ch2_team_conflict: {
-      chapter: 2, age: 16,
-      text: `<p>Глава 2: 16 лет. Марк — звезда школы, но его токсичность переходит границы. В команде есть Олег, который играет лучше. Марк подставляет его. <span class="teacher">Людмила Викторовна</span> вызывает Марка: "Если не прекратишь травлю, я вызову родителей".</p>`,
+    // ==========================================
+    // ГЛАВА 2: 15 ЛЕТ (9 КЛАСС) - БУЛЛИНГ И ЛЮБОВЬ
+    // ==========================================
+    ch2_school_life: {
+      chapter: 2, age: 15, title: "Глава 2: Конфликт",
+      text: `<p>Глава 2: 15 лет. В школе появляется новый парень — Олег. Он сильный, наглый и начинает издеваться над Бальжин. <span class="teacher">Людмила Викторовна</span> не видит этого, так как Олег — сын богатого спонсора школы.</p>
+      <p>Марк видит, как Олег толкает Бальжин в столовой.</p>`,
       choices: [
-        { text: "Использовать читы, чтобы дисквалифицировать Олега.", action: () => { 
-            flags.cheater = true; stats.gaming += 30; stats.rep -= 40; triggerFlash(); changeBackground('danger');
-            loadScene('ch2_cheat_scandal'); 
+        { text: "Вступиться за Бальжин перед Олегом (возможно, подраться).", action: () => { 
+            stats.love += 20; stats.rep += 15; stats.study -= 5; triggerFlash();
+            loadScene('ch2_fight'); 
         }},
-        { text: "Выгнать Олега через связи отца.", action: () => { 
-            stats.rep -= 20; stats.gaming += 15; triggerFlash();
-            loadScene('ch3_major_prep'); 
+        { text: "Пройти мимо. Не его проблемы.", action: () => { 
+            stats.love -= 20; stats.rep -= 10; triggerFlash(); changeBackground('danger');
+            loadScene('ch2_ignore'); 
         }},
-        { text: "Начать играть лучше честно.", action: () => { 
-            stats.gaming += 25; stats.rep += 10; triggerFlash();
-            loadScene('ch3_major_prep'); 
+        { text: "Пожаловаться Людмиле Викторовне.", action: () => { 
+            stats.study += 10; stats.love += 5; triggerFlash();
+            loadScene('ch2_report'); 
         }}
       ]
     },
-    ch2_study_choice: {
-      chapter: 2, age: 16,
-      text: `<p>Марк забил на киберспорт и стал блогером. Он снимает видео с раздачей денег на камеру. <span class="teacher">Людмила Викторовна</span> говорит: "Это лицемерие. Делать добро ради просмотров — низко".</p>`,
+    ch2_fight: {
+      chapter: 2, age: 15,
+      text: `<p>Марк дает сдачи Олегу. Завязывается драка. Их разнимают. Олег обещает отомстить. Бальжин благодарна Марку.</p>`,
       choices: [
-        { text: "Продолжать ради хайпа.", action: () => { 
-            stats.rep -= 20; stats.love -= 10; triggerFlash();
-            loadScene('ch2_streamer_start'); 
+        { text: "Предложить Бальжин встречаться.", action: () => { 
+            stats.love += 15; flags.gf = 'balzhin'; triggerFlash();
+            loadScene('ch3_relationship_start'); 
         }},
-        { text: "Извиниться и начать делать честный контент.", action: () => { 
-            stats.rep += 15; stats.study += 10; triggerFlash();
-            loadScene('ch2_blogger_start'); 
+        { text: "Остаться просто друзьями.", action: () => { 
+            stats.love -= 5; triggerFlash();
+            loadScene('ch3_relationship_start'); 
+        }}
+      ]
+    },
+    ch2_ignore: {
+      chapter: 2, age: 15,
+      text: `<p>Марк отворачивается. Бальжин видит это. Она разочарована в нем. Олег продолжает издеваться.</p>`,
+      choices: [
+        { text: "Попытаться загладить вину подарком.", action: () => { 
+            stats.love += 5; stats.rep -= 5; triggerFlash();
+            loadScene('ch3_relationship_start'); 
+        }},
+        { text: "Забыть про нее.", action: () => { 
+            stats.love -= 20; stats.gaming += 10; triggerFlash();
+            loadScene('ch3_relationship_start'); 
+        }}
+      ]
+    },
+    ch2_report: {
+      chapter: 2, age: 15,
+      text: `<p>Марк жалуется учителю. Олега вызывают к директору. Но Олег подкарауливает Марка после школы.</p>`,
+      choices: [
+        { text: "Дать отпор.", action: () => { 
+            stats.rep += 10; stats.love += 10; triggerFlash();
+            loadScene('ch3_relationship_start'); 
+        }},
+        { text: "Убежать.", action: () => { 
+            stats.rep -= 15; triggerFlash();
+            loadScene('ch3_relationship_start'); 
         }}
       ]
     },
 
-    // === ВЕТКА ОТНОШЕНИЙ ===
-    ch2_relationship_date: {
-      chapter: 2, age: 16,
-      text: `<p>Марк и Бальжин вместе. Он водит её по дорогим ресторанам. Однажды он замечает, что она общается с другим, и устраивает скандал в ТЦ. <span class="teacher">Людмила Викторовна</span>: "Уважение к девушке — это не про деньги".</p>`,
+    // ==========================================
+    // ГЛАВА 3: 16 ЛЕТ - ОТНОШЕНИЯ И ЭКЗАМЕНЫ
+    // ==========================================
+    ch3_relationship_start: {
+      chapter: 3, age: 16, title: "Глава 3: Первые чувства",
+      text: `<p>Глава 3: 16 лет. Марк и Бальжин проводят много времени вместе (если они не поссорились). Скоро ОГЭ. <span class="teacher">Людмила Викторовна</span> предупреждает: "Соколов, если завалишь экзамены, вылетишь из школы".</p>
+      <p>А тут еще и киберспортивный турнир на носу.</p>`,
       choices: [
-        { text: "Унизить её перед всеми.", action: () => { 
-            stats.love -= 30; stats.rep -= 10; triggerFlash(); changeBackground('danger');
-            loadScene('ch3_relationship_conflict'); 
+        { text: "Учить уроки с Бальжин.", action: () => { 
+            stats.study += 20; stats.love += 15; triggerFlash(); changeBackground('love');
+            loadScene('ch3_exams_pass'); 
         }},
-        { text: "Купить шубу.", action: () => { 
-            stats.love += 10; stats.rep += 5; triggerFlash();
-            loadScene('ch3_relationship_conflict'); 
+        { text: "Готовиться к турниру.", action: () => { 
+            stats.gaming += 20; stats.study -= 10; triggerFlash(); changeBackground('work');
+            loadScene('ch3_tournament'); 
         }},
-        { text: "Искренне извиниться.", action: () => { 
+        { text: "Попросить Людмилу Викторовну о помощи с экзаменами.", action: () => { 
+            stats.study += 15; stats.rep += 5; triggerFlash();
+            loadScene('ch3_teacher_help'); 
+        }}
+      ]
+    },
+    ch3_exams_pass: {
+      chapter: 3, age: 16,
+      text: `<p>Марк сдает ОГЭ на отлично благодаря помощи Бальжин. Родители дарят ему новую машину (на 18-летие авансом).</p>`,
+      choices: [
+        { text: "Отметить это с Бальжин.", action: () => { stats.love += 20; triggerFlash(); loadScene('ch4_highschool_end'); }},
+        { text: "Устроить вечеринку с друзьями.", action: () => { stats.rep += 10; stats.study -= 5; triggerFlash(); loadScene('ch4_highschool_end'); }}
+      ]
+    },
+    ch3_tournament: {
+      chapter: 3, age: 16,
+      text: `<p>Марк выигрывает школьный турнир. Но из-за пропущенных уроков у него двойка по математике.</p>`,
+      choices: [
+        { text: "Попросить списать у Бальжин.", action: () => { stats.love += 10; stats.study += 5; triggerFlash(); loadScene('ch4_highschool_end'); }},
+        { text: "Забить на учебу.", action: () => { stats.study -= 15; triggerFlash(); loadScene('ch4_highschool_end'); }}
+      ]
+    },
+    ch3_teacher_help: {
+      chapter: 3, age: 16,
+      text: `<p>Людмила Викторовна помогает Марку. Она говорит: "Ты способный, но ленивый. Возьмись за ум".</p>`,
+      choices: [
+        { text: "Пообещать исправиться.", action: () => { stats.study += 25; triggerFlash(); loadScene('ch4_highschool_end'); }}
+      ]
+    },
+
+    // ==========================================
+    // ГЛАВА 4: 17-18 ЛЕТ - ВЫПУСКНОЙ И ПРОЩАНИЕ
+    // ==========================================
+    ch4_highschool_end: {
+      chapter: 4, age: 18, title: "Глава 4: Выпускной",
+      text: `<p>Глава 4: Выпускной. Марк стоит на пороге взрослой жизни. <span class="teacher">Людмила Викторовна</span> вручает аттестаты. Она смотрит на Марка с надеждой.</p>
+      <p>В этот же вечер Олег (тот самый хулиган) подходит к Марку и предлагает "замутить бизнес" — продавать ответы на ЕГЭ.</p>`,
+      choices: [
+        { text: "Согласиться. Легкие деньги.", action: () => { 
+            stats.rep -= 20; stats.study += 10; flags.criminal = true; triggerFlash(); changeBackground('danger');
+            loadScene('ch5_university'); 
+        }},
+        { text: "Отказаться. Это подло.", action: () => { 
+            stats.rep += 15; stats.study += 5; triggerFlash();
+            loadScene('ch5_university'); 
+        }},
+        { text: "Сдать Олега полиции.", action: () => { 
+            stats.rep += 25; stats.study += 10; triggerFlash();
+            loadScene('ch5_university'); 
+        }}
+      ]
+    },
+
+    // ==========================================
+    // ГЛАВА 5: 19 ЛЕТ - УНИВЕРСИТЕТ ИЛИ РАБОТА
+    // ==========================================
+    ch5_university: {
+      chapter: 5, age: 19, title: "Глава 5: Взрослая жизнь",
+      text: `<p>Глава 5: 19 лет. Марк поступает в университет (если сдал ЕГЭ) или идет в армию/работать. Родители снимают ему квартиру в центре.</p>
+      <p>В универе он знакомится с красивой девушкой — Лерой.</p>`,
+      choices: [
+        { text: "Начать встречаться с Лерой (изменить Бальжин).", action: () => { 
+            stats.love -= 20; stats.rep -= 10; triggerFlash(); changeBackground('danger');
+            loadScene('ch5_cheat'); 
+        }},
+        { text: "Отшить Леру, хранить верность Бальжин.", action: () => { 
             stats.love += 20; stats.rep += 10; triggerFlash(); changeBackground('love');
-            loadScene('ch3_relationship_conflict'); 
+            loadScene('ch5_study'); 
+        }},
+        { text: "Сказать, что он пока не готов к отношениям.", action: () => { 
+            stats.study += 10; triggerFlash();
+            loadScene('ch5_study'); 
         }}
       ]
     },
-    ch3_relationship_conflict: {
-      chapter: 3, age: 17,
-      text: `<p>Глава 3: Кризис. Родители Марка против Бальжин. <span class="teacher">Людмила Викторовна</span>: "Настоящая любовь проверяется в бедности".</p>`,
+    ch5_cheat: {
+      chapter: 5, age: 19,
+      text: `<p>Марк изменяет Бальжин с Лерой. Спустя месяц Бальжин узнает об этом. Огромный скандал. Она бросает его.</p>`,
       choices: [
-        { text: "Послушать родителей и расстаться.", action: () => { 
-            flags.brokeUp = true; stats.love -= 40; stats.rep += 10; triggerFlash(); changeBackground('danger');
-            loadScene('ch4_solo'); 
+        { text: "Попытаться вернуть её.", action: () => { 
+            stats.love += 10; triggerFlash();
+            loadScene('ch6_crisis'); 
         }},
-        { text: "Плевать на родителей. Бальжин важнее.", action: () => { 
-            stats.love += 30; stats.rep += 15; triggerFlash(); changeBackground('love');
-            loadScene('rel_new_1'); 
+        { text: "Остаться с Лерой.", action: () => { 
+            stats.love += 5; stats.study -= 10; triggerFlash();
+            loadScene('ch6_crisis'); 
+        }}
+      ]
+    },
+    ch5_study: {
+      chapter: 5, age: 19,
+      text: `<p>Марк усердно учится. Он хочет стать программистом. Но тут его отец попадает в аварию и теряет бизнес. Деньги заканчиваются.</p>`,
+      choices: [
+        { text: "Пойти работать, чтобы помочь семье.", action: () => { 
+            stats.rep += 20; stats.study -= 10; triggerFlash();
+            loadScene('ch6_crisis'); 
+        }},
+        { text: "Продать машину и дорогие вещи.", action: () => { 
+            stats.rep += 15; stats.study += 5; triggerFlash();
+            loadScene('ch6_crisis'); 
+        }},
+        { text: "Заняться киберспортом ради призовых.", action: () => { 
+            stats.gaming += 20; triggerFlash();
+            loadScene('ch6_crisis'); 
         }}
       ]
     },
 
-    // === НОВЫЕ СЦЕНЫ ОТНОШЕНИЙ ===
-    rel_new_1: {
-      chapter: 3, age: 17,
-      text: `<p>Марк и Бальжин вместе уже год. Марк решает отметить годовщину. Он хочет устроить что-то особенное, но бюджет ограничен (после ссоры с родителями). <span class="love-highlight">Бальжин</span> не требует дорогих подарков, ей важно внимание.</p>`,
+    // ==========================================
+    // ГЛАВА 6: 20 ЛЕТ - КРИЗИС
+    // ==========================================
+    ch6_crisis: {
+      chapter: 6, age: 20, title: "Глава 6: На дне",
+      text: `<p>Глава 6: 20 лет. Марк на мели. Родители больше не могут помогать. Он живет в общаге. Вокруг него соблазны: наркотики, легкие деньги, криминал. <span class="teacher">Людмила Викторовна</span> звонит ему и спрашивает, как дела.</p>`,
       choices: [
-        { text: "Устроить романтический ужин при свечах дома.", action: () => { 
-            stats.love += 25; stats.study += 5; triggerFlash();
-            loadScene('rel_new_2'); 
+        { text: "Соврать, что всё хорошо.", action: () => { 
+            stats.rep -= 10; triggerFlash();
+            loadScene('ch7_mafia'); 
         }},
-        { text: "Сделать самодельный подарок (фотоальбом с их историей).", action: () => { 
-            stats.love += 35; stats.rep += 5; triggerFlash();
-            loadScene('rel_new_2'); 
+        { text: "Признаться, что ему нужна помощь.", action: () => { 
+            stats.rep += 10; stats.study += 10; triggerFlash();
+            loadScene('ch7_help'); 
         }},
-        { text: "Занять денег и купить дорогое кольцо.", action: () => { 
-            stats.love += 10; stats.rep -= 15; triggerFlash();
-            loadScene('rel_new_2'); 
+        { text: "Связаться с Олегом (криминал).", action: () => { 
+            stats.rep -= 30; flags.criminal = true; triggerFlash(); changeBackground('danger');
+            loadScene('ch7_mafia'); 
         }}
       ]
     },
-    rel_new_2: {
-      chapter: 4, age: 18,
-      text: `<p>Глава 4: 18 лет. Выпускной. Марк и Бальжин счастливы вместе. Но тут появляется <span class="highlight">Лера</span> — бывшая одноклассница Марка, которая всегда была в него влюблена. Она предлагает Марку "поговорить по душам" перед выпускным.</p>`,
+
+    // ==========================================
+    // ГЛАВА 7: 21 ГОД - КРИМИНАЛ ИЛИ ПОМОЩЬ
+    // ==========================================
+    ch7_mafia: {
+      chapter: 7, age: 21, title: "Глава 7: Опасная игра",
+      text: `<p>Марк связывается с криминалом. Он начинает "решать вопросы" за деньги. Однажды его подставляют, и он должен крупную сумму.</p>`,
       choices: [
-        { text: "Отказаться и остаться с Бальжин.", action: () => { 
-            stats.love += 20; stats.rep += 10; triggerFlash();
-            loadScene('rel_new_3'); 
+        { text: "Убить конкурента (жестко).", action: () => { 
+            stats.rep -= 50; flags.criminal = true; triggerFlash();
+            loadScene('ch8_death'); 
         }},
-        { text: "Пойти поговорить с Лерой (измена).", action: () => { 
-            stats.love -= 40; flags.brokeUp = true; triggerFlash(); changeBackground('danger');
-            loadScene('rel_new_3'); 
+        { text: "Сбежать из города.", action: () => { 
+            stats.rep -= 20; triggerFlash();
+            loadScene('ch8_escape'); 
         }},
-        { text: "Сказать обо всем Бальжин и попросить её присутствовать.", action: () => { 
-            stats.love += 15; stats.rep += 15; triggerFlash();
-            loadScene('rel_new_3'); 
+        { text: "Сдаться полиции.", action: () => { 
+            stats.rep += 30; triggerFlash();
+            loadScene('ch8_death'); 
         }}
       ]
     },
-    rel_new_3: {
-      chapter: 4, age: 18,
-      text: `<p>Выпускной. Марк стоит перед выбором: сделать предложение Бальжин или подождать. Он вспоминает все моменты, проведенные вместе.</p>`,
+    ch7_help: {
+      chapter: 7, age: 21,
+      text: `<p>Людмила Викторовна помогает Марку найти работу в школе (системным администратором). Он начинает с нуля.</p>`,
       choices: [
-        { text: "Сделать предложение при всех.", action: () => { 
-            flags.married = true; stats.love += 40; stats.rep += 20; triggerFlash(); changeBackground('love');
-            loadScene('ch5_family_life'); 
-        }},
-        { text: "Сделать предложение наедине.", action: () => { 
-            flags.married = true; stats.love += 50; triggerFlash(); changeBackground('love');
-            loadScene('ch5_family_life'); 
-        }},
-        { text: "Отложить предложение, чтобы сначала встать на ноги.", action: () => { 
-            stats.love -= 10; stats.study += 10; triggerFlash();
-            loadScene('rel_new_4'); 
+        { text: "Согласиться и работать.", action: () => { 
+            stats.rep += 20; stats.study += 10; triggerFlash();
+            loadScene('ch9_school_work'); 
         }}
       ]
     },
-    rel_new_4: {
-      chapter: 5, age: 19,
-      text: `<p>Глава 5: 19 лет. Марк и Бальжин живут вместе. Бальжин хочет детей, но Марк не готов.</p>`,
+
+    // ==========================================
+    // ГЛАВА 8: 22 ГОДА - СМЕРТЬ ИЛИ ПОБЕГ
+    // ==========================================
+    ch8_death: {
+      chapter: 8, age: 22, title: "Глава 8: Расплата",
+      text: `<p>Из-за криминала Марк попадает в тюрьму (или его убивают). Это плохая концовка. Но у него есть шанс все исправить.</p>`,
       choices: [
-        { text: "Завести ребенка.", action: () => { 
-            flags.kid = true; stats.love += 30; stats.study -= 10; triggerFlash();
-            loadScene('ch6_family_ending'); 
+        { text: "Начать жизнь заново после освобождения.", action: () => { 
+            stats.rep += 10; triggerFlash();
+            loadScene('ch9_school_work'); 
+        }}
+      ]
+    },
+    ch8_escape: {
+      chapter: 8, age: 22, title: "Глава 8: Изгой",
+      text: `<p>Марк сбегает из города. Он живет в глухой деревне. У него нет денег, но есть свобода.</p>`,
+      choices: [
+        { text: "Осознать свои ошибки и вернуться.", action: () => { 
+            stats.rep += 5; triggerFlash();
+            loadScene('ch9_school_work'); 
+        }}
+      ]
+    },
+
+    // ==========================================
+    // ГЛАВА 9: 24 ГОДА - НОВОЕ НАЧАЛО
+    // ==========================================
+    ch9_school_work: {
+      chapter: 9, age: 24, title: "Глава 9: Испытание",
+      text: `<p>Марк работает в школе. Он встречает Бальжин, которая уже учится на психолога. Она видит, что он изменился.</p>`,
+      choices: [
+        { text: "Попросить прощения за все.", action: () => { 
+            stats.love += 30; triggerFlash(); changeBackground('love');
+            loadScene('ch10_marriage'); 
         }},
-        { text: "Отложить на потом.", action: () => { 
-            stats.study += 15; stats.love += 5; triggerFlash();
-            loadScene('ch7_career'); 
+        { text: "Не лезть к ней.", action: () => { 
+            stats.love -= 10; triggerFlash();
+            loadScene('ch10_alone'); 
+        }}
+      ]
+    },
+
+    // ==========================================
+    // ГЛАВА 10: 25 ЛЕТ - СВАДЬБА ИЛИ ОДИНОЧЕСТВО
+    // ==========================================
+    ch10_marriage: {
+      chapter: 10, age: 25, title: "Глава 10: Семья",
+      text: `<p>Глава 10: 25 лет. Марк и Бальжин женятся! У них скромная свадьба. <span class="teacher">Людмила Викторовна</span> на свадьбе плачет от счастья.</p>
+      <p>Они ждут ребенка.</p>`,
+      choices: [
+        { text: "Согласиться на ребенка.", action: () => { 
+            flags.married = true; flags.kid = true; stats.love += 30; triggerFlash();
+            loadScene('ch11_midlife'); 
+        }},
+        { text: "Отложить ребенка на потом.", action: () => { 
+            flags.married = true; stats.study += 10; triggerFlash();
+            loadScene('ch11_midlife'); 
+        }}
+      ]
+    },
+    ch10_alone: {
+      chapter: 10, age: 25, title: "Глава 10: Одиночество",
+      text: `<p>Марк решает жить один. Он работает, но внутри него пустота. Бальжин выходит замуж за другого.</p>`,
+      choices: [
+        { text: "Смириться.", action: () => { 
+            stats.rep -= 10; triggerFlash();
+            loadScene('ch11_midlife'); 
+        }}
+      ]
+    },
+
+    // ==========================================
+    // ГЛАВА 11: 30 ЛЕТ - ЗРЕЛОСТЬ
+    // ==========================================
+    ch11_midlife: {
+      chapter: 11, age: 30, title: "Глава 11: Кризис среднего возраста",
+      text: `<p>Глава 11: 30 лет. Марк имеет семью/работу. Но тут появляется Олег (старый враг), который предлагает выкупить его бизнес за огромные деньги, чтобы уехать в Дубай.</p>`,
+      choices: [
+        { text: "Продать всё и уехать.", action: () => { 
+            stats.rep -= 20; triggerFlash();
+            loadScene('ch12_final_money'); 
+        }},
+        { text: "Отказаться. Семья важнее.", action: () => { 
+            stats.rep += 20; stats.love += 20; triggerFlash();
+            loadScene('ch12_final_family'); 
+        }}
+      ]
+    },
+
+    // ==========================================
+    // ГЛАВА 12: 35 ЛЕТ - ФИНАЛ
+    // ==========================================
+    ch12_final_money: {
+      chapter: 12, age: 35, title: "Глава 12: Богатство",
+      text: `<p>Марк в Дубае. У него миллионы, но он один. Он думает о Бальжин и Людмиле Викторовне.</p>`,
+      choices: [
+        { text: "Вернуться в Россию и начать всё заново.", action: () => { 
+            stats.rep += 10; triggerFlash();
+            loadScene('ch13_ending'); 
+        }},
+        { text: "Остаться в Дубае.", action: () => { 
+            stats.love -= 20; triggerFlash();
+            loadScene('ch13_ending'); 
+        }}
+      ]
+    },
+    ch12_final_family: {
+      chapter: 12, age: 35, title: "Глава 12: Любовь",
+      text: `<p>Марк отказался от денег. Он с семьей. Ужин на столе. Бальжин целует его.</p>`,
+      choices: [
+        { text: "Закончить историю.", action: () => { 
+            triggerFlash(); loadScene('ch13_ending'); 
         }}
       ]
     },
     
-    // === КИБЕРСПОРТ / УЧЕБА / ПРОЧЕЕ ===
-    ch3_exams: {
-      chapter: 3, age: 17,
-      text: `<p>Глава 3: ОГЭ на носу. <span class="teacher">Людмила Викторовна</span>: "Без аттестата ты никто".</p>`,
-      choices: [
-        { text: "Взять репетитора.", action: () => { stats.study += 20; stats.rep -= 5; triggerFlash(); loadScene('ch4_major_finals'); }},
-        { text: "Списать у Бальжин.", action: () => { stats.love += 10; stats.study += 5; stats.rep -= 10; triggerFlash(); loadScene('ch4_major_finals'); }},
-        { text: "Зубрить самому.", action: () => { stats.study += 30; stats.love -= 5; triggerFlash(); loadScene('ch4_major_finals'); }}
-      ]
-    },
-    ch3_major_prep: {
-      chapter: 3, age: 17,
-      text: `<p>Глава 3: Подготовка к Мажору. Марк нанимает тренера, игнорируя команду.</p>`,
-      choices: [
-        { text: "Плевать.", action: () => { stats.gaming += 25; stats.rep -= 20; triggerFlash(); loadScene('ch4_major_finals'); }},
-        { text: "Тренироваться с командой.", action: () => { stats.gaming += 10; stats.rep += 15; stats.love += 5; triggerFlash(); loadScene('ch4_major_finals'); }}
-      ]
-    },
-    ch2_cheat_scandal: {
-      chapter: 2, age: 16,
-      text: `<p>Марка ловят на читах. Родители от него отказываются.</p>`,
-      choices: [
-        { text: "Сдаться и начать с нуля.", action: () => { flags.cheater = true; stats.rep -= 50; triggerFlash(); changeBackground('danger'); loadScene('ch5_adult'); }}
-      ]
-    },
-    ch2_streamer_start: {
-      chapter: 2, age: 16,
-      text: `<p>Марк накручивает ботов. Его выводят на чистую воду.</p>`,
-      choices: [
-        { text: "Забанить всех.", action: () => { stats.rep -= 30; triggerFlash(); loadScene('ch4_streamer_fame'); }},
-        { text: "Признаться.", action: () => { stats.rep += 20; stats.study += 10; triggerFlash(); loadScene('ch4_streamer_fame'); }}
-      ]
-    },
-    ch2_blogger_start: {
-      chapter: 2, age: 16,
-      text: `<p>В сеть сливают видео, где Марк хамит официанту.</p>`,
-      choices: [
-        { text: "Замять.", action: () => { stats.rep -= 20; triggerFlash(); loadScene('ch4_blogger_fame'); }},
-        { text: "Извиниться.", action: () => { stats.rep += 25; stats.love += 10; triggerFlash(); loadScene('ch4_blogger_fame'); }}
-      ]
-    },
-    ch4_major_finals: {
-      chapter: 4, age: 18,
-      text: `<p>Глава 4: Выпускной. Команда проигрывает из-за эгоизма Марка.</p>`,
-      choices: [
-        { text: "Работать над собой.", action: () => { stats.gaming += 20; stats.rep += 15; triggerFlash(); loadScene('ch5_adult'); }},
-        { text: "Отказаться.", action: () => { stats.rep -= 15; triggerFlash(); loadScene('ch5_adult'); }}
-      ]
-    },
-    ch4_relationship_prom: {
-      chapter: 4, age: 18,
-      text: `<p>Выпускной. Марк делает предложение.</p>`,
-      choices: [
-        { text: "При всех.", action: () => { flags.married = true; stats.love += 30; stats.rep += 20; triggerFlash(); loadScene('ch5_family_life'); }},
-        { text: "Наедине.", action: () => { flags.married = true; stats.love += 40; triggerFlash(); loadScene('ch5_family_life'); }}
-      ]
-    },
-    ch4_solo: {
-      chapter: 4, age: 18,
-      text: `<p>Марк один. Деньги есть, друзей нет.</p>`,
-      choices: [
-        { text: "В универ.", action: () => { stats.study += 20; triggerFlash(); loadScene('ch5_adult'); }},
-        { text: "В изоляцию.", action: () => { stats.gaming += 20; triggerFlash(); loadScene('ch5_adult'); }}
-      ]
-    },
-    ch5_family_life: {
-      chapter: 5, age: 20,
-      text: `<p>Глава 5: Семья. Друг предлагает крипто-скам.</p>`,
-      choices: [
-        { text: "Согласиться.", action: () => { stats.rep -= 30; stats.love -= 20; triggerFlash(); loadScene('ch6_family_ending'); }},
-        { text: "Отказаться.", action: () => { stats.rep += 20; stats.love += 10; triggerFlash(); loadScene('ch6_family_ending'); }}
-      ]
-    },
-    ch5_adult: {
-      chapter: 5, age: 19,
-      text: `<p>Глава 5: Родители перестали спонсировать.</p>`,
-      choices: [
-        { text: "Универ.", action: () => { stats.study += 20; triggerFlash(); loadScene('ch6_university'); }},
-        { text: "Работа.", action: () => { stats.rep += 15; triggerFlash(); loadScene('ch6_work'); }}
-      ]
-    },
-    ch6_university: {
-      chapter: 6, age: 20,
-      text: `<p>Глава 6: Универ.</p>`,
-      choices: [
-        { text: "Учиться.", action: () => { stats.study += 25; triggerFlash(); loadScene('ch7_career'); }},
-        { text: "Тусить.", action: () => { stats.rep += 10; stats.study -= 10; triggerFlash(); loadScene('ch7_career'); }}
-      ]
-    },
-    ch6_work: {
-      chapter: 6, age: 20,
-      text: `<p>Глава 6: Работа в IT.</p>`,
-      choices: [
-        { text: "Терпеть.", action: () => { stats.rep += 20; triggerFlash(); loadScene('ch7_career'); }},
-        { text: "Искать легкие деньги.", action: () => { stats.rep -= 20; triggerFlash(); loadScene('ch7_career'); }}
-      ]
-    },
-    ch7_career: {
-      chapter: 7, age: 21,
-      text: `<p>Глава 7: 21 год. Куда дальше?</p>`,
-      choices: [
-        { text: "Аналитик.", action: () => { stats.gaming += 20; stats.study += 10; triggerFlash(); changeBackground('work'); loadScene('ch8_midlife'); }},
-        { text: "Корпорация.", action: () => { stats.rep += 20; triggerFlash(); loadScene('ch8_midlife'); }},
-        { text: "Бизнес.", action: () => { stats.rep += 15; stats.study -= 10; triggerFlash(); loadScene('ch8_midlife'); }}
-      ]
-    },
-    ch8_midlife: {
-      chapter: 8, age: 23,
-      text: `<p>Глава 8: Кризис. <span class="teacher">Людмила Викторовна</span> пишет: "Как ты?"</p>`,
-      choices: [
-        { text: "Правду.", action: () => { stats.rep += 15; triggerFlash(); loadScene('ch9_return'); }},
-        { text: "Соврать.", action: () => { stats.rep -= 5; triggerFlash(); loadScene('ch9_return'); }}
-      ]
-    },
-    ch9_return: {
-      chapter: 9, age: 24,
-      text: `<p>Глава 9: Возвращение в киберспорт.</p>`,
-      choices: [
-        { text: "Тренер.", action: () => { flags.coach = true; stats.gaming += 20; stats.rep += 20; triggerFlash(); changeBackground('work'); loadScene('ch10_family'); }},
-        { text: "Менеджер.", action: () => { stats.gaming += 25; stats.rep += 15; triggerFlash(); loadScene('ch10_family'); }}
-      ]
-    },
-    ch10_family: {
-      chapter: 10, age: 25,
-      text: `<p>Глава 10: 25 лет. Семья.</p>`,
-      choices: [
-        { text: "Семья.", action: () => { stats.love += 30; triggerFlash(); changeBackground('love'); loadScene('ch11_legacy'); }},
-        { text: "Карьера.", action: () => { stats.gaming += 20; triggerFlash(); loadScene('ch11_legacy'); }}
-      ]
-    },
-
-    // === НОВАЯ 11-Я ГЛАВА (РАНЬШЕ БЫЛА 11, ТЕПЕРЬ 12) ===
-    ch11_legacy: {
-      chapter: 11, age: 25,
-      text: `<p>Глава 11: Финал.</p>`,
-      choices: [
-        { text: "Принять судьбу.", action: () => { triggerFlash(); loadScene('ch12_new_chapter'); }}
-      ]
-    },
-
-    // === НОВАЯ 12-Я ГЛАВА (НАСЛЕДИЕ, 30 ЛЕТ) ===
-    ch12_new_chapter: {
-      chapter: 12, age: 30, title: "Глава 12: Наследие",
-      text: `<p>Прошло 5 лет. Марку 30. Он стоит на пороге нового этапа. Его жизнь сложилась так, как сложилась. Теперь он должен решить, что он оставит после себя.</p>
-      <p><span class="teacher">Людмила Викторовна</span> (уже на пенсии) приглашает его выступить перед нынешними школьниками. Рассказать им о своем опыте: об ошибках, о победах и о том, что действительно важно.</p>`,
-      choices: [
-        { text: "Согласиться и рассказать правду о своей жизни (даже если она была не идеальной).", action: () => { 
-            stats.rep += 30; triggerFlash(); changeBackground('work');
-            loadScene('ch13_final_ending'); 
-        }},
-        { text: "Отказаться. Прошлое лучше не ворошить.", action: () => { 
-            stats.rep -= 10; triggerFlash();
-            loadScene('ch13_final_ending'); 
-        }},
-        { text: "Согласиться, но рассказать только о своих успехах, скрыв ошибки.", action: () => { 
-            stats.rep += 5; triggerFlash();
-            loadScene('ch13_final_ending'); 
-        }}
-      ]
-    },
-
-    // === ГЛАВА 13: ФИНАЛ ===
-    ch13_final_ending: { chapter: 13, age: 30, text: "Конец." },
-    ch6_family_ending: {
-      chapter: 6, age: 22,
-      text: `<p>Глава 6: Родился сын.</p>`,
-      choices: [{ text: "Дальше.", action: () => { triggerFlash(); loadScene('ch8_midlife'); }}]
-    }
+    ch13_ending: { chapter: 13, age: 35, text: "Конец." }
   };
 
   function loadScene(sceneKey) {
@@ -601,7 +662,7 @@
     restartBtn.style.display = 'none';
 
     setTimeout(() => {
-      if (sceneKey === 'ch13_final_ending') {
+      if (sceneKey === 'ch13_ending') {
         generateEnding();
         return;
       }
@@ -632,36 +693,30 @@
     let title = "";
     let endingText = "";
 
-    if (flags.cheater) {
-      title = "Позор и забвение";
-      endingText = "Марка поймали на читах в юности. Он так и не смог вернуться в киберспорт или построить нормальную карьеру. На встрече со школьниками он не появился. Людмила Викторовна была права — обман не доводит до добра.";
-    } else if (flags.coach) {
-      title = "Наставник нового поколения";
-      endingText = "Марк стал тренером школьной команды. На встрече со школьниками он рассказал о своих ошибках и о том, как важно быть честным. Людмила Викторовна гордится им. Он наконец-то нашел свое место.";
+    if (flags.criminal) {
+      title = "Криминальное прошлое";
+      endingText = "Марк так и не смог избавиться от призраков прошлого. Его жизнь — череда опасностей и преступлений. Людмила Викторовна больше не хочет его видеть.";
     } else if (flags.married && flags.kid) {
-      title = "Мудрый отец и муж";
-      endingText = "Марк смог перебороть своего внутреннего демона-мажора. Он стал любящим мужем и отцом. На встрече он сказал: 'Семья — это единственное, что действительно важно'. Зал аплодировал стоя.";
+      title = "Настоящий мужчина";
+      endingText = "Марк прошел через ад, но стал любящим отцом и мужем. Он доказал, что даже из мажора может вырасти достойный человек.";
     } else if (flags.married) {
-      title = "Настоящая любовь";
-      endingText = "Марк и Бальжин вместе. Он осознал, что деньги — не главное. Их отношения стали примером для многих. Он рассказал школьникам о том, как встретил свою любовь.";
-    } else if (flags.brokeUp) {
-      title = "Одиночество богача";
-      endingText = "Марк остался один. Деньги у него есть, но счастья они не приносят. На встречу он пришел, но говорил сухо и по делу.";
-    } else if (flags.streamer || flags.blogger) {
-      title = "Лицемерный инфлюенсер";
-      endingText = "Марк добился популярности, но его контент пропитан фальшью. Школьники слушали его, но не верили ни одному слову.";
-    } else if (stats.study > 50) {
-      title = "Успешный специалист";
-      endingText = "Марк стал отличным программистом. Он доказал, что не только деньги решают всё. Его история вдохновила многих.";
+      title = "Верный муж";
+      endingText = "Марк и Бальжин вместе. Они прошли через многое, но сохранили любовь.";
+    } else if (stats.study > 50 && stats.rep > 30) {
+      title = "Уважаемый специалист";
+      endingText = "Марк стал отличным программистом. Он зарабатывает своим умом, а не связями отца. Его уважают коллеги.";
+    } else if (stats.love > 50) {
+      title = "Любовь побеждает";
+      endingText = "Марк понял, что не деньги делают человека счастливым. Он нашел гармонию в отношениях.";
     } else {
       title = "Разочарование";
-      endingText = "Марк вырос, но не изменился. Он остался токсичным и лицемерным человеком. Людмила Викторовна смотрела на него и качала головой.";
+      endingText = "Марк вырос, но не изменился. Он остался токсичным и лицемерным человеком. Его жизнь — пустая трата времени.";
     }
 
     storyText.innerHTML = `
       <div class="ending-screen">
         <div class="ending-tag">ВАША СУДЬБА: ${title}</div>
-        <h2>Финал истории (30 лет)</h2>
+        <h2>Финал истории (35 лет)</h2>
         <p>${endingText}</p>
         <br>
         <p style="font-size: 1rem; color: #6b7280;">Финальные статы: Учеба (${stats.study}) | Киберспорт (${stats.gaming}) | Любовь (${stats.love}) | Репутация (${stats.rep})</p>
@@ -674,7 +729,7 @@
 
   function resetGame() {
     stats = { study: 0, gaming: 0, love: 0, rep: 0 };
-    flags = { gf: 'balzhin', esports: false, majorStatus: null, cheater: false, streamer: false, blogger: false, manager: false, married: false, kid: false, brokeUp: false, university: false, parentsMoney: true, coach: false };
+    flags = { gf: 'balzhin', esports: false, majorStatus: null, cheater: false, streamer: false, blogger: false, manager: false, married: false, kid: false, brokeUp: false, university: false, parentsMoney: true, coach: false, debt: false, criminal: false };
     changeBackground('school');
     loadScene('start');
   }
