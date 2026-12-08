@@ -3,340 +3,613 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Марк & Бальжин ❤️</title>
+<title>Марк & Бальжин | Слайды Вечности</title>
 <style>
-  /* ===== БАЗОВЫЕ СТИЛИ ===== */
+  /* =========================================
+     БАЗОВЫЕ НАСТРОЙКИ
+     ========================================= */
+  :root {
+    --bg-dark: #05050A;
+    --gold: #D4AF37;
+    --gold-light: #F3E5AB;
+    --gold-dark: #AA7C11;
+    --ruby: #800020;
+    --ruby-light: #B22222;
+    --text-main: #EAEAEA;
+    --text-muted: #9E9E9E;
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'Montserrat', sans-serif;
+  }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #0f0c29;
-    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-    color: #fff;
-    overflow-x: hidden;
+  html, body { height: 100%; overflow: hidden; background: var(--bg-dark); color: var(--text-main); font-family: var(--font-body); }
+
+  /* =========================================
+     ФОНОВЫЕ ЭФФЕКТЫ
+     ========================================= */
+  .glow-bg {
+    position: fixed; width: 100vw; height: 100vh; z-index: 0;
+    background: 
+      radial-gradient(circle at 15% 50%, rgba(128, 0, 32, 0.15), transparent 40%),
+      radial-gradient(circle at 85% 30%, rgba(212, 175, 55, 0.1), transparent 40%),
+      radial-gradient(circle at 50% 80%, rgba(128, 0, 32, 0.1), transparent 50%);
+    filter: blur(40px); animation: breathe 15s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes breathe {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(1.1); opacity: 1; }
   }
 
-  /* ===== АНИМИРОВАННЫЙ ФОН ===== */
-  .bg-animate {
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    z-index: -1;
-    background: radial-gradient(circle at 15% 50%, rgba(255, 65, 108, 0.15), transparent 50%),
-                radial-gradient(circle at 85% 30%, rgba(255, 75, 43, 0.15), transparent 50%);
-    animation: pulseBg 8s ease-in-out infinite alternate;
-  }
-  @keyframes pulseBg {
-    0% { transform: scale(1); }
-    100% { transform: scale(1.1); }
+  #particle-canvas {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none;
   }
 
-  /* ===== ТИТУЛЬНЫЙ ЭКРАН ===== */
-  .hero {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 20px;
-    position: relative;
+  /* =========================================
+     КОНТЕЙНЕР СЛАЙДОВ
+     ========================================= */
+  .slides-wrapper {
+    position: relative; width: 100vw; height: 100vh; z-index: 10;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 40px 20px; text-align: center;
+    opacity: 0; visibility: hidden;
+    transform: scale(0.95) translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.8s;
+    z-index: 1;
+  }
+
+  .slide.active {
+    opacity: 1; visibility: visible;
+    transform: scale(1) translateY(0);
+    z-index: 10;
+  }
+
+  .slide.prev {
+    opacity: 0; visibility: hidden;
+    transform: scale(1.05) translateY(-20px);
+  }
+
+  /* =========================================
+     СТИЛИ ТЕКСТА
+     ========================================= */
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: 2px; }
+  
+  .gold-text {
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
   }
   
-  .hero h1 {
-    font-size: clamp(3rem, 8vw, 6rem);
-    font-weight: 900;
-    line-height: 1.2;
-    margin-bottom: 20px;
-    background: linear-gradient(to right, #ff416c, #ff4b2b, #ff416c);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: gradientText 3s linear infinite;
-    text-shadow: 0 0 40px rgba(255, 65, 108, 0.3);
-  }
-  @keyframes gradientText {
-    to { background-position: 200% center; }
-  }
+  .section-title { font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 15px; }
+  .section-subtitle { color: var(--gold-dark); font-size: 1rem; text-transform: uppercase; letter-spacing: 4px; margin-bottom: 30px; }
 
-  .hero h1 .amp {
-    font-size: 0.8em;
-    display: inline-block;
-    animation: pulse 2s infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.2); color: #fff; }
-  }
+  /* =========================================
+     СЛАЙД 1: ГЛАВНЫЙ
+     ========================================= */
+  .hero h1 { font-size: clamp(3rem, 9vw, 7rem); line-height: 1.1; margin-bottom: 20px; text-transform: uppercase; }
+  .hero .ampersand { font-size: 0.7em; color: var(--ruby-light); display: inline-block; animation: heartbeat 2s infinite; }
+  @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+  .hero p { font-size: 1.1rem; color: var(--text-muted); letter-spacing: 3px; max-width: 600px; margin: 0 auto; text-transform: uppercase; }
 
-  .hero p {
-    font-size: clamp(1.1rem, 3vw, 1.5rem);
-    max-width: 600px;
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.8);
-    margin-bottom: 40px;
-    animation: fadeIn 2s ease-out;
-  }
+  /* =========================================
+     СЛАЙД 2: МАНИФЕСТ
+     ========================================= */
+  .manifest-container { max-width: 900px; margin: 0 auto; position: relative; }
+  .quote-mark { font-family: var(--font-display); font-size: 8rem; color: rgba(212, 175, 55, 0.1); position: absolute; top: -60px; left: -20px; line-height: 1; }
+  .manifest-text { font-size: clamp(1rem, 2vw, 1.3rem); line-height: 1.8; text-align: justify; font-family: var(--font-display); font-style: italic; color: var(--gold-light); }
+  .manifest-text p { margin-bottom: 20px; }
+  .manifest-highlight { color: var(--gold); font-weight: bold; }
 
-  .scroll-btn {
-    padding: 15px 40px;
-    border: 2px solid #ff416c;
-    border-radius: 50px;
-    color: #fff;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 1.1rem;
-    transition: all 0.3s;
-    box-shadow: 0 0 20px rgba(255, 65, 108, 0.4);
-    background: rgba(255, 65, 108, 0.1);
+  /* =========================================
+     СЛАЙД 3: ПРАВИЛА (Сетка)
+     ========================================= */
+  .rules-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;
+    max-width: 1000px; margin: 0 auto; text-align: left;
+  }
+  .rule-card {
+    background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 8px; padding: 25px; position: relative; overflow: hidden;
+    transition: all 0.4s ease; backdrop-filter: blur(10px);
+  }
+  .rule-card:hover { transform: translateY(-5px); border-color: rgba(212, 175, 55, 0.6); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(212, 175, 55, 0.1); }
+  .rule-number { font-size: 2rem; font-family: var(--font-display); color: rgba(212, 175, 55, 0.3); position: absolute; top: 15px; right: 20px; }
+  .rule-card h3 { font-size: 1.2rem; color: var(--gold); margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(212, 175, 55, 0.2); }
+  .rule-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+
+  /* =========================================
+     СЛАЙД 4: ШКАЛА
+     ========================================= */
+  .reliability-container { max-width: 700px; margin: 0 auto; text-align: center; width: 100%; }
+  .meter-percent { font-size: 4rem; font-family: var(--font-display); color: var(--gold); margin-bottom: 15px; }
+  .meter-bg { width: 100%; height: 15px; background: rgba(255, 255, 255, 0.05); border-radius: 10px; border: 1px solid rgba(212, 175, 55, 0.2); overflow: hidden; }
+  .meter-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light)); box-shadow: 0 0 20px var(--gold); transition: width 1.5s ease-in-out; border-radius: 10px; }
+  .meter-labels { display: flex; justify-content: space-between; margin-top: 15px; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; }
+
+  /* =========================================
+     СЛАЙД 5: СВИТОК О БРАКЕ
+     ========================================= */
+  .scroll-paper {
+    background: linear-gradient(to bottom, #fdfbf7, #f4f1ea);
+    max-width: 800px; width: 100%; padding: 50px 40px; border-radius: 4px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(212, 175, 55, 0.15);
+    position: relative; color: #2c2c2c; text-align: left;
+  }
+  .scroll-paper::before, .scroll-paper::after { content: ''; position: absolute; width: 30px; height: 30px; border: 2px solid var(--gold-dark); opacity: 0.5; }
+  .scroll-paper::before { top: 15px; left: 15px; border-right: none; border-bottom: none; }
+  .scroll-paper::after { bottom: 15px; right: 15px; border-left: none; border-top: none; }
+  .marriage-title { font-size: clamp(1.5rem, 4vw, 2.5rem); text-align: center; color: var(--ruby); margin-bottom: 25px; border-bottom: 2px solid rgba(128, 0, 32, 0.2); padding-bottom: 15px; }
+  .marriage-text { font-family: var(--font-display); font-size: 1rem; line-height: 1.8; text-align: justify; margin-bottom: 20px; }
+  .marriage-oath { font-family: var(--font-display); font-size: 1.1rem; font-style: italic; text-align: center; margin: 25px 0; padding: 20px; background: rgba(212, 175, 55, 0.05); border-left: 3px solid var(--gold); color: var(--ruby); }
+  .signatures { display: flex; justify-content: space-between; margin-top: 30px; padding-top: 20px; border-top: 1px dashed rgba(0, 0, 0, 0.2); font-family: var(--font-display); font-size: 1rem; color: var(--gold-dark); }
+
+  /* =========================================
+     СЛАЙД 6: ФИНАЛ
+     ========================================= */
+  .final-btn {
+    padding: 15px 40px; background: transparent; border: 1px solid var(--gold);
+    color: var(--gold); font-family: var(--font-display); font-size: 1.1rem;
+    text-transform: uppercase; letter-spacing: 2px; cursor: pointer;
+    position: relative; overflow: hidden; transition: all 0.4s ease; margin-top: 20px;
+  }
+  .final-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: var(--gold); transition: left 0.4s ease; z-index: -1; }
+  .final-btn:hover { color: var(--bg-dark); box-shadow: 0 0 30px rgba(212, 175, 55, 0.4); }
+  .final-btn:hover::before { left: 0; }
+
+  /* =========================================
+     СТРЕЛКИ И ИНДИКАТОРЫ
+     ========================================= */
+  .nav-btn {
+    position: fixed; top: 50%; transform: translateY(-50%);
+    width: 60px; height: 60px; border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, 0.3); background: rgba(0, 0, 0, 0.5);
+    color: var(--gold); font-size: 1.5rem; cursor: pointer; z-index: 100;
+    transition: all 0.3s; display: flex; align-items: center; justify-content: center;
     backdrop-filter: blur(5px);
   }
-  .scroll-btn:hover {
-    background: #ff416c;
-    box-shadow: 0 0 40px rgba(255, 65, 108, 0.8);
-    transform: translateY(-3px);
+  .nav-btn:hover { background: rgba(212, 175, 55, 0.2); border-color: var(--gold); box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); }
+  .nav-btn:disabled { opacity: 0.1; cursor: not-allowed; }
+  .nav-btn.left { left: 20px; }
+  .nav-btn.right { right: 20px; }
+
+  .dots { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; z-index: 100; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(212, 175, 55, 0.3); cursor: pointer; transition: all 0.3s; }
+  .dot.active { background: var(--gold); box-shadow: 0 0 15px var(--gold); transform: scale(1.3); }
+
+  /* =========================================
+     ЭФФЕКТ ПЕРЕХОДА (ЗОЛОТАЯ ВСПЫШКА)
+     ========================================= */
+  .flash-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at center, rgba(243, 229, 171, 1), rgba(212, 175, 55, 0.8), transparent 60%);
+    z-index: 9999; pointer-events: none; opacity: 0;
+    mix-blend-mode: screen;
+  }
+  .flash-overlay.fire {
+    animation: flashAnim 0.8s ease-out forwards;
+  }
+  @keyframes flashAnim {
+    0% { opacity: 1; transform: scale(0.5); }
+    100% { opacity: 0; transform: scale(2); }
   }
 
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+  /* Золотые искры при переходе */
+  .spark {
+    position: fixed; width: 5px; height: 5px; background: var(--gold-light);
+    border-radius: 50%; pointer-events: none; z-index: 10000;
+    box-shadow: 0 0 10px var(--gold);
   }
 
-  /* ===== СЕКЦИЯ ФАКТОВ ===== */
-  .facts-section {
-    padding: 100px 20px;
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  .section-title {
-    text-align: center;
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    margin-bottom: 60px;
-    color: #fff;
-    position: relative;
-    display: inline-block;
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  .section-title::after {
-    content: '';
-    position: absolute;
-    bottom: -15px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 80px;
-    height: 4px;
-    background: #ff416c;
-    border-radius: 2px;
-    box-shadow: 0 0 15px #ff416c;
-  }
-
-  .cards-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 30px;
-  }
-
-  .fact-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 20px;
-    padding: 30px;
-    backdrop-filter: blur(10px);
-    transition: all 0.4s ease;
-    position: relative;
-    overflow: hidden;
-  }
-  .fact-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: -100%;
-    width: 100%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
-    transition: left 0.5s ease;
-  }
-  .fact-card:hover::before { left: 100%; }
-  .fact-card:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 20px 40px rgba(255, 65, 108, 0.2);
-    border-color: rgba(255, 65, 108, 0.4);
-  }
-
-  .fact-icon {
-    font-size: 3rem;
-    margin-bottom: 20px;
-    display: inline-block;
-    filter: drop-shadow(0 0 15px rgba(255, 65, 108, 0.5));
-  }
-
-  .fact-card h3 {
-    font-size: 1.4rem;
-    margin-bottom: 15px;
-    color: #ffb8c6;
-  }
-
-  .fact-card p {
-    color: rgba(255, 255, 255, 0.75);
-    line-height: 1.6;
-    font-size: 1rem;
-  }
-
-  /* ===== ПОДВАЛ / ФИНАЛ ===== */
-  .final-section {
-    padding: 100px 20px 150px;
-    text-align: center;
-    position: relative;
-  }
-
-  .final-section h2 {
-    font-size: clamp(2rem, 4vw, 3rem);
-    margin-bottom: 20px;
-    background: linear-gradient(to right, #ff416c, #ff4b2b);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .final-section p {
-    font-size: 1.2rem;
-    color: rgba(255, 255, 255, 0.8);
-    max-width: 600px;
-    margin: 0 auto 40px;
-    line-height: 1.7;
-  }
-
-  .love-btn {
-    padding: 18px 50px;
-    background: linear-gradient(45deg, #ff416c, #ff4b2b);
-    border: none;
-    border-radius: 50px;
-    color: #fff;
-    font-size: 1.2rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 10px 30px rgba(255, 65, 108, 0.4);
-    transition: all 0.3s;
-    position: relative;
-    overflow: hidden;
-  }
-  .love-btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 15px 40px rgba(255, 65, 108, 0.7);
-  }
-
-  /* Сердечки при клике */
-  .heart-particle {
+  /* =========================================
+     БЕЙДЖИКИ "+18"
+     ========================================= */
+  .badge-18 {
     position: fixed;
+    background: linear-gradient(135deg, #ff416c, #ff4b2b);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    font-size: 1.5rem;
+    padding: 5px 15px;
+    border-radius: 30px;
+    box-shadow: 0 0 20px rgba(255, 65, 108, 0.8), inset 0 0 10px rgba(255,255,255,0.5);
     pointer-events: none;
-    font-size: 2rem;
-    z-index: 9999;
-    animation: flyUp 2s ease-out forwards;
-  }
-  @keyframes flyUp {
-    0% { transform: translateY(0) scale(1); opacity: 1; }
-    100% { transform: translateY(-100vh) scale(0) rotate(360deg); opacity: 0; }
+    z-index: 10001;
+    text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    border: 2px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  /* ===== АДАПТИВ ===== */
+  /* Адаптив */
   @media (max-width: 768px) {
-    .hero h1 { font-size: 3rem; }
-    .cards-grid { grid-template-columns: 1fr; }
+    .nav-btn { width: 45px; height: 45px; font-size: 1.2rem; }
+    .nav-btn.left { left: 10px; }
+    .nav-btn.right { right: 10px; }
+    .scroll-paper { padding: 30px 20px; }
+    .signatures { flex-direction: column; gap: 10px; text-align: center; }
+    .rules-grid { grid-template-columns: 1fr; }
   }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 </head>
 <body>
 
-<div class="bg-animate"></div>
+<div class="glow-bg"></div>
+<canvas id="particle-canvas"></canvas>
 
-<!-- ТИТУЛЬНЫЙ ЭКРАН -->
-<header class="hero">
-  <h1>
-    Марк <span class="amp">❤</span> Бальжин
-  </h1>
-  <p>История о самой идеальной, красивой и невероятной паре на свете. Два сердца, которые бьются в унисон.</p>
-  <a href="#facts" class="scroll-btn">Узнать наши секреты ↓</a>
-</header>
+<!-- ЭФФЕКТ ВСПЫШКИ -->
+<div class="flash-overlay" id="flashEffect"></div>
 
-<!-- СЕКЦИЯ ФАКТОВ -->
-<section class="facts-section" id="facts">
-  <h2 class="section-title">Почему мы — лучшая пара?</h2>
-  
-  <div class="cards-grid">
-    
-    <div class="fact-card">
-      <span class="fact-icon">🧠</span>
-      <h3>Телепатия на расстоянии</h3>
-      <p>Факт: Марк и Бальжин могут одновременно написать друг другу одно и то же слово с вероятностью 99%. Ученые в шоке, мы просто любим друг друга.</p>
+<!-- КОНТЕЙНЕР СЛАЙДОВ -->
+<div class="slides-wrapper">
+
+  <!-- СЛАЙД 1: ГЛАВНЫЙ -->
+  <section class="slide active hero">
+    <h1>
+      <span class="gold-text">Марк</span>
+      <span class="ampersand">&</span>
+      <span class="gold-text">Бальжин</span>
+    </h1>
+    <p>Идеальная пара. Крепкое слово. Вечная надежность.</p>
+  </section>
+
+  <!-- СЛАЙД 2: МАНИФЕСТ -->
+  <section class="slide">
+    <div class="manifest-container">
+      <div class="quote-mark">“</div>
+      <h2 class="section-title gold-text" style="text-align: center; margin-bottom: 30px;">Манифест</h2>
+      <div class="manifest-text">
+        <p>В мире, где обещания разбрасываются так же легко, как осенние листья, <span class="manifest-highlight">Марк и Бальжин</span> представляют собой нечто совершенно иное. Их союз — это не просто романтическая история. Это фундаментальная крепость, построенная на нерушимом слове и абсолютном доверии.</p>
+        <p>Понятие <span class="manifest-highlight">«надежность»</span> обретает истинный смысл, когда смотришь на них. Это не пустые обещания. Это ежедневный, осознанный выбор быть рядом. Их слово имеет вес золота, а их отношения — это стальной канат, который невозможно разорвать.</p>
+      </div>
     </div>
+  </section>
 
-    <div class="fact-card">
-      <span class="fact-icon">☕</span>
-      <h3>Идеальный баланс</h3>
-      <p>Марк знает, сколько сахара Бальжин кладет в кофе, а Бальжин всегда угадывает настроение Марка по одному лишь взгляду. Идеальная команда.</p>
+  <!-- СЛАЙД 3: ПРАВИЛА -->
+  <section class="slide">
+    <div style="width: 100%; max-width: 1000px;">
+      <h2 class="section-title gold-text">Столпы Их Союза</h2>
+      <p class="section-subtitle">Фундамент настоящей любви</p>
+      
+      <div class="rules-grid">
+        <div class="rule-card">
+          <div class="rule-number">01</div>
+          <h3>Нерушимое Слово</h3>
+          <p>Если они что-то пообещали друг другу, это будет выполнено при любых обстоятельствах. Их слово — это закон.</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-number">02</div>
+          <h3>Абсолютная Безопасность</h3>
+          <p>Они создали безопасное пространство, где можно быть уязвимым и настоящим без страха осуждения.</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-number">03</div>
+          <h3>Вместе в любую бурю</h3>
+          <p>Трудности не разлучают их, а закаляют. Проблемы — это задача, которую они решают сообща.</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-number">04</div>
+          <h3>Осознанный Выбор</h3>
+          <p>Каждое утро они просыпаются и снова выбирают друг друга. Это глубокое решение любить и оберегать.</p>
+        </div>
+      </div>
     </div>
+  </section>
 
-    <div class="fact-card">
-      <span class="fact-icon">😂</span>
-      <h3>Смех до упаду</h3>
-      <p>По статистике, 90% шуток Марка кажутся смешными только Бальжин. И это взаимно. В их вселенной шутки про "курочку" — это высший юмор.</p>
+  <!-- СЛАЙД 4: ШКАЛА -->
+  <section class="slide">
+    <div class="reliability-container">
+      <h2 class="section-title gold-text">Уровень Надежности</h2>
+      <p class="section-subtitle">Научно доказанный факт</p>
+      
+      <div class="meter-percent">100%</div>
+      <div class="meter-bg">
+        <div class="meter-fill" id="meter-fill"></div>
+      </div>
+      <div class="meter-labels">
+        <span>Сомнение</span>
+        <span>Уверенность</span>
+        <span>Вечность</span>
+      </div>
     </div>
+  </section>
 
-    <div class="fact-card">
-      <span class="fact-icon">🧲</span>
-      <h3>Магнитная сила</h3>
-      <p>Куда бы они ни пошли, они всегда идут рядом, держась за руки. Расстояние между ними не превышает 50 сантиметров. Проверено.</p>
+  <!-- СЛАЙД 5: СВИТОК О БРАКЕ -->
+  <section class="slide">
+    <div class="scroll-paper">
+      <h2 class="marriage-title">Заключение о Вечном Союзе</h2>
+      <div class="marriage-text">
+        <p>Настоящим подтверждается, что союз <strong>Марка и Бальжин</strong> прошел проверку временем и самой жизнью. Их отношения — это несокрушимый алмаз, ограненный годами взаимного уважения.</p>
+        <p>Их фундамент выстроен на надежности слова. Если Марк сказал — он сделает. Если Бальжин пообещала — она придет на помощь. В мире дешевых обещаний, они — воплощение чести и преданности.</p>
+        <p>Глядя на них, становится очевидно, что они готовы к следующей ступени — к браку. Ибо брак — это партнерство надежных людей. А Марк и Бальжин — идеальный пример.</p>
+      </div>
+      <div class="marriage-oath">
+        «Мы обещаем друг другу абсолютную надежность в любой жизни. Клянемся быть стеной друг для друга, светом в темноте и тихой гаванью. Наше слово нерушимо, а наша любовь — вечна».
+      </div>
+      <div class="signatures">
+        <div>Подписано: Марк</div>
+        <div>Подписано: Бальжин</div>
+        <div>Дата: Навсегда</div>
+      </div>
     </div>
+  </section>
 
-    <div class="fact-card">
-      <span class="fact-icon">🛡️</span>
-      <h3>Непробиваемая броня</h3>
-      <p>Любые проблемы, ссоры или плохая погода разбиваются об их взаимную поддержку. Вместе они могут свернуть горы (или съесть три пиццы за вечер).</p>
-    </div>
+  <!-- СЛАЙД 6: ФИНАЛ -->
+  <section class="slide">
+    <h2 class="section-title gold-text">Они — Идеальны</h2>
+    <p class="section-subtitle" style="margin-bottom: 20px;">Их слово — Золото. Их отношения — Вечность.</p>
+    <button class="final-btn" id="sealBtn">Скрепить союз</button>
+  </section>
 
-    <div class="fact-card">
-      <span class="fact-icon">✨</span>
-      <h3>Звездная совместимость</h3>
-      <p>Астрологи подтверждают: их союз — это 100% попадание. А мы и без астрологов знаем, что Марк и Бальжин созданы друг для друга.</p>
-    </div>
+</div>
 
-  </div>
-</section>
+<!-- НАВИГАЦИЯ -->
+<button class="nav-btn left" id="btnPrev" onclick="prevSlide()">❮</button>
+<button class="nav-btn right" id="btnNext" onclick="nextSlide()">❯</button>
 
-<!-- ФИНАЛЬНАЯ СЕКЦИЯ -->
-<section class="final-section">
-  <h2>Самые лучшие. Навсегда.</h2>
-  <p>Марк, Бальжин — вы пример того, как должна выглядеть настоящая любовь. Берегите друг друга и свои чувства!</p>
-  <button class="love-btn" onclick="createHearts()">Нажми для любви ❤️</button>
-</section>
+<div class="dots" id="dots-container"></div>
 
 <script>
-  // Функция для создания летящих сердечек при клике на кнопку
-  function createHearts() {
-    for (let i = 0; i < 15; i++) {
-      setTimeout(() => {
-        const heart = document.createElement('div');
-        heart.classList.add('heart-particle');
-        
-        // Разные эмодзи для разнообразия
-        const emojis = ['❤️', '💖', '💘', '💝', '💕'];
-        heart.innerText = emojis[Math.floor(Math.random() * emojis.length)];
-        
-        // Случайная позиция по горизонтали
-        heart.style.left = Math.random() * 100 + 'vw';
-        heart.style.bottom = '-50px';
-        
-        // Случайный размер
-        const size = Math.random() * 2 + 1;
-        heart.style.fontSize = size + 'rem';
+  /* =========================================
+     1. ЛОГИКА ПЕРЕКЛЮЧЕНИЯ СЛАЙДОВ
+     ========================================= */
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let currentSlide = 0;
+  let isAnimating = false;
 
-        document.body.appendChild(heart);
+  const dotsContainer = document.getElementById('dots-container');
+  const flashEffect = document.getElementById('flashEffect');
 
-        // Удаляем сердечко после завершения анимации
+  // Создаем точки
+  for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('div');
+    dot.classList.add('dot');
+    if (i === 0) dot.classList.add('active');
+    dot.onclick = () => goToSlide(i);
+    dotsContainer.appendChild(dot);
+  }
+  const dots = document.querySelectorAll('.dot');
+
+  // Функция перехода
+  function goToSlide(index) {
+    if (isAnimating || index === currentSlide || index < 0 || index >= totalSlides) return;
+
+    isAnimating = true;
+    
+    // Запускаем эффект "Золотой вспышки" и искр
+    triggerTransitionEffect();
+    
+    // Убираем активность со всех слайдов
+    slides.forEach((slide, i) => {
+      slide.classList.remove('active');
+      if (i === currentSlide) {
+        slide.classList.add('prev');
+      } else {
+        slide.classList.remove('prev');
+      }
+    });
+
+    // Делаем новый слайд активным
+    setTimeout(() => {
+      slides[index].classList.add('active');
+      
+      // Если это слайд со шкалой, запускаем ее заполнение
+      if (index === 3) { // 4-й слайд (индекс 3)
         setTimeout(() => {
-          heart.remove();
-        }, 2000);
-      }, i * 100); // Задержка для эффекта "очереди"
+          document.getElementById('meter-fill').style.width = '100%';
+        }, 300);
+      } else {
+        // Сбрасываем шкалу, если ушли с нее
+        document.getElementById('meter-fill').style.width = '0%';
+      }
+
+      currentSlide = index;
+      updateNav();
+      updateDots();
+      
+      setTimeout(() => {
+        isAnimating = false;
+        slides.forEach(s => s.classList.remove('prev'));
+      }, 600); 
+      
+    }, 200);
+  }
+
+  function nextSlide() {
+    if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+  }
+
+  function prevSlide() {
+    if (currentSlide > 0) goToSlide(currentSlide - 1);
+  }
+
+  function updateNav() {
+    document.getElementById('btnPrev').disabled = currentSlide === 0;
+    document.getElementById('btnNext').disabled = currentSlide === totalSlides - 1;
+  }
+
+  function updateDots() {
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === currentSlide);
+    });
+  }
+
+  // Управление с клавиатуры
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') nextSlide();
+    if (e.key === 'ArrowLeft') prevSlide();
+  });
+
+  /* =========================================
+     2. ЭФФЕКТ ПЕРЕХОДА (ВСПЫШКА И ИСКРЫ)
+     ========================================= */
+  function triggerTransitionEffect() {
+    // Вспышка
+    flashEffect.classList.remove('fire');
+    void flashEffect.offsetWidth; 
+    flashEffect.classList.add('fire');
+
+    // Золотые искры из центра
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+
+    for (let i = 0; i < 30; i++) {
+      const spark = document.createElement('div');
+      spark.classList.add('spark');
+      document.body.appendChild(spark);
+
+      const angle = Math.random() * Math.PI * 2;
+      const velocity = Math.random() * 150 + 50;
+      const tx = Math.cos(angle) * velocity;
+      const ty = Math.sin(angle) * velocity;
+
+      spark.style.left = centerX + 'px';
+      spark.style.top = centerY + 'px';
+
+      spark.animate([
+        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+        { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }
+      ], {
+        duration: 800 + Math.random() * 400,
+        easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)'
+      });
+
+      setTimeout(() => spark.remove(), 1200);
     }
   }
+
+  /* =========================================
+     3. ЭФФЕКТ "+18" ПРИ КЛИКЕ НА КНОПКУ
+     ========================================= */
+  document.getElementById('sealBtn').addEventListener('click', function(e) {
+    // Вспышка и искры
+    triggerTransitionEffect();
+
+    // Создаем бейджики +18
+    const count = 25; // Количество бейджиков
+    const startX = e.clientX;
+    const startY = e.clientY;
+
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        const badge = document.createElement('div');
+        badge.classList.add('badge-18');
+        badge.innerText = '+18';
+        
+        // Начальная позиция (из места клика)
+        badge.style.left = startX + 'px';
+        badge.style.top = startY + 'px';
+        badge.style.transform = 'translate(-50%, -50%) scale(0)';
+        
+        document.body.appendChild(badge);
+
+        // Случайный разлет
+        const angle = Math.random() * Math.PI * 2;
+        const distance = Math.random() * 400 + 100; // Разлетаются на 100-500 пикселей
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance;
+        
+        // Случайный поворот
+        const rot = Math.random() * 720 - 360;
+
+        // Анимация
+        badge.animate([
+          { 
+            transform: 'translate(-50%, -50%) scale(0) rotate(0deg)', 
+            opacity: 0 
+          },
+          { 
+            transform: 'translate(-50%, -50%) scale(1.2) rotate(0deg)', 
+            opacity: 1,
+            offset: 0.2
+          },
+          { 
+            transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0.8) rotate(${rot}deg)`, 
+            opacity: 0 
+          }
+        ], {
+          duration: 1500 + Math.random() * 500,
+          easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+        });
+
+        // Удаляем через 2 секунды
+        setTimeout(() => badge.remove(), 2000);
+        
+      }, i * 40); // Небольшая задержка для эффекта "фонтана"
+    }
+  });
+
+  updateNav();
+
+  /* =========================================
+     4. ГЕНЕРАТОР ЧАСТИЦ НА ФОНЕ (CANVAS)
+     ========================================= */
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let particlesArray;
+
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    initParticles();
+  });
+
+  class Particle {
+    constructor(x, y, directionX, directionY, size) {
+      this.x = x; this.y = y;
+      this.directionX = directionX; this.directionY = directionY;
+      this.size = size;
+      this.opacity = Math.random() * 0.5 + 0.1;
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+      ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+      ctx.fill();
+    }
+    update() {
+      if (this.x > canvas.width || this.x < 0) this.directionX = -this.directionX;
+      if (this.y > canvas.height || this.y < 0) this.directionY = -this.directionY;
+      this.x += this.directionX;
+      this.y += this.directionY;
+      this.draw();
+    }
+  }
+
+  function initParticles() {
+    particlesArray = [];
+    let numberOfParticles = (canvas.height * canvas.width) / 15000;
+    for (let i = 0; i < numberOfParticles; i++) {
+      let size = (Math.random() * 2) + 1;
+      let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+      let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+      let directionX = (Math.random() * 0.4) - 0.2;
+      let directionY = (Math.random() * 0.4) - 0.2;
+      particlesArray.push(new Particle(x, y, directionX, directionY, size));
+    }
+  }
+
+  function animateParticles() {
+    requestAnimationFrame(animateParticles);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (let i = 0; i < particlesArray.length; i++) {
+      particlesArray[i].update();
+    }
+  }
+
+  initParticles();
+  animateParticles();
 </script>
 
 </body>
