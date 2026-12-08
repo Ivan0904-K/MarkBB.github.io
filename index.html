@@ -205,7 +205,8 @@
     university: false, valeraFun: false, akimStrong: false,
     altanaSecret: false, savedAltana: false, majorWin: false, 
     teamManager: false, csLegend: false, vanyaFriend: false, abasheevaFriend: false,
-    isBankrupt: false, studyProject: false, doorFixed: false, ruslanHelped: false
+    isBankrupt: false, studyProject: false, doorFixed: false, ruslanHelped: false,
+    tournamentWon: false
   };
 
   const storyText = document.getElementById('storyText');
@@ -446,7 +447,7 @@
     },
 
     // ==========================================
-    // ГЛАВА 6: КИБЕРСПОРТ
+    // ГЛАВА 6: КИБЕРСПОРТ И ПРИЗОВЫЕ
     // ==========================================
     ch6_1: {
       chapter: 6, age: 16, title: "Глава 6: Спонсор",
@@ -462,23 +463,22 @@
     },
     ch6_2: {
       chapter: 6, age: 16,
-      text: `<p>Региональный турнир. Призовой фонд: 50 000₽.</p>`,
+      text: `<p>Региональный турнир. Призовой фонд: 50 000₽. Марк выигрывает!</p>`,
       choices: [
-        { text: "Играть честно и победить.", action: () => { 
-            if(stats.gaming > 30) { stats.money += 50000; stats.rep += 20; stats.gaming += 10; } else { stats.rep -= 10; } 
-            triggerFlash(); loadScene('ch6_3'); 
+        { text: "Забрать призовые 50 000₽ себе.", action: () => { 
+            stats.money += 50000; flags.tournamentWon = true; stats.rep += 20; stats.gaming += 10; triggerFlash(); loadScene('ch6_3'); 
         }},
-        { text: "Сыграть грязно.", action: () => { 
+        { text: "Сыграть грязно и заработать больше (риск).", action: () => { 
             stats.rep -= 15; stats.gaming += 10; triggerFlash(); loadScene('ch6_3'); 
         }}
       ]
     },
     ch6_3: {
       chapter: 6, age: 16,
-      text: `<p>Отец говорит, что у них финансовые проблемы. Он просит отдать ему деньги, которые Марк заработал на турнирах.</p>`,
+      text: `<p>Отец говорит, что у них финансовые проблемы. Он просит отдать ему деньги, которые Марк заработал на турнирах. <br><br>(Если вы выиграли турнир, у вас на счету 50 000₽).</p>`,
       choices: [
-        { text: "Отдать отцу все деньги.", action: () => { 
-            stats.money = 0; stats.rep += 20; triggerFlash(); loadScene('ch7_1'); 
+        { text: "Отдать отцу 50 000₽.", disabled: !flags.tournamentWon, action: () => { 
+            stats.money -= 50000; stats.rep += 20; triggerFlash(); loadScene('ch7_1'); 
         }},
         { text: "Оставить деньги себе.", action: () => { 
             stats.rep -= 10; triggerFlash(); loadScene('ch7_1'); 
@@ -604,7 +604,7 @@
     },
 
     // ==========================================
-    // ПРОДОЛЖЕНИЕ: УНИВЕР
+    // ГЛАВА 10: УНИВЕР
     // ==========================================
     ch10_1: {
       chapter: 10, age: 18, title: "Глава 10: Универ",
@@ -972,7 +972,7 @@
 
   function resetGame() {
     stats = { study: 0, gaming: 0, love: 0, rep: 0, money: 5000 };
-    flags = { gf: 'balzhin', esports: false, married: false, kid: false, brokeUp: false, criminal: false, friends: 0, dashaFriend: false, baikalLove: false, addicted: false, soldSoul: false, blogger: false, university: false, valeraFun: false, akimStrong: false, altanaSecret: false, savedAltana: false, majorWin: false, teamManager: false, csLegend: false, vanyaFriend: false, abasheevaFriend: false, isBankrupt: false, studyProject: false, doorFixed: false, ruslanHelped: false };
+    flags = { gf: 'balzhin', esports: false, married: false, kid: false, brokeUp: false, criminal: false, friends: 0, dashaFriend: false, baikalLove: false, addicted: false, soldSoul: false, blogger: false, university: false, valeraFun: false, akimStrong: false, altanaSecret: false, savedAltana: false, majorWin: false, teamManager: false, csLegend: false, vanyaFriend: false, abasheevaFriend: false, isBankrupt: false, studyProject: false, doorFixed: false, ruslanHelped: false, tournamentWon: false };
     changeBackground('school');
     loadScene('start');
   }
