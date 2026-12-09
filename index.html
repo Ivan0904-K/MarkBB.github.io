@@ -411,6 +411,7 @@
   let achievements = new Set();
   let currentSceneKey = 'start';
   let sceneTransitionPending = false;
+  let sceneToken = 0; // ← токен для защиты от старых setTimeout
 
   const storyText = document.getElementById('storyText');
   const choicesContainer = document.getElementById('choicesContainer');
@@ -440,19 +441,17 @@
   }
 
   function endGameBankrupt() {
-    // Останавливаем мини-игру, если открыта
     try { closeShootingGame(); } catch (e) {}
-    // Очищаем контейнер событий
     eventCardContainer.innerHTML = '';
     eventCardContainer.style.display = 'none';
     choicesContainer.innerHTML = '';
     choicesContainer.style.opacity = '0';
+    storyText.classList.remove('fade-in');
 
     chapterStatus.innerText = 'БАНКРОТ | ДОСРОЧНЫЙ ФИНАЛ';
     setMood('danger');
     updateBackgroundByAge(30);
 
-    storyText.classList.remove('fade-in');
     storyText.innerHTML = `
       <div class="ending-screen">
         <div class="ending-tag ending-bankrupt">ФИНАЛ: Марк в нынешнее время</div>
@@ -567,6 +566,7 @@
 
   function showRandomEvent(event, callback) {
     sceneTransitionPending = true;
+    const myToken = ++sceneToken;
     storyText.classList.remove('fade-in');
     choicesContainer.style.opacity = '0';
     choicesContainer.innerHTML = '';
@@ -578,18 +578,22 @@
     eventCardContainer.style.display = 'block';
 
     setTimeout(() => {
+      if (myToken !== sceneToken || flags.gameEnded) return;
       storyText.innerHTML = '';
       event.choices.forEach((choice, index) => {
         const btn = document.createElement('button');
         btn.className = 'choice-btn';
         btn.innerText = choice.text;
         btn.onclick = () => {
+          if (btn.disabled || flags.gameEnded) return;
+          btn.disabled = true;
+          choicesContainer.querySelectorAll('button').forEach(b => b.disabled = true);
           choice.apply();
           updateStatsUI();
           eventCardContainer.innerHTML = '';
           eventCardContainer.style.display = 'none';
-          // Проверяем банкротство после события
           if (checkBankruptcy()) return;
+          if (flags.gameEnded) return;
           sceneTransitionPending = false;
           callback();
         };
@@ -599,7 +603,7 @@
         choicesContainer.appendChild(btn);
         setTimeout(() => { btn.style.opacity = '1'; btn.style.transform = 'translateY(0)'; }, index * 80);
       });
-      setTimeout(() => { choicesContainer.style.opacity = '1'; }, 50);
+      setTimeout(() => { if (myToken === sceneToken) choicesContainer.style.opacity = '1'; }, 50);
     }, 300);
   }
 
@@ -657,7 +661,7 @@
       if (s.bar === 'bar-money') bar.style.width = Math.min((s.val / 1000000) * 100, 100) + '%';
       else bar.style.width = Math.min(s.val, 100) + '%';
     });
-    checkAchievements();
+    if (!flags.gameEnded) checkAchievements();
   }
 
   function updateBackgroundByAge(age) {
@@ -1063,10 +1067,10 @@
     },
     ch16_3: {
       chapter: 16, age: 24,
-      text: `<p>Дубай. Деньги есть, но он один.</p>`,
+      text: `<p>Дубай. Деньги есть, но он один. Если остаться — можно спустить почти всё и оказаться на грани.</p>`,
       choices: [
         { text: "Вернуться (50 000₽).", disabled: () => (!checkMoney(50000)), action: () => { stats.money -= 50000; stats.love += 20; triggerFlash(); loadScene('ch17_1'); } },
-        { text: "Остаться (спустить все).", action: () => { stats.money = 0; stats.rep -= 10; triggerFlash(); setMood('danger'); loadScene('ch17_1'); } }
+        { text: "Остаться (спустить почти всё, останется 150₽ — риск финала).", action: () => { stats.money = 150; stats.rep -= 10; triggerFlash(); setMood('danger'); loadScene('ch17_1'); } }
       ]
     },
     ch17_1: {
@@ -1107,12 +1111,12 @@
   // ЗАГРУЗКА СЦЕН
   // ============================================================
   function loadScene(sceneKey) {
-    // Досрочный финал при банкротстве
     if (checkBankruptcy()) return;
     if (flags.gameEnded) return;
 
     sceneTransitionPending = true;
     currentSceneKey = sceneKey;
+    const myToken = ++sceneToken;
 
     storyText.classList.remove('fade-in');
     choicesContainer.style.opacity = '0';
@@ -1122,6 +1126,9 @@
     eventCardContainer.style.display = 'none';
 
     setTimeout(() => {
+      if (myToken !== sceneToken) return;
+      if (flags.gameEnded) return;
+
       if (sceneKey === 'final_calc') {
         chapterStatus.innerText = '30 ЛЕТ | ИТОГИ ЖИЗНИ';
         generateEnding('normal');
@@ -1156,7 +1163,7 @@
         choicesContainer.appendChild(btn);
         setTimeout(() => { btn.style.opacity = '1'; btn.style.transform = 'translateY(0)'; }, index * 80);
       });
-      setTimeout(() => { choicesContainer.style.opacity = '1'; sceneTransitionPending = false; }, 50);
+      setTimeout(() => { if (myToken === sceneToken) choicesContainer.style.opacity = '1'; sceneTransitionPending = false; }, 50);
     }, 350);
   }
 
@@ -1167,11 +1174,11 @@
     try {
       action();
       updateStatsUI();
-      // Досрочный финал при падении баланса ниже 200₽
       if (checkBankruptcy()) return;
-      // Случайное событие с шансом 35%
+      if (flags.gameEnded) return;
       setTimeout(() => {
-        if (Math.random() < 0.35 && currentSceneKey !== 'final_calc' && !flags.gameEnded) {
+        if (flags.gameEnded) { sceneTransitionPending = false; return; }
+        if (Math.random() < 0.35 && currentSceneKey !== 'final_calc') {
           const event = randomEvents[Math.floor(Math.random() * randomEvents.length)];
           showRandomEvent(event, () => { sceneTransitionPending = false; });
         } else {
@@ -1190,6 +1197,7 @@
   // ============================================================
   function generateEnding(type) {
     if (flags.gameEnded && type !== 'bankrupt') return;
+    if (type !== 'bankrupt' && checkBankruptcy()) return;
     let title = '', endingText = '';
 
     if (type === 'bankrupt') {
@@ -1230,7 +1238,7 @@
     document.getElementById('shootMisses').textContent = shooting.misses;
     const rewardLabel = document.getElementById('shootingRewardLabel');
     const gameButton = document.getElementById('shootingGameBtn');
-    if (flags.shootingRewardClaimed) { rewardLabel.textContent = '· награда получена'; gameButton.disabled = true; }
+    if (flags.shootingRewardClaimed || flags.gameEnded) { rewardLabel.textContent = '· награда получена'; gameButton.disabled = true; }
     else { rewardLabel.textContent = '· награда 10 000 ₽'; gameButton.disabled = false; }
   }
   function openShootingGame() {
@@ -1307,6 +1315,7 @@
   function finishShootingGame(won) {
     shooting.active=false;cancelAnimationFrame(shooting.raf);
     const result=document.getElementById('shootingResult');
+    if (flags.gameEnded) { result.textContent='Игра завершена.'; return; }
     if(won){
       if(!flags.shootingRewardClaimed){flags.shootingRewardClaimed=true;stats.money+=10000;updateStatsUI();updateShootingHud();result.textContent='ПОБЕДА! +10 000 ₽ за меткость добавлено к балансу.';log('🎯 Победил в тире! +10 000₽');}
       else result.textContent='Награда за этот тир уже получена.';
@@ -1325,6 +1334,7 @@
   // ============================================================
   function resetGame() {
     sceneTransitionPending = false;
+    sceneToken++;
     flags.isBankrupt = false;
     flags.gameEnded = false;
     closeShootingGame();
