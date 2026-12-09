@@ -247,6 +247,30 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
   }
+
+  .mini-game-launch {
+    display: inline-flex; align-items: center; gap: 9px; margin: 0 0 22px;
+    padding: 11px 16px; border: 1px solid rgba(52,211,153,.55); border-radius: 12px;
+    color: #d1fae5; background: linear-gradient(135deg, rgba(6,95,70,.78), rgba(15,23,42,.92));
+    font-weight: 800; font-size: .95rem; cursor: pointer; transition: .2s ease;
+  }
+  .mini-game-launch:hover { transform: translateY(-2px); border-color: #34d399; box-shadow: 0 8px 26px rgba(16,185,129,.2); }
+  .mini-game-launch:disabled { opacity: .7; cursor: default; transform: none; }
+  .shooting-modal { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; padding: 16px; background: rgba(2,6,23,.88); backdrop-filter: blur(12px); }
+  .shooting-modal.open { display: grid; }
+  .shooting-panel { width: min(900px, 100%); padding: 20px; border: 1px solid rgba(52,211,153,.35); border-radius: 20px; background: linear-gradient(160deg,#111827,#030712); box-shadow: 0 24px 80px #000b; }
+  .shooting-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
+  .shooting-head h2 { color:#d1fae5; font-size:1.35rem; }
+  .shooting-info { display:flex; flex-wrap:wrap; gap:12px; margin:10px 0 14px; color:#cbd5e1; font-family:'Roboto Mono',monospace; font-size:.9rem; }
+  .shooting-info span { padding:7px 10px; background:#ffffff0d; border:1px solid #ffffff18; border-radius:8px; }
+  #shootingCanvas { display:block; width:100%; aspect-ratio: 16 / 9; max-height: min(58vh,520px); border:1px solid #334155; border-radius:12px; background:#07111e; cursor:crosshair; touch-action:none; }
+  .shooting-help { color:#94a3b8; font-size:.88rem; line-height:1.55; margin:12px 0; }
+  .shooting-actions { display:flex; gap:10px; flex-wrap:wrap; }
+  .shooting-actions button { padding:10px 16px; border-radius:9px; border:1px solid #475569; color:#e2e8f0; background:#1e293b; cursor:pointer; font-weight:700; }
+  .shooting-actions button.primary { background:#047857; border-color:#10b981; }
+  .shooting-result { min-height:24px; color:#a7f3d0; font-weight:800; margin:8px 0; }
+  @media(max-width:600px) { .shooting-panel { padding:13px; } .shooting-head h2 { font-size:1.05rem; } .shooting-info { gap:6px; font-size:.78rem; } .shooting-info span { padding:6px; } }
+
 </style>
 </head>
 <body class="bg-school">
@@ -298,6 +322,8 @@
     <div class="status" id="chapterStatus" aria-live="polite">15 ЛЕТ | ГЛАВА 1</div>
   </div>
 
+  <button class="mini-game-launch" id="shootingGameBtn" type="button" onclick="openShootingGame()">🎯 Мини-игра: тир <span id="shootingRewardLabel">· награда 10 000 ₽</span></button>
+
   <div class="stats-panel">
     <div class="stat-item stat-study">
       <div class="stat-label">Учеба <span class="stat-number" id="num-study">0</span></div>
@@ -327,6 +353,17 @@
   <button class="restart-btn" id="restartBtn" onclick="resetGame()">Прожить заново ↻</button>
 </div>
 
+<div class="shooting-modal" id="shootingModal" role="dialog" aria-modal="true" aria-labelledby="shootingTitle">
+  <div class="shooting-panel">
+    <div class="shooting-head"><h2 id="shootingTitle">🎯 Тир: меткий стрелок</h2><button type="button" onclick="closeShootingGame()" aria-label="Закрыть тир">✕ Закрыть</button></div>
+    <p class="shooting-help">Попади по 15 движущимся мишеням за 45 секунд. Наведи прицел мышью или пальцем и нажимай, чтобы стрелять. На клавиатуре также работает пробел. У тебя 30 патронов — перезарядка автоматическая.</p>
+    <div class="shooting-info"><span>Попадания: <b id="shootHits">0 / 15</b></span><span>Патроны: <b id="shootAmmo">30</b></span><span>Время: <b id="shootTime">45</b> с</span><span>Промахи: <b id="shootMisses">0</b></span></div>
+    <canvas id="shootingCanvas" width="900" height="506" aria-label="Поле мини-игры: стреляй по движущимся мишеням"></canvas>
+    <div class="shooting-result" id="shootingResult" aria-live="polite">Нажми «Начать», чтобы выйти на рубеж.</div>
+    <div class="shooting-actions"><button class="primary" id="shootStartBtn" type="button" onclick="startShootingGame()">Начать игру</button><button type="button" onclick="reloadShootingGame()">Заново</button></div>
+  </div>
+</div>
+
 <script>
   let stats = { study: 0, gaming: 0, love: 0, rep: 0, money: 5000 };
   let flags = { 
@@ -337,7 +374,7 @@
     altanaSecret: false, savedAltana: false, majorWin: false, 
     teamManager: false, csLegend: false, vanyaFriend: false, abasheevaFriend: false,
     isBankrupt: false, studyProject: false, doorFixed: false, ruslanHelped: false,
-    tournamentWon: false
+    tournamentWon: false, shootingRewardClaimed: false
   };
 
   const storyText = document.getElementById('storyText');
@@ -1149,11 +1186,118 @@
     updateStatsUI();
   }
 
+  // Мини-игра «Тир»: попадания по движущимся мишеням, таймер и боезапас.
+  const shootingModal = document.getElementById('shootingModal');
+  const shootingCanvas = document.getElementById('shootingCanvas');
+  const shootCtx = shootingCanvas.getContext('2d');
+  let shooting = { active:false, raf:0, last:0, time:45, hits:0, misses:0, ammo:30, targets:[], particles:[], pointer:{x:450,y:253}, flash:0, result:'' };
+  const SHOOT_GOAL = 15;
+  function updateShootingHud() {
+    document.getElementById('shootHits').textContent = `${shooting.hits} / ${SHOOT_GOAL}`;
+    document.getElementById('shootAmmo').textContent = shooting.ammo;
+    document.getElementById('shootTime').textContent = Math.max(0, Math.ceil(shooting.time));
+    document.getElementById('shootMisses').textContent = shooting.misses;
+    const rewardLabel = document.getElementById('shootingRewardLabel');
+    const gameButton = document.getElementById('shootingGameBtn');
+    if (flags.shootingRewardClaimed) { rewardLabel.textContent = '· награда получена'; gameButton.disabled = true; }
+    else { rewardLabel.textContent = '· награда 10 000 ₽'; gameButton.disabled = false; }
+  }
+  function openShootingGame() {
+    if (flags.shootingRewardClaimed) return;
+    shootingModal.classList.add('open');
+    document.getElementById('shootStartBtn').focus();
+    drawShootingScene();
+  }
+  function closeShootingGame() {
+    shooting.active = false;
+    cancelAnimationFrame(shooting.raf);
+    shootingModal.classList.remove('open');
+  }
+  function reloadShootingGame() {
+    shooting.active = false; cancelAnimationFrame(shooting.raf);
+    shooting.time = 45; shooting.hits = 0; shooting.misses = 0; shooting.ammo = 30;
+    shooting.targets = []; shooting.particles = []; shooting.result = '';
+    document.getElementById('shootingResult').textContent = 'Готов? Нажми «Начать игру».';
+    document.getElementById('shootStartBtn').disabled = false;
+    updateShootingHud(); drawShootingScene();
+  }
+  function spawnShootingTarget() {
+    const r = 20 + Math.random()*9;
+    shooting.targets.push({x:50+Math.random()*800,y:55+Math.random()*300,r,vx:(Math.random()>.5?1:-1)*(65+Math.random()*90),vy:25+Math.random()*45,phase:Math.random()*6.28});
+  }
+  function startShootingGame() {
+    if (flags.shootingRewardClaimed || shooting.active) return;
+    reloadShootingGame(); shooting.active = true; shooting.last = performance.now();
+    document.getElementById('shootStartBtn').disabled = true;
+    document.getElementById('shootingResult').textContent = 'Огонь! Целься в мишени.';
+    for(let i=0;i<5;i++) spawnShootingTarget();
+    shooting.raf = requestAnimationFrame(shootingLoop);
+  }
+  function drawShootingScene() {
+    const c=shootCtx,w=shootingCanvas.width,h=shootingCanvas.height;
+    const sky=c.createLinearGradient(0,0,0,h); sky.addColorStop(0,'#0f2740'); sky.addColorStop(1,'#07111e'); c.fillStyle=sky;c.fillRect(0,0,w,h);
+    c.fillStyle='#132b35'; c.fillRect(0,h-85,w,85);
+    for(let x=0;x<w;x+=60){c.fillStyle='#1e3a46';c.fillRect(x,h-85,2,85)}
+    c.strokeStyle='rgba(148,163,184,.18)';c.lineWidth=1;
+    for(let y=70;y<h-85;y+=70){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
+    shooting.targets.forEach(t=>{
+      c.save(); c.translate(t.x,t.y); c.fillStyle='#64748b';c.fillRect(-3,-t.r-20,6,t.r+20);
+      c.fillStyle='#ef4444';c.beginPath();c.arc(0,0,t.r,0,Math.PI*2);c.fill();
+      c.fillStyle='#f8fafc';c.beginPath();c.arc(0,0,t.r*.68,0,Math.PI*2);c.fill();
+      c.fillStyle='#ef4444';c.beginPath();c.arc(0,0,t.r*.38,0,Math.PI*2);c.fill();
+      c.fillStyle='#fbbf24';c.beginPath();c.arc(0,0,t.r*.13,0,Math.PI*2);c.fill();c.restore();
+    });
+    shooting.particles.forEach(p=>{c.globalAlpha=Math.max(0,p.life);c.fillStyle=p.color;c.beginPath();c.arc(p.x,p.y,3,0,Math.PI*2);c.fill();});c.globalAlpha=1;
+    // Прицел
+    const p=shooting.pointer;c.strokeStyle='#a7f3d0';c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,13,0,Math.PI*2);c.moveTo(p.x-21,p.y);c.lineTo(p.x-7,p.y);c.moveTo(p.x+7,p.y);c.lineTo(p.x+21,p.y);c.moveTo(p.x,p.y-21);c.lineTo(p.x,p.y-7);c.moveTo(p.x,p.y+7);c.lineTo(p.x,p.y+21);c.stroke();
+    if(shooting.flash>0){c.fillStyle=`rgba(255,230,150,${shooting.flash*.22})`;c.fillRect(0,0,w,h)}
+  }
+  function shootingLoop(now) {
+    if(!shooting.active)return;
+    const dt=Math.min((now-shooting.last)/1000,.04);shooting.last=now;
+    const w=shootingCanvas.width;
+    shooting.time -= dt;
+    shooting.flash = Math.max(0, shooting.flash-dt*3);
+    shooting.targets.forEach(t=>{t.x+=t.vx*dt;t.y+=Math.sin(now/450+t.phase)*t.vy*dt;if(t.x<t.r+5||t.x>w-t.r-5)t.vx*=-1;if(t.y<45||t.y>hSafe()-100)t.vy*=-1;});
+    shooting.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt*1.8});shooting.particles=shooting.particles.filter(p=>p.life>0);
+    if(shooting.targets.length<7 && Math.random()<dt*.9)spawnShootingTarget();
+    if(shooting.time<=0){finishShootingGame(false);return;}
+    updateShootingHud();drawShootingScene();shooting.raf=requestAnimationFrame(shootingLoop);
+  }
+  function hSafe(){return shootingCanvas.height;}
+  function shootAt(x,y) {
+    if(!shooting.active||shooting.ammo<=0)return;
+    shooting.pointer={x,y}; shooting.ammo--; shooting.flash=.8;
+    let hitIndex=-1;
+    for(let i=shooting.targets.length-1;i>=0;i--){const t=shooting.targets[i];if(Math.hypot(t.x-x,t.y-y)<=t.r+5){hitIndex=i;break;}}
+    if(hitIndex>=0){const t=shooting.targets.splice(hitIndex,1)[0];shooting.hits++;for(let i=0;i<10;i++)shooting.particles.push({x:t.x,y:t.y,vx:(Math.random()-.5)*150,vy:(Math.random()-.5)*150,life:1,color:'#fbbf24'});if(shooting.hits>=SHOOT_GOAL){finishShootingGame(true);return;}}
+    else shooting.misses++;
+    if(shooting.ammo===0 && shooting.hits<SHOOT_GOAL){shooting.ammo=30;document.getElementById('shootingResult').textContent='Перезарядка! Боезапас восстановлен.';}
+    updateShootingHud();drawShootingScene();
+  }
+  function finishShootingGame(won) {
+    shooting.active=false;cancelAnimationFrame(shooting.raf);
+    const result=document.getElementById('shootingResult');
+    if(won){
+      if(!flags.shootingRewardClaimed){flags.shootingRewardClaimed=true;stats.money+=10000;updateStatsUI();updateShootingHud();result.textContent='ПОБЕДА! +10 000 ₽ за меткость добавлено к балансу.';}
+      else result.textContent='Награда за этот тир уже получена.';
+    } else result.textContent=`Время вышло! Попаданий: ${shooting.hits}/${SHOOT_GOAL}. Попробуй ещё раз.`;
+    document.getElementById('shootStartBtn').disabled=flags.shootingRewardClaimed;
+    drawShootingScene();
+  }
+  function canvasPoint(event){const r=shootingCanvas.getBoundingClientRect();return{x:(event.clientX-r.left)*shootingCanvas.width/r.width,y:(event.clientY-r.top)*shootingCanvas.height/r.height};}
+  shootingCanvas.addEventListener('pointermove',e=>{shooting.pointer=canvasPoint(e);if(!shooting.active)drawShootingScene();});
+  shootingCanvas.addEventListener('pointerdown',e=>{e.preventDefault();const p=canvasPoint(e);shootAt(p.x,p.y);});
+  document.addEventListener('keydown',e=>{if(!shootingModal.classList.contains('open'))return;if(e.code==='Space'){e.preventDefault();shootAt(shooting.pointer.x,shooting.pointer.y);}if(e.key==='Escape')closeShootingGame();});
+  shootingModal.addEventListener('click',e=>{if(e.target===shootingModal)closeShootingGame();});
+
   function resetGame() {
     sceneTransitionPending = false;
     flags.isBankrupt = false;
+    closeShootingGame();
     stats = { study: 0, gaming: 0, love: 0, rep: 0, money: 5000 };
-    flags = { gf: 'balzhin', esports: false, married: false, kid: false, brokeUp: false, criminal: false, friends: 0, dashaFriend: false, baikalLove: false, addicted: false, soldSoul: false, blogger: false, university: false, valeraFun: false, akimStrong: false, altanaSecret: false, savedAltana: false, majorWin: false, teamManager: false, csLegend: false, vanyaFriend: false, abasheevaFriend: false, isBankrupt: false, studyProject: false, doorFixed: false, ruslanHelped: false, tournamentWon: false };
+    flags = { gf: 'balzhin', esports: false, married: false, kid: false, brokeUp: false, criminal: false, friends: 0, dashaFriend: false, baikalLove: false, addicted: false, soldSoul: false, blogger: false, university: false, valeraFun: false, akimStrong: false, altanaSecret: false, savedAltana: false, majorWin: false, teamManager: false, csLegend: false, vanyaFriend: false, abasheevaFriend: false, isBankrupt: false, studyProject: false, doorFixed: false, ruslanHelped: false, tournamentWon: false, shootingRewardClaimed: false };
+    reloadShootingGame();
     setMood('default');
     updateBackgroundByAge(15);
     updateStatsUI();
