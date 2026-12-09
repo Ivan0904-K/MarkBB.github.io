@@ -10,7 +10,6 @@
   :root {
     color-scheme: dark;
     --accent: #f87171;
-    --accent-2: #34d399;
     --panel: rgba(10, 14, 24, .93);
     --border: rgba(148, 163, 184, .18);
     --text: #e5e7eb;
@@ -173,11 +172,10 @@
 
   .story-text {
     font-size: 1.18rem; line-height: 1.8; margin-bottom: 24px; min-height: 120px;
-    font-weight: 300; opacity: 0; transform: translateY(15px);
-    transition: all .6s ease; color: var(--text);
+    font-weight: 300; color: var(--text);
     text-shadow: 0 2px 4px rgba(0,0,0,.8);
+    /* Убрали opacity и transform для надежности */
   }
-  .story-text.fade-in { opacity: 1; transform: translateY(0); }
   .story-text p { margin-bottom: 12px; }
   .story-text .highlight { color: #ef4444; font-weight: 700; }
   .story-text .teacher { color: #3b82f6; font-weight: 700; }
@@ -186,7 +184,7 @@
   .story-text .enemy { color: #8b5cf6; font-weight: 700; }
   .story-text .money { color: #f97316; font-weight: 700; }
 
-  .choices { display: flex; flex-direction: column; gap: 10px; opacity: 0; transition: opacity .5s; }
+  .choices { display: flex; flex-direction: column; gap: 10px; transition: opacity .3s; }
   .choice-btn {
     background: rgba(30, 41, 59, .66); border: 1px solid rgba(203, 213, 225, .15);
     color: var(--text); padding: 14px 18px; font-size: 1.05rem; text-align: left;
@@ -214,9 +212,7 @@
     background: linear-gradient(135deg, rgba(34,211,238,.12), rgba(168,85,247,.1));
     border: 1px solid rgba(34,211,238,.35); border-radius: 16px;
     padding: 18px 20px; margin-bottom: 18px;
-    animation: eventIn .5s ease;
   }
-  @keyframes eventIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
   .event-card .event-title {
     font-size: .85rem; text-transform: uppercase; letter-spacing: 1.5px;
     color: var(--energy); margin-bottom: 8px; font-weight: 800;
@@ -240,7 +236,7 @@
   }
   .restart-btn:hover { background: #ef4444; color: #000; box-shadow: 0 0 30px rgba(239,68,68,.5); }
 
-  .ending-screen { text-align: center; animation: fadeIn 1.2s ease; }
+  .ending-screen { text-align: center; }
   .ending-screen h2 { color: #ef4444; font-size: 2rem; margin-bottom: 18px; text-transform: uppercase; letter-spacing: 3px; }
   .ending-screen p { font-size: 1.12rem; line-height: 1.8; color: #9ca3af; margin-bottom: 16px; text-align: left; }
   .ending-tag {
@@ -249,7 +245,6 @@
     color: #ef4444; margin-bottom: 24px; text-transform: uppercase; letter-spacing: 1px;
   }
   .ending-bankrupt { border-color: #7f1d1d; background: rgba(127,29,29,.18); color: #fca5a5; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
   .mini-game-launch {
     display: inline-flex; align-items: center; gap: 9px; margin: 0 0 18px;
@@ -259,6 +254,7 @@
   }
   .mini-game-launch:hover { transform: translateY(-2px); border-color: #34d399; box-shadow: 0 8px 26px rgba(16,185,129,.2); }
   .mini-game-launch:disabled { opacity: .7; cursor: default; transform: none; }
+  
   .shooting-modal { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; padding: 16px; background: rgba(2,6,23,.88); backdrop-filter: blur(12px); }
   .shooting-modal.open { display: grid; }
   .shooting-panel {
@@ -290,11 +286,6 @@
     .stats-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px; }
     .story-text { font-size: 1.02rem; line-height: 1.7; }
     .choice-btn { font-size: .96rem; padding: 13px; }
-    .shooting-panel { padding: 13px; }
-    .shooting-head h2 { font-size: 1.05rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
 </style>
 </head>
@@ -392,9 +383,6 @@
 </div>
 
 <script>
-  // ============================================================
-  // СОСТОЯНИЕ
-  // ============================================================
   let stats = { study: 0, gaming: 0, love: 0, rep: 0, money: 5000, energy: 100, stress: 0 };
   let flags = {
     gf: 'balzhin', esports: false, married: false, kid: false,
@@ -411,7 +399,7 @@
   let achievements = new Set();
   let currentSceneKey = 'start';
   let sceneTransitionPending = false;
-  let sceneToken = 0; // Защита от старых setTimeout
+  let sceneToken = 0;
 
   const storyText = document.getElementById('storyText');
   const choicesContainer = document.getElementById('choicesContainer');
@@ -424,9 +412,6 @@
   const cityBg = document.getElementById('city-bg');
   const bgOverlay = document.getElementById('bg-overlay');
 
-  // ============================================================
-  // ПРОВЕРКА БАНКРОТСТВА (баланс < 200₽)
-  // ============================================================
   const BANKRUPT_THRESHOLD = 200;
 
   function checkBankruptcy() {
@@ -446,8 +431,6 @@
     eventCardContainer.style.display = 'none';
     choicesContainer.innerHTML = '';
     choicesContainer.style.opacity = '0';
-    storyText.classList.remove('fade-in');
-
     chapterStatus.innerText = 'БАНКРОТ | ДОСРОЧНЫЙ ФИНАЛ';
     setMood('danger');
     updateBackgroundByAge(30);
@@ -463,16 +446,12 @@
         <p style="font-size:.9rem;color:#6b7280;">Статы: Учеба (${stats.study}) | Киберспорт (${stats.gaming}) | Любовь (${stats.love}) | Репутация (${stats.rep}) | Энергия (${stats.energy}) | Стресс (${stats.stress})</p>
       </div>
     `;
-    storyText.classList.add('fade-in');
     restartBtn.style.display = 'block';
     updateStatsUI();
     triggerFlash();
     log('💀 Баланс ниже 200₽ — досрочный финал «Марк в нынешнее время».');
   }
 
-  // ============================================================
-  // СЛУЧАЙНЫЕ СОБЫТИЯ
-  // ============================================================
   const randomEvents = [
     {
       id: 'found_money', title: 'Находка', weight: 8,
@@ -568,10 +547,9 @@
     sceneTransitionPending = true;
     const myToken = ++sceneToken;
     
-    storyText.classList.remove('fade-in');
-    choicesContainer.style.opacity = '0';
     choicesContainer.innerHTML = '';
     
+    // 1. Выводим красивую плашку сверху
     eventCardContainer.innerHTML = `
       <div class="event-card">
         <div class="event-title">Случайное событие: ${event.title}</div>
@@ -579,12 +557,11 @@
       </div>`;
     eventCardContainer.style.display = 'block';
 
+    // 2. ГАРАНТИРОВАННО выводим текст в основной блок (чтобы не было пустоты)
+    storyText.innerHTML = `<p style="color:#34d399; font-weight:700; margin-bottom:12px; font-size:1.1rem;">${event.title}</p><p>${event.text}</p>`;
+    
     setTimeout(() => {
       if (myToken !== sceneToken || flags.gameEnded) return;
-      
-      // ДУБЛИРУЕМ ТЕКСТ В ОСНОВНОЙ БЛОК, ЧТОБЫ ИЗБЕЖАТЬ ПУСТОТЫ
-      storyText.innerHTML = `<p style="color:#34d399;font-weight:700;margin-bottom:8px;">${event.title}</p><p>${event.text}</p>`;
-      storyText.classList.add('fade-in');
       
       event.choices.forEach((choice, index) => {
         const btn = document.createElement('button');
@@ -614,12 +591,9 @@
         setTimeout(() => { btn.style.opacity = '1'; btn.style.transform = 'translateY(0)'; }, index * 80);
       });
       setTimeout(() => { if (myToken === sceneToken) choicesContainer.style.opacity = '1'; }, 50);
-    }, 300);
+    }, 100); // Уменьшили задержку, чтобы не казалось, что игра зависла
   }
 
-  // ============================================================
-  // ЖУРНАЛ
-  // ============================================================
   function log(message) {
     eventLog.unshift(message);
     if (eventLog.length > 8) eventLog.pop();
@@ -629,9 +603,6 @@
     logItems.innerHTML = eventLog.map(m => `<div class="log-item">${m}</div>`).join('') || '<div class="log-item" style="color:#64748b">Пока ничего не произошло...</div>';
   }
 
-  // ============================================================
-  // ДОСТИЖЕНИЯ
-  // ============================================================
   function checkAchievements() {
     if (flags.gameEnded) return;
     if (stats.money >= 500000 && !achievements.has('rich')) { achievements.add('rich'); log('🏆 Достижение: Богач!'); }
@@ -642,9 +613,6 @@
     if (stats.stress >= 80 && !achievements.has('burnout')) { achievements.add('burnout'); log('🏆 Достижение: Выгорание...'); }
   }
 
-  // ============================================================
-  // UI
-  // ============================================================
   function updateStatsUI() {
     ['study','gaming','love','rep'].forEach(k => { stats[k] = Math.max(0, Math.min(100, Math.round(stats[k]))); });
     stats.money = Math.max(0, Math.round(stats.money));
@@ -700,9 +668,6 @@
   }
   function checkMoney(amount) { return Number.isFinite(amount) && amount >= 0 && stats.money >= amount; }
 
-  // ============================================================
-  // СЦЕНЫ
-  // ============================================================
   const scenes = {
     start: {
       chapter: 1, age: 15, title: "Глава 1: Новенький",
@@ -1117,9 +1082,6 @@
     final_calc: { chapter: 30, age: 30, text: "..." }
   };
 
-  // ============================================================
-  // ЗАГРУЗКА СЦЕН
-  // ============================================================
   function loadScene(sceneKey) {
     if (checkBankruptcy()) return;
     if (flags.gameEnded) return;
@@ -1128,8 +1090,6 @@
     currentSceneKey = sceneKey;
     const myToken = ++sceneToken;
 
-    storyText.classList.remove('fade-in');
-    choicesContainer.style.opacity = '0';
     choicesContainer.innerHTML = '';
     restartBtn.style.display = 'none';
     eventCardContainer.innerHTML = '';
@@ -1149,8 +1109,9 @@
 
       updateBackgroundByAge(scene.age);
       chapterStatus.innerText = `${scene.age} ЛЕТ | ${scene.title || 'ГЛАВА ' + scene.chapter}`;
+      
+      // ГАРАНТИРОВАННЫЙ ВЫВОД ТЕКСТА
       storyText.innerHTML = scene.text;
-      storyText.classList.add('fade-in');
       updateStatsUI();
 
       if (flags.gameEnded) return;
@@ -1174,7 +1135,7 @@
         setTimeout(() => { btn.style.opacity = '1'; btn.style.transform = 'translateY(0)'; }, index * 80);
       });
       setTimeout(() => { if (myToken === sceneToken) choicesContainer.style.opacity = '1'; sceneTransitionPending = false; }, 50);
-    }, 350);
+    }, 200); // Уменьшили задержку с 350 до 200 мс для более отзывчивого интерфейса
   }
 
   function choose(action, button) {
@@ -1194,7 +1155,7 @@
         } else {
           sceneTransitionPending = false;
         }
-      }, 200);
+      }, 150); // Уменьшили задержку
     } catch (error) {
       console.error('Ошибка выбора:', error);
       sceneTransitionPending = false;
@@ -1202,9 +1163,6 @@
     }
   }
 
-  // ============================================================
-  // КОНЦОВКИ
-  // ============================================================
   function generateEnding(type) {
     if (flags.gameEnded && type !== 'bankrupt') return;
     if (type !== 'bankrupt' && checkBankruptcy()) return;
@@ -1227,14 +1185,10 @@
 
     flags.gameEnded = true;
     storyText.innerHTML = `<div class="ending-screen"><div class="ending-tag">ФИНАЛ: ${title}</div><h2>Судьба Марка (30 лет)</h2><p>${endingText}</p><br><p style="font-size:.9rem;color:#6b7280;">Статы: Учеба (${stats.study}) | Киберспорт (${stats.gaming}) | Любовь (${stats.love}) | Репутация (${stats.rep}) | Баланс (${stats.money}₽) | Энергия (${stats.energy}) | Стресс (${stats.stress})</p></div>`;
-    storyText.classList.add('fade-in');
     restartBtn.style.display = 'block';
     updateStatsUI();
   }
 
-  // ============================================================
-  // МИНИ-ИГРА ТИР
-  // ============================================================
   const shootingModal = document.getElementById('shootingModal');
   const shootingCanvas = document.getElementById('shootingCanvas');
   const shootCtx = shootingCanvas.getContext('2d');
@@ -1339,9 +1293,6 @@
   document.addEventListener('keydown',e=>{if(!shootingModal.classList.contains('open'))return;if(e.code==='Space'){e.preventDefault();shootAt(shooting.pointer.x,shooting.pointer.y);}if(e.key==='Escape')closeShootingGame();});
   shootingModal.addEventListener('click',e=>{if(e.target===shootingModal)closeShootingGame();});
 
-  // ============================================================
-  // СБРОС
-  // ============================================================
   function resetGame() {
     sceneTransitionPending = false;
     sceneToken++;
@@ -1366,6 +1317,7 @@
     setMood('default');
     updateBackgroundByAge(15);
     updateStatsUI();
+    storyText.innerHTML = '';
     loadScene('start');
   }
 
