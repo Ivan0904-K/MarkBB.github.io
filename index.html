@@ -111,7 +111,6 @@
   .bg-overlay.love { background: rgba(50, 15, 25, .4); }
   .bg-overlay.work { background: rgba(10, 20, 40, .4); }
 
-  /* ================= ИНТЕРФЕЙС ================= */
   #game-container {
     width: 100%; max-width: 1080px; padding: 36px; position: relative; z-index: 10;
     background: var(--panel); border: 1px solid var(--border); border-radius: 22px;
@@ -249,6 +248,7 @@
     border: 1px solid #ef4444; border-radius: 999px; font-size: .92rem;
     color: #ef4444; margin-bottom: 24px; text-transform: uppercase; letter-spacing: 1px;
   }
+  .ending-bankrupt { border-color: #7f1d1d; background: rgba(127,29,29,.18); color: #fca5a5; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
   .mini-game-launch {
@@ -404,13 +404,13 @@
     altanaSecret: false, savedAltana: false, majorWin: false,
     teamManager: false, csLegend: false, vanyaFriend: false, abasheevaFriend: false,
     isBankrupt: false, studyProject: false, doorFixed: false, ruslanHelped: false,
-    tournamentWon: false, shootingRewardClaimed: false
+    tournamentWon: false, shootingRewardClaimed: false,
+    gameEnded: false
   };
   let eventLog = [];
   let achievements = new Set();
   let currentSceneKey = 'start';
   let sceneTransitionPending = false;
-  let pendingRandomEvent = null;
 
   const storyText = document.getElementById('storyText');
   const choicesContainer = document.getElementById('choicesContainer');
@@ -424,15 +424,63 @@
   const bgOverlay = document.getElementById('bg-overlay');
 
   // ============================================================
+  // ПРОВЕРКА БАНКРОТСТВА (баланс < 200₽)
+  // ============================================================
+  const BANKRUPT_THRESHOLD = 200;
+
+  function checkBankruptcy() {
+    if (flags.gameEnded) return true;
+    if (stats.money < BANKRUPT_THRESHOLD) {
+      flags.isBankrupt = true;
+      flags.gameEnded = true;
+      endGameBankrupt();
+      return true;
+    }
+    return false;
+  }
+
+  function endGameBankrupt() {
+    // Останавливаем мини-игру, если открыта
+    try { closeShootingGame(); } catch (e) {}
+    // Очищаем контейнер событий
+    eventCardContainer.innerHTML = '';
+    eventCardContainer.style.display = 'none';
+    choicesContainer.innerHTML = '';
+    choicesContainer.style.opacity = '0';
+
+    chapterStatus.innerText = 'БАНКРОТ | ДОСРОЧНЫЙ ФИНАЛ';
+    setMood('danger');
+    updateBackgroundByAge(30);
+
+    storyText.classList.remove('fade-in');
+    storyText.innerHTML = `
+      <div class="ending-screen">
+        <div class="ending-tag ending-bankrupt">ФИНАЛ: Марк в нынешнее время</div>
+        <h2>Досрочное завершение</h2>
+        <p>Баланс Марка упал ниже <span class="money">200 ₽</span>. Он не смог оплатить жильё, еду и счета. Друзья отвернулись, работа потеряна, а кредиторы стучат в дверь.</p>
+        <p>В нынешнее время Марк Соколов стоит на обочине жизни: без денег, без планов, без будущего. Всё, что было раньше — школа, команда, мечты — осталось позади.</p>
+        <p style="font-size:1rem;color:#fca5a5;font-weight:700;">Игра завершена досрочно. Баланс: ${stats.money}₽</p>
+        <br>
+        <p style="font-size:.9rem;color:#6b7280;">Статы: Учеба (${stats.study}) | Киберспорт (${stats.gaming}) | Любовь (${stats.love}) | Репутация (${stats.rep}) | Энергия (${stats.energy}) | Стресс (${stats.stress})</p>
+      </div>
+    `;
+    storyText.classList.add('fade-in');
+    restartBtn.style.display = 'block';
+    updateStatsUI();
+    triggerFlash();
+    log('💀 Баланс ниже 200₽ — досрочный финал «Марк в нынешнее время».');
+  }
+
+  // ============================================================
   // СЛУЧАЙНЫЕ СОБЫТИЯ
   // ============================================================
   const randomEvents = [
     {
       id: 'found_money', title: 'Находка', weight: 8,
-      text: 'Марк находит на улице кошелек с 3000₽. Внутри — визитка владельца.',
+      text: 'Марк находит на улице кошелёк с 3000₽. Внутри — визитка владельца.',
       choices: [
-        { text: 'Оставить себе (+3000₽, -5 репутации)', apply: () => { stats.money += 3000; stats.rep -= 5; log('Нашёл кошелек и оставил деньги.'); } },
-        { text: 'Вернуть владельцу (+10 репутации)', apply: () => { stats.rep += 10; log('Вернул кошелек владельцу.'); } }
+        { text: 'Оставить себе (+3000₽, -5 репутации)', apply: () => { stats.money += 3000; stats.rep -= 5; log('Нашёл кошелёк и оставил деньги.'); } },
+        { text: 'Вернуть владельцу (+10 репутации)', apply: () => { stats.rep += 10; log('Вернул кошелёк владельцу.'); } }
       ]
     },
     {
@@ -517,13 +565,6 @@
     }
   ];
 
-  function tryRandomEvent(callback) {
-    // Шанс ~35%
-    if (Math.random() > 0.35) return callback();
-    const event = randomEvents[Math.floor(Math.random() * randomEvents.length)];
-    showRandomEvent(event, callback);
-  }
-
   function showRandomEvent(event, callback) {
     sceneTransitionPending = true;
     storyText.classList.remove('fade-in');
@@ -547,6 +588,8 @@
           updateStatsUI();
           eventCardContainer.innerHTML = '';
           eventCardContainer.style.display = 'none';
+          // Проверяем банкротство после события
+          if (checkBankruptcy()) return;
           sceneTransitionPending = false;
           callback();
         };
@@ -576,6 +619,7 @@
   // ДОСТИЖЕНИЯ
   // ============================================================
   function checkAchievements() {
+    if (flags.gameEnded) return;
     if (stats.money >= 500000 && !achievements.has('rich')) { achievements.add('rich'); log('🏆 Достижение: Богач!'); }
     if (stats.study >= 80 && !achievements.has('genius')) { achievements.add('genius'); log('🏆 Достижение: Гений!'); }
     if (stats.gaming >= 80 && !achievements.has('gamer')) { achievements.add('gamer'); log('🏆 Достижение: Киберспортсмен!'); }
@@ -1063,7 +1107,10 @@
   // ЗАГРУЗКА СЦЕН
   // ============================================================
   function loadScene(sceneKey) {
-    if (flags.isBankrupt) return;
+    // Досрочный финал при банкротстве
+    if (checkBankruptcy()) return;
+    if (flags.gameEnded) return;
+
     sceneTransitionPending = true;
     currentSceneKey = sceneKey;
 
@@ -1089,7 +1136,7 @@
       storyText.classList.add('fade-in');
       updateStatsUI();
 
-      if (flags.isBankrupt) return;
+      if (flags.gameEnded) return;
 
       scene.choices.forEach((choice, index) => {
         const btn = document.createElement('button');
@@ -1114,15 +1161,17 @@
   }
 
   function choose(action, button) {
-    if (sceneTransitionPending || button.disabled) return;
+    if (sceneTransitionPending || button.disabled || flags.gameEnded) return;
     sceneTransitionPending = true;
     choicesContainer.querySelectorAll('button').forEach(item => item.disabled = true);
     try {
       action();
       updateStatsUI();
+      // Досрочный финал при падении баланса ниже 200₽
+      if (checkBankruptcy()) return;
       // Случайное событие с шансом 35%
       setTimeout(() => {
-        if (Math.random() < 0.35 && currentSceneKey !== 'final_calc') {
+        if (Math.random() < 0.35 && currentSceneKey !== 'final_calc' && !flags.gameEnded) {
           const event = randomEvents[Math.floor(Math.random() * randomEvents.length)];
           showRandomEvent(event, () => { sceneTransitionPending = false; });
         } else {
@@ -1140,14 +1189,11 @@
   // КОНЦОВКИ
   // ============================================================
   function generateEnding(type) {
+    if (flags.gameEnded && type !== 'bankrupt') return;
     let title = '', endingText = '';
 
     if (type === 'bankrupt') {
-      title = 'Полный крах';
-      endingText = 'У Марка закончились деньги. Он остался на улице.';
-      storyText.innerHTML = `<div class="ending-screen"><div class="ending-tag">ФИНАЛ: ${title}</div><h2>Судьба Марка (Крах)</h2><p>${endingText}</p></div>`;
-      storyText.classList.add('fade-in');
-      restartBtn.style.display = 'block';
+      endGameBankrupt();
       return;
     }
 
@@ -1161,6 +1207,7 @@
       else { title = 'Серая жизнь'; endingText = 'Марк прожил жизнь, но ничего не добился.'; }
     }
 
+    flags.gameEnded = true;
     storyText.innerHTML = `<div class="ending-screen"><div class="ending-tag">ФИНАЛ: ${title}</div><h2>Судьба Марка (30 лет)</h2><p>${endingText}</p><br><p style="font-size:.9rem;color:#6b7280;">Статы: Учеба (${stats.study}) | Киберспорт (${stats.gaming}) | Любовь (${stats.love}) | Репутация (${stats.rep}) | Баланс (${stats.money}₽) | Энергия (${stats.energy}) | Стресс (${stats.stress})</p></div>`;
     storyText.classList.add('fade-in');
     restartBtn.style.display = 'block';
@@ -1187,7 +1234,7 @@
     else { rewardLabel.textContent = '· награда 10 000 ₽'; gameButton.disabled = false; }
   }
   function openShootingGame() {
-    if (flags.shootingRewardClaimed) return;
+    if (flags.shootingRewardClaimed || flags.gameEnded) return;
     shootingModal.classList.add('open');
     document.getElementById('shootStartBtn').focus();
     drawShootingScene();
@@ -1210,7 +1257,7 @@
     shooting.targets.push({x:50+Math.random()*800,y:55+Math.random()*300,r,vx:(Math.random()>.5?1:-1)*(65+Math.random()*90),vy:25+Math.random()*45,phase:Math.random()*6.28});
   }
   function startShootingGame() {
-    if (flags.shootingRewardClaimed || shooting.active) return;
+    if (flags.shootingRewardClaimed || shooting.active || flags.gameEnded) return;
     reloadShootingGame(); shooting.active = true; shooting.last = performance.now();
     document.getElementById('shootStartBtn').disabled = true;
     document.getElementById('shootingResult').textContent = 'Огонь! Целься в мишени.';
@@ -1278,8 +1325,8 @@
   // ============================================================
   function resetGame() {
     sceneTransitionPending = false;
-    pendingRandomEvent = null;
     flags.isBankrupt = false;
+    flags.gameEnded = false;
     closeShootingGame();
     stats = { study: 0, gaming: 0, love: 0, rep: 0, money: 5000, energy: 100, stress: 0 };
     flags = {
@@ -1288,7 +1335,8 @@
       blogger: false, university: false, valeraFun: false, akimStrong: false,
       altanaSecret: false, savedAltana: false, majorWin: false, teamManager: false, csLegend: false,
       vanyaFriend: false, abasheevaFriend: false, isBankrupt: false, studyProject: false,
-      doorFixed: false, ruslanHelped: false, tournamentWon: false, shootingRewardClaimed: false
+      doorFixed: false, ruslanHelped: false, tournamentWon: false, shootingRewardClaimed: false,
+      gameEnded: false
     };
     eventLog = [];
     achievements = new Set();
