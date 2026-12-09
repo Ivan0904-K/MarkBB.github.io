@@ -246,51 +246,7 @@
   }
   .ending-bankrupt { border-color: #7f1d1d; background: rgba(127,29,29,.18); color: #fca5a5; }
 
-  .mini-game-launch {
-    display: inline-flex; align-items: center; gap: 9px; margin: 0 0 18px;
-    padding: 10px 16px; border: 1px solid rgba(52,211,153,.55); border-radius: 12px;
-    color: #d1fae5; background: linear-gradient(135deg, rgba(6,95,70,.78), rgba(15,23,42,.92));
-    font-weight: 800; font-size: .92rem; cursor: pointer; transition: .2s ease;
-  }
-  .mini-game-launch:hover { transform: translateY(-2px); border-color: #34d399; box-shadow: 0 8px 26px rgba(16,185,129,.2); }
-  .mini-game-launch:disabled { opacity: .7; cursor: default; transform: none; }
   
-  .shooting-modal { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; padding: 16px; background: rgba(2,6,23,.88); backdrop-filter: blur(12px); }
-  .shooting-modal.open { display: grid; }
-  .shooting-panel {
-    width: min(900px, 100%); padding: 20px; border: 1px solid rgba(52,211,153,.35);
-    border-radius: 20px; background: linear-gradient(160deg,#111827,#030712);
-    box-shadow: 0 24px 80px #000b;
-  }
-  .shooting-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
-  .shooting-head h2 { color:#d1fae5; font-size:1.3rem; }
-  .shooting-info { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 14px; color:#cbd5e1; font-family:'Roboto Mono',monospace; font-size:.88rem; }
-  .shooting-info span { padding:6px 10px; background:#ffffff0d; border:1px solid #ffffff18; border-radius:8px; }
-  #shootingCanvas { display:block; width:100%; aspect-ratio: 16 / 9; max-height: min(58vh,520px); border:1px solid #334155; border-radius:12px; background:#07111e; cursor:crosshair; touch-action:none; }
-  .shooting-help { color:#94a3b8; font-size:.86rem; line-height:1.55; margin:12px 0; }
-  .shooting-actions { display:flex; gap:10px; flex-wrap:wrap; }
-  .shooting-actions button { padding:10px 16px; border-radius:9px; border:1px solid #475569; color:#e2e8f0; background:#1e293b; cursor:pointer; font-weight:700; }
-  .shooting-actions button.primary { background:#047857; border-color:#10b981; }
-  .shooting-result { min-height:24px; color:#a7f3d0; font-weight:800; margin:8px 0; }
-
-  @media (max-width: 860px) {
-    .stats-panel { grid-template-columns: repeat(4, 1fr); }
-    .stat-item:last-child { grid-column: 1 / -1; }
-  }
-  @media (max-width: 760px) {
-    body { align-items: flex-start; padding: 10px; }
-    #game-container { padding: 20px 14px; max-height: none; min-height: calc(100vh - 20px); border-radius: 16px; }
-    .hud { gap: 10px; align-items: flex-start; }
-    .hud h1 { font-size: 1.25rem; letter-spacing: 1px; }
-    .hud .status { font-size: .72rem; }
-    .stats-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px; }
-    .story-text { font-size: 1.02rem; line-height: 1.7; }
-    .choice-btn { font-size: .96rem; padding: 13px; }
-  }
-</style>
-</head>
-<body>
-<noscript><p style="position:relative;z-index:20;background:#111827;color:white;padding:16px;text-align:center">Для запуска игры включите JavaScript в браузере.</p></noscript>
 
 <div class="bg-scene" id="bg-scene">
   <div class="school-bg" id="school-bg">
@@ -318,7 +274,138 @@
   </div>
   <div class="bg-overlay" id="bg-overlay"></div>
 </div>
+/* ===== DOTA-2 STYLE SHOOTING RANGE ===== */
+.shooting-modal {
+  position: fixed; inset: 0; z-index: 100; display: none; place-items: center;
+  padding: 16px; background: radial-gradient(circle at 50% 40%, #0a1420, #02060c 80%);
+  backdrop-filter: blur(6px);
+}
+.shooting-modal.open { display: grid; }
+.shooting-panel {
+  width: min(1100px, 100%); padding: 0; border: 1px solid #2a3f55;
+  border-radius: 14px; overflow: hidden;
+  background: linear-gradient(180deg, #0b1622, #050a12);
+  box-shadow: 0 0 0 1px #0e1c2c, 0 30px 90px #000, 0 0 120px rgba(80,160,255,.08);
+  font-family: 'Manrope', sans-serif;
+}
+.dota-topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 16px; background: linear-gradient(180deg, #13202e, #0a141e);
+  border-bottom: 1px solid #1e3247;
+}
+.dota-topbar .dota-title {
+  display: flex; align-items: center; gap: 10px;
+  color: #cfe4ff; font-weight: 800; letter-spacing: 2px; font-size: .95rem;
+  text-transform: uppercase;
+}
+.dota-topbar .dota-title .dota-logo {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ff5a5a, #8b0000 70%);
+  box-shadow: 0 0 12px rgba(255,80,80,.6), inset 0 0 6px #000;
+  position: relative;
+}
+.dota-topbar .dota-title .dota-logo::after {
+  content: ''; position: absolute; inset: 6px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #ffd27a, #b35c00);
+}
+.dota-close {
+  background: transparent; border: 1px solid #2a3f55; color: #8fb3d9;
+  padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 700;
+  transition: .2s; font-size: .85rem;
+}
+.dota-close:hover { border-color: #ff5a5a; color: #ff8a8a; box-shadow: 0 0 14px rgba(255,90,90,.3); }
 
+.dota-hud {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+  padding: 10px 16px; background: #070e16; border-bottom: 1px solid #14212f;
+}
+.dota-hud .hud-block {
+  display: flex; align-items: center; gap: 10px;
+  background: linear-gradient(180deg, #0e1a26, #08111a);
+  border: 1px solid #1a2c3f; border-radius: 8px; padding: 8px 12px;
+}
+.dota-hud .hud-icon {
+  width: 34px; height: 34px; border-radius: 50%; flex: 0 0 auto;
+  display: grid; place-items: center; font-size: 1rem;
+  box-shadow: inset 0 0 10px #000, 0 0 10px rgba(0,0,0,.6);
+}
+.dota-hud .hud-icon.gold { background: radial-gradient(circle at 35% 30%, #ffe28a, #a06a00); color:#3a2200; }
+.dota-hud .hud-icon.hp { background: radial-gradient(circle at 35% 30%, #ff7a7a, #6b0000); color:#fff; }
+.dota-hud .hud-icon.mp { background: radial-gradient(circle at 35% 30%, #7ab6ff, #002a6b); color:#fff; }
+.dota-hud .hud-info { flex: 1; min-width: 0; }
+.dota-hud .hud-label {
+  font-size: .68rem; color: #6f8aa6; text-transform: uppercase; letter-spacing: 1px;
+}
+.dota-hud .hud-value {
+  font-family: 'Roboto Mono', monospace; font-weight: 700; font-size: .95rem; color: #dfeaff;
+}
+.dota-hud .hud-bar {
+  height: 6px; background: #0a141e; border-radius: 3px; overflow: hidden; margin-top: 4px;
+}
+.dota-hud .hud-bar > i { display:block; height:100%; width:100%; transition: width .2s; }
+.dota-hud .hud-bar.hp > i { background: linear-gradient(90deg, #7ee08b, #2fa04a); box-shadow: 0 0 8px #2fa04a; }
+.dota-hud .hud-bar.mp > i { background: linear-gradient(90deg, #7ab6ff, #2a6bd6); box-shadow: 0 0 8px #2a6bd6; }
+.dota-hud .hud-bar.time > i { background: linear-gradient(90deg, #ffd27a, #b35c00); box-shadow: 0 0 8px #b35c00; }
+
+.dota-arena-wrap {
+  position: relative; padding: 10px 16px 0;
+  background: #050a12;
+}
+#shootingCanvas {
+  display: block; width: 100%; aspect-ratio: 16 / 9; max-height: min(60vh, 560px);
+  border: 1px solid #1e3247; border-radius: 10px;
+  background: #07111e; cursor: crosshair; touch-action: none;
+  box-shadow: inset 0 0 60px rgba(0,0,0,.8), 0 0 40px rgba(60,140,255,.08);
+}
+.dota-abilities {
+  display: flex; gap: 8px; padding: 10px 16px;
+  background: #070e16; border-top: 1px solid #14212f;
+}
+.dota-ability {
+  width: 46px; height: 46px; border-radius: 8px; position: relative;
+  background: linear-gradient(180deg, #13202e, #08111a);
+  border: 1px solid #24405a; display: grid; place-items: center;
+  font-size: 1.2rem; color: #cfe4ff;
+  box-shadow: inset 0 0 10px #000;
+}
+.dota-ability .cd {
+  position: absolute; inset: 0; border-radius: 8px;
+  background: rgba(0,0,0,.7); display: grid; place-items: center;
+  font-family: 'Roboto Mono', monospace; font-weight: 700; color: #ffd27a;
+  font-size: .85rem; opacity: 0; transition: opacity .1s;
+}
+.dota-ability.on-cd .cd { opacity: 1; }
+.dota-ability .key {
+  position: absolute; bottom: 2px; right: 4px; font-size: .6rem; color: #6f8aa6;
+}
+
+.dota-result {
+  padding: 10px 16px; font-weight: 800; color: #a7f3d0;
+  min-height: 24px; font-family: 'Roboto Mono', monospace; font-size: .88rem;
+  background: #070e16; border-top: 1px solid #14212f;
+}
+.dota-actions {
+  display: flex; gap: 10px; flex-wrap: wrap; padding: 10px 16px 16px;
+  background: #070e16;
+}
+.dota-actions button {
+  padding: 10px 18px; border-radius: 8px; border: 1px solid #2a3f55;
+  color: #cfe4ff; background: linear-gradient(180deg, #13202e, #0a141e);
+  cursor: pointer; font-weight: 800; letter-spacing: .5px;
+  text-transform: uppercase; font-size: .8rem; transition: .2s;
+}
+.dota-actions button.primary {
+  background: linear-gradient(180deg, #2a6bd6, #173f85);
+  border-color: #4a8bff; color: #fff;
+  box-shadow: 0 0 20px rgba(74,139,255,.35);
+}
+.dota-actions button:hover { transform: translateY(-1px); }
+.dota-actions button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+.dota-help {
+  padding: 0 16px 12px; color: #6f8aa6; font-size: .8rem; line-height: 1.55;
+  background: #070e16;
+}
 <div id="game-container">
   <div class="hud">
     <h1>Марк Соколов</h1>
