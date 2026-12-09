@@ -5,14 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Марк Соколов: Хроники судьбы</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;700&family=Share+Tech+Mono&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;600&display=swap');
 
-  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root { color-scheme: dark; --accent: #f87171; --panel: rgba(12, 18, 30, .91); }
+  body, button { font-family: 'Manrope', sans-serif; }
+  button:focus-visible { outline: 3px solid #fbbf24; outline-offset: 3px; }
 
   body {
     background-color: #0a0a0c;
     color: #d1d5db;
-    font-family: 'Roboto Condensed', sans-serif;
+    font-family: 'Manrope', sans-serif;
     min-height: 100vh;
     display: flex;
     justify-content: center;
@@ -133,11 +136,11 @@
      ========================================= */
   #game-container {
     width: 100%; max-width: 1050px; padding: 40px; position: relative; z-index: 10;
-    background: rgba(15, 10, 10, 0.92); border: 1px solid rgba(239, 68, 68, 0.5); border-radius: 12px;
-    box-shadow: 0 0 60px rgba(0, 0, 0, 0.9), inset 0 0 20px rgba(239, 68, 68, 0.05);
+    background: var(--panel); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 22px;
+    box-shadow: 0 24px 90px rgba(0, 0, 0, .55), inset 0 1px rgba(255,255,255,.05);
     transition: box-shadow 0.3s ease;
     max-height: 95vh; overflow-y: auto;
-    backdrop-filter: blur(8px); /* Чтобы текст не сливался с фоном */
+    backdrop-filter: blur(18px);
   }
 
   #game-container::-webkit-scrollbar { width: 8px; }
@@ -147,18 +150,18 @@
 
   .hud {
     display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 2px solid #ef4444; padding-bottom: 15px; margin-bottom: 25px;
+    border-bottom: 1px solid rgba(248,113,113,.45); padding-bottom: 15px; margin-bottom: 25px;
   }
   .hud h1 { font-size: 2rem; text-transform: uppercase; color: #fff; letter-spacing: 2px; text-shadow: 0 0 10px rgba(239,68,68,0.5); }
-  .hud .status { font-family: 'Share Tech Mono', monospace; color: #ef4444; font-size: 1rem; text-align: right; letter-spacing: 1px; }
+  .hud .status { font-family: 'Roboto Mono', monospace; color: #ef4444; font-size: 1rem; text-align: right; letter-spacing: 1px; }
 
   .stats-panel {
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 30px;
-    background: rgba(0,0,0,0.6); padding: 15px 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(0,0,0,0.6); padding: 15px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1);
   }
   .stat-item { text-align: center; position: relative; }
   .stat-label { font-size: 0.85rem; color: #9ca3af; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px; display: flex; justify-content: center; align-items: center; gap: 8px; }
-  .stat-number { font-family: 'Share Tech Mono', monospace; font-size: 1rem; font-weight: bold; background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px; transition: transform 0.2s; }
+  .stat-number { font-family: 'Roboto Mono', monospace; font-size: 1rem; font-weight: bold; background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px; transition: transform 0.2s; }
   .stat-number.bump { transform: scale(1.3); color: #fff !important; }
   
   .stat-bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
@@ -191,10 +194,10 @@
 
   .choices { display: flex; flex-direction: column; gap: 12px; opacity: 0; transition: opacity 0.6s; }
   .choice-btn {
-    background: rgba(20, 20, 25, 0.8); border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(30, 41, 59, .66); border: 1px solid rgba(203, 213, 225, .18);
     color: #e5e7eb; padding: 15px 20px; font-size: 1.1rem; text-align: left; cursor: pointer;
     position: relative; overflow: hidden; transition: all 0.3s ease; font-family: inherit;
-    border-radius: 6px; line-height: 1.4; backdrop-filter: blur(4px);
+    border-radius: 12px; line-height: 1.5; backdrop-filter: blur(8px); min-height: 54px;
   }
   .choice-btn::before {
     content: '>'; margin-right: 15px; color: #ef4444; font-weight: bold;
@@ -216,7 +219,7 @@
 
   .restart-btn {
     margin-top: 30px; background: transparent; border: 1px solid #ef4444; color: #ef4444;
-    padding: 14px 40px; font-family: 'Share Tech Mono', monospace; font-size: 1rem;
+    padding: 14px 40px; font-family: 'Roboto Mono', monospace; font-size: 1rem;
     cursor: pointer; transition: all 0.3s; display: none; text-transform: uppercase;
     margin-left: auto; margin-right: auto; border-radius: 4px;
   }
@@ -225,12 +228,29 @@
   .ending-screen { text-align: center; animation: fadeIn 1.5s ease; }
   .ending-screen h2 { color: #ef4444; font-size: 2.2rem; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 3px; }
   .ending-screen p { font-size: 1.2rem; line-height: 1.8; color: #9ca3af; margin-bottom: 20px; text-align: left; }
-  .ending-tag { display: inline-block; padding: 8px 20px; background: rgba(239,68,68,0.2); border: 1px solid #ef4444; border-radius: 20px; font-size: 1rem; color: #ef4444; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 1px; }
+  .ending-tag { display: inline-block; padding: 8px 20px; background: rgba(239,68,68,0.2); border: 1px solid #ef4444; border-radius: 999px; font-size: 1rem; color: #ef4444; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 1px; }
 
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @media (max-width: 760px) {
+    body { align-items: flex-start; padding: 12px; }
+    #game-container { padding: 22px 16px; max-height: none; min-height: calc(100vh - 24px); border-radius: 18px; }
+    .hud { gap: 12px; align-items: flex-start; }
+    .hud h1 { font-size: 1.35rem; letter-spacing: 1px; }
+    .hud .status { font-size: .75rem; }
+    .stats-panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 14px; }
+    .stat-item:last-child { grid-column: 1 / -1; }
+    .story-text { font-size: 1.05rem; line-height: 1.75; min-height: 100px; }
+    .choice-btn { font-size: .98rem; padding: 14px; }
+    .school-building { width: min(600px, 100vw); }
+    .school-roof { width: calc(100% + 40px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  }
 </style>
 </head>
 <body class="bg-school">
+<noscript><p style="position:relative;z-index:20;background:#111827;color:white;padding:16px;text-align:center">Для запуска игры включите JavaScript в браузере.</p></noscript>
 
 <!-- Фоновая визуализация -->
 <div class="bg-scene" id="bg-scene">
@@ -275,7 +295,7 @@
 <div id="game-container">
   <div class="hud">
     <h1>Марк Соколов</h1>
-    <div class="status" id="chapterStatus">15 ЛЕТ | ГЛАВА 1</div>
+    <div class="status" id="chapterStatus" aria-live="polite">15 ЛЕТ | ГЛАВА 1</div>
   </div>
 
   <div class="stats-panel">
@@ -301,8 +321,8 @@
     </div>
   </div>
 
-  <div class="story-text" id="storyText"></div>
-  <div class="choices" id="choicesContainer"></div>
+  <div class="story-text" id="storyText" aria-live="polite" aria-atomic="true"></div>
+  <div class="choices" id="choicesContainer" aria-label="Варианты действий"></div>
   
   <button class="restart-btn" id="restartBtn" onclick="resetGame()">Прожить заново ↻</button>
 </div>
@@ -361,6 +381,8 @@
   }
 
   function updateStatsUI() {
+    ['study', 'gaming', 'love', 'rep'].forEach(key => { stats[key] = Math.max(0, Math.min(100, Math.round(stats[key]))); });
+    stats.money = Math.max(0, Math.round(stats.money));
     const statsMap = [
       { id: 'num-study', val: stats.study },
       { id: 'num-gaming', val: stats.gaming },
@@ -384,12 +406,7 @@
     document.getElementById('bar-rep').style.width = Math.min(stats.rep, 100) + '%';
     document.getElementById('bar-money').style.width = Math.min((stats.money / 1000000) * 100, 100) + '%';
     
-    if (stats.money <= 0 && !flags.isBankrupt) {
-      flags.isBankrupt = true;
-      choicesContainer.innerHTML = '';
-      generateEnding('bankrupt');
-      return;
-    }
+    // Нулевой баланс сам по себе не завершает игру: впереди могут быть бесплатные решения и доход.
   }
 
   function triggerFlash() {
@@ -398,7 +415,20 @@
   }
 
   function checkMoney(amount) {
-    return stats.money >= amount;
+    return Number.isFinite(amount) && amount >= 0 && stats.money >= amount;
+  }
+
+  // Не допускаем повторного клика по выбору во время перехода между сценами.
+  let sceneTransitionPending = false;
+  function choose(action, button) {
+    if (sceneTransitionPending || button.disabled) return;
+    sceneTransitionPending = true;
+    choicesContainer.querySelectorAll('button').forEach(item => item.disabled = true);
+    try { action(); } catch (error) {
+      console.error('Ошибка выбора:', error);
+      sceneTransitionPending = false;
+      choicesContainer.querySelectorAll('button').forEach(item => item.disabled = false);
+    }
   }
 
   const scenes = {
@@ -421,7 +451,7 @@
       chapter: 1, age: 15,
       text: `<p>Валера и Аким задолжали хулиганам. Просят Марка помочь деньгами (2000₽).</p>`,
       choices: [
-        { text: "Дать им 2000₽.", disabled: !checkMoney(2000), action: () => { 
+        { text: "Дать им 2000₽.", disabled: () => (!checkMoney(2000)), action: () => { 
             stats.money -= 2000; flags.friends += 20; stats.rep -= 10; triggerFlash(); loadScene('ch2_1'); 
         }},
         { text: "Отказать и решить силой с Акимом.", action: () => { 
@@ -434,7 +464,7 @@
       chapter: 2, age: 15, title: "Глава 2: Команда",
       text: `<p>Объявляется турнир по CS. Нюшофарин говорит, что у него есть связи. Нужно купить форму для команды (3000₽).</p>`,
       choices: [
-        { text: "Купить форму (3000₽).", disabled: !checkMoney(3000), action: () => { 
+        { text: "Купить форму (3000₽).", disabled: () => (!checkMoney(3000)), action: () => { 
             stats.money -= 3000; flags.esports = true; stats.gaming += 20; flags.friends += 10; triggerFlash(); loadScene('ch2_2'); 
         }},
         { text: "Играть в обычной одежде (без формы).", action: () => { 
@@ -471,7 +501,7 @@
       chapter: 3, age: 16, title: "Глава 3: Секрет Алтаны",
       text: `<p>Марк встречает Алтану, которая ушла из школы из-за травли Олега. Марк может помочь ей финансово.</p>`,
       choices: [
-        { text: "Заступиться и дать 1000₽.", disabled: !checkMoney(1000), action: () => { 
+        { text: "Заступиться и дать 1000₽.", disabled: () => (!checkMoney(1000)), action: () => { 
             stats.money -= 1000; stats.rep += 15; flags.altanaSecret = true; triggerFlash(); loadScene('ch3_2'); 
         }},
         { text: "Пройти мимо.", action: () => { 
@@ -514,7 +544,7 @@
         { text: "Усердно готовиться.", action: () => { 
             stats.study += 20; triggerFlash(); loadScene('ch4_2'); 
         }},
-        { text: "Купить ответы у Нюшофарина (3000₽).", disabled: !checkMoney(3000), action: () => { 
+        { text: "Купить ответы у Нюшофарина (3000₽).", disabled: () => (!checkMoney(3000)), action: () => { 
             stats.money -= 3000; stats.study += 30; stats.rep -= 10; triggerFlash(); loadScene('ch4_2'); 
         }}
       ]
@@ -535,10 +565,10 @@
       chapter: 4, age: 16,
       text: `<p>В классе объявляют конкурс на лучший научный проект. Победитель получит 10 000₽.</p>`,
       choices: [
-        { text: "Сделать проект самому.", disabled: stats.study < 20, action: () => { 
+        { text: "Сделать проект самому.", disabled: () => (stats.study < 20), action: () => { 
             stats.money += 10000; stats.rep += 20; flags.studyProject = true; triggerFlash(); loadScene('ch5_1'); 
         }},
-        { text: "Заплатить однокласснику за проект (5000₽).", disabled: !checkMoney(5000), action: () => { 
+        { text: "Заплатить однокласснику за проект (5000₽).", disabled: () => (!checkMoney(5000)), action: () => { 
             stats.money -= 5000; stats.rep += 10; triggerFlash(); loadScene('ch5_1'); 
         }},
         { text: "Пропустить конкурс.", action: () => { triggerFlash(); loadScene('ch5_1'); }}
@@ -552,7 +582,7 @@
       chapter: 5, age: 16, title: "Глава 5: Уборка",
       text: `<p>Осенняя уборка. <span class="friend">Руслан</span> прыгает на мешок с листьями, лопает его. <span class="teacher">Людмила Викторовна</span> грозит штрафом (2000₽).</p>`,
       choices: [
-        { text: "Заплатить за Руслана (2000₽).", disabled: !checkMoney(2000), action: () => { 
+        { text: "Заплатить за Руслана (2000₽).", disabled: () => (!checkMoney(2000)), action: () => { 
             stats.money -= 2000; stats.rep += 10; flags.friends += 10; flags.ruslanHelped = true; triggerFlash(); loadScene('ch5_2'); 
         }},
         { text: "Заснять это на видео и поржать.", action: () => { 
@@ -564,7 +594,7 @@
       chapter: 5, age: 16,
       text: `<p>На перемене <span class="friend">Валера</span> поспорил с <span class="friend">Акимом</span> на 5000₽.</p>`,
       choices: [
-        { text: "Скинуться на приз (1000₽).", disabled: !checkMoney(1000), action: () => { 
+        { text: "Скинуться на приз (1000₽).", disabled: () => (!checkMoney(1000)), action: () => { 
             stats.money -= 1000; flags.friends += 15; stats.rep += 5; triggerFlash(); loadScene('ch5_3'); 
         }},
         { text: "Остановить Валеру.", action: () => { 
@@ -576,7 +606,7 @@
       chapter: 5, age: 16,
       text: `<p><span class="friend">Аким</span> и <span class="friend">Руслан</span> сломали дверь в кабинете химии. Директор требует оплатить ремонт — 10 000₽ на всех.</p>`,
       choices: [
-        { text: "Скинуться на ремонт (3000₽).", disabled: !checkMoney(3000), action: () => { 
+        { text: "Скинуться на ремонт (3000₽).", disabled: () => (!checkMoney(3000)), action: () => { 
             stats.money -= 3000; stats.rep += 15; flags.friends += 10; flags.doorFixed = true; triggerFlash(); loadScene('ch6_1'); 
         }},
         { text: "Сказать, что это не твои проблемы.", action: () => { 
@@ -592,7 +622,7 @@
       chapter: 6, age: 16, title: "Глава 6: Спонсор",
       text: `<p>Команда тренируется. <span class="friend">Нюшофарин</span> находит спонсора. Нужны взносы (2500₽).</p>`,
       choices: [
-        { text: "Заплатить взносы (2500₽).", disabled: !checkMoney(2500), action: () => { 
+        { text: "Заплатить взносы (2500₽).", disabled: () => (!checkMoney(2500)), action: () => { 
             stats.money -= 2500; stats.gaming += 25; stats.rep += 5; triggerFlash(); loadScene('ch6_2'); 
         }},
         { text: "Тренироваться дома.", action: () => { 
@@ -616,7 +646,7 @@
       chapter: 6, age: 16,
       text: `<p>Отец говорит, что у них финансовые проблемы. Он просит отдать ему деньги, которые Марк заработал на турнирах. <br><br>(Если вы выиграли турнир, у вас на счету 50 000₽).</p>`,
       choices: [
-        { text: "Отдать отцу 50 000₽.", disabled: !flags.tournamentWon, action: () => { 
+        { text: "Отдать отцу 50 000₽.", disabled: () => (!flags.tournamentWon) || !checkMoney(50000), action: () => { 
             stats.money -= 50000; stats.rep += 20; triggerFlash(); loadScene('ch7_1'); 
         }},
         { text: "Оставить деньги себе.", action: () => { 
@@ -633,9 +663,9 @@
       text: `<p>Кто-то подкладывает в рюкзак Марка чужой телефон. Грозит штраф (15 000₽) или отчисление.</p>`,
       choices: [
         { text: "Доказать свою невиновность.", action: () => { 
-            if(stats.rep > 20) { stats.rep += 15; } else { stats.money -= 5000; } triggerFlash(); loadScene('ch7_2'); 
+            if(stats.rep > 20) { stats.rep += 15; } else { stats.money = Math.max(0, stats.money - 5000); flags.criminal = true; } triggerFlash(); loadScene('ch7_2'); 
         }},
-        { text: "Заплатить завучу (10 000₽).", disabled: !checkMoney(10000), action: () => { 
+        { text: "Заплатить завучу (10 000₽).", disabled: () => (!checkMoney(10000)), action: () => { 
             stats.money -= 10000; stats.rep -= 15; triggerFlash(); setMood('danger'); loadScene('ch7_2'); 
         }}
       ]
@@ -644,7 +674,7 @@
       chapter: 7, age: 17,
       text: `<p>Подготовка к ОГЭ. <span class="love-highlight">Бальжин</span> хочет пойти в кино.</p>`,
       choices: [
-        { text: "Пойти в кино (2000₽).", disabled: !checkMoney(2000), action: () => { 
+        { text: "Пойти в кино (2000₽).", disabled: () => (!checkMoney(2000)), action: () => { 
             stats.money -= 2000; stats.love += 20; stats.study -= 5; triggerFlash(); setMood('love'); loadScene('ch7_3'); 
         }},
         { text: "Сказать, что экзамены важнее.", action: () => { 
@@ -656,7 +686,7 @@
       chapter: 7, age: 17,
       text: `<p>Зимний лагерь. Нужно сдать 1000₽ на развлечения.</p>`,
       choices: [
-        { text: "Сдать деньги (1000₽).", disabled: !checkMoney(1000), action: () => { 
+        { text: "Сдать деньги (1000₽).", disabled: () => (!checkMoney(1000)), action: () => { 
             stats.money -= 1000; stats.rep += 10; flags.friends += 15; triggerFlash(); loadScene('ch8_1'); 
         }},
         { text: "Сказать, что забыл деньги.", action: () => { 
@@ -693,7 +723,7 @@
       chapter: 8, age: 17,
       text: `<p>Выпускной. Валера устраивает вечеринку. Нужно скинуться по 3000₽.</p>`,
       choices: [
-        { text: "Скинуться (3000₽).", disabled: !checkMoney(3000), action: () => { 
+        { text: "Скинуться (3000₽).", disabled: () => (!checkMoney(3000)), action: () => { 
             stats.money -= 3000; flags.friends += 10; stats.rep += 5; triggerFlash(); loadScene('ch9_1'); 
         }},
         { text: "Пропустить.", action: () => { 
@@ -709,7 +739,7 @@
       chapter: 9, age: 17, title: "Глава 9: Китай",
       text: `<p>Класс летит в Китай. Нужно сдать 30 000₽ на путевку.</p>`,
       choices: [
-        { text: "Оплатить путевку.", disabled: !checkMoney(30000), action: () => { 
+        { text: "Оплатить путевку.", disabled: () => (!checkMoney(30000)), action: () => { 
             stats.money -= 30000; stats.love += 20; triggerFlash(); loadScene('ch9_2'); 
         }},
         { text: "Остаться дома.", action: () => { 
@@ -721,7 +751,7 @@
       chapter: 9, age: 17,
       text: `<p>В Китае <span class="friend">Илья</span> теряет паспорт. Нужно 10 000₽.</p>`,
       choices: [
-        { text: "Заплатить за друга (10 000₽).", disabled: !checkMoney(10000), action: () => { 
+        { text: "Заплатить за друга (10 000₽).", disabled: () => (!checkMoney(10000)), action: () => { 
             stats.money -= 10000; flags.friends += 20; stats.rep += 5; triggerFlash(); loadScene('ch9_3'); 
         }},
         { text: "Пусть сам выкручивается.", action: () => { 
@@ -736,7 +766,7 @@
         { text: "Опередить его.", action: () => { 
             stats.rep += 15; triggerFlash(); loadScene('ch10_1'); 
         }},
-        { text: "Заплатить за молчание (5000₽).", disabled: !checkMoney(5000), action: () => { 
+        { text: "Заплатить за молчание (5000₽).", disabled: () => (!checkMoney(5000)), action: () => { 
             stats.money -= 5000; stats.rep -= 10; triggerFlash(); loadScene('ch10_1'); 
         }}
       ]
@@ -749,7 +779,7 @@
       chapter: 10, age: 18, title: "Глава 10: Универ",
       text: `<p>Университет. Лера предлагает встречаться.</p>`,
       choices: [
-        { text: "Изменить с Лерой (5000₽).", disabled: !checkMoney(5000), action: () => { 
+        { text: "Начать отношения с Лерой (5000₽).", disabled: () => (!checkMoney(5000)), action: () => { 
             stats.money -= 5000; stats.love -= 30; flags.brokeUp = true; triggerFlash(); setMood('danger'); loadScene('ch10_2'); 
         }},
         { text: "Отказать Лере.", action: () => { stats.love += 20; triggerFlash(); loadScene('ch10_2'); }}
@@ -759,7 +789,7 @@
       chapter: 10, age: 18,
       text: `<p><span class="friend">Даша</span> просит вложить в бизнес 15 000₽.</p>`,
       choices: [
-        { text: "Согласиться на бизнес (15 000₽).", disabled: !checkMoney(15000), action: () => { 
+        { text: "Согласиться на бизнес (15 000₽).", disabled: () => (!checkMoney(15000)), action: () => { 
             stats.money -= 15000; flags.dashaFriend = true; stats.rep += 10; stats.study += 10; triggerFlash(); loadScene('ch10_3'); 
         }},
         { text: "Отказаться.", action: () => { stats.rep -= 5; triggerFlash(); loadScene('ch10_3'); }}
@@ -772,7 +802,7 @@
         { text: "Согласиться на криминал (50 000₽).", action: () => { 
             stats.money += 50000; stats.rep -= 20; flags.criminal = true; triggerFlash(); setMood('danger'); loadScene('ch11_1'); 
         }},
-        { text: "Взять кредит (60 000₽).", action: () => { 
+        { text: "Взять кредит на операцию (50 000₽).", action: () => { 
             stats.money += 50000; stats.study += 10; stats.rep += 5; triggerFlash(); loadScene('ch11_1'); 
         }}
       ]
@@ -793,13 +823,16 @@
     },
     ch11_2: {
       chapter: 11, age: 19,
-      text: `<p>Марка подставляют, нужен адвокат (25 000₽). Вспомнив старые обиды, Ваня Кондаков отказывается помогать, если вы не были друзьями.</p>`,
+      text: `<p>Марка подставляют, нужен адвокат (25 000₽). Ваня Кондаков помнит старые обиды, но готов выслушать Марка и дать ему шанс всё исправить.</p>`,
       choices: [
-        { text: "Принять помощь Кондакова.", disabled: !flags.vanyaFriend, action: () => { 
+        { text: "Принять помощь Кондакова.", disabled: () => (!flags.vanyaFriend), action: () => { 
             stats.rep += 20; stats.money += 10000; triggerFlash(); loadScene('ch11_3'); 
         }},
-        { text: "Нанять адвоката (25 000₽).", disabled: !checkMoney(25000), action: () => { 
+        { text: "Нанять адвоката (25 000₽).", disabled: () => (!checkMoney(25000)), action: () => { 
             stats.money -= 25000; stats.rep += 20; triggerFlash(); loadScene('ch11_3'); 
+        }},
+        { text: "Попробовать помириться с Ваней (5000₽).", disabled: () => (!checkMoney(5000)), action: () => {
+            stats.money -= 5000; flags.vanyaFriend = true; stats.rep += 5; triggerFlash(); loadScene('ch11_3');
         }},
         { text: "Смириться с обвинением (тюрьма).", action: () => { 
             flags.criminal = true; stats.rep -= 20; triggerFlash(); setMood('danger'); loadScene('ch11_3'); 
@@ -810,7 +843,7 @@
       chapter: 11, age: 19,
       text: `<p><span class="friend">Даша</span> ссорится с <span class="love-highlight">Бальжин</span>.</p>`,
       choices: [
-        { text: "Успокоить Бальжин (3000₽).", disabled: !checkMoney(3000), action: () => { 
+        { text: "Успокоить Бальжин (3000₽).", disabled: () => (!checkMoney(3000)), action: () => { 
             stats.money -= 3000; stats.love += 15; triggerFlash(); setMood('love'); loadScene('ch12_1'); 
         }},
         { text: "Сказать, что она параноик.", action: () => { stats.love -= 15; triggerFlash(); loadScene('ch12_1'); }}
@@ -844,7 +877,7 @@
       text: `<p><span class="friend">Руслан</span> устраивает вечеринку.</p>`,
       choices: [
         { text: "Уйти ради Бальжин.", action: () => { stats.love += 20; triggerFlash(); setMood('love'); loadScene('ch13_1'); }},
-        { text: "Остаться тусить (5000₽).", disabled: !checkMoney(5000), action: () => { stats.money -= 5000; flags.friends += 10; stats.love -= 10; triggerFlash(); loadScene('ch13_1'); }}
+        { text: "Остаться тусить (5000₽).", disabled: () => (!checkMoney(5000)), action: () => { stats.money -= 5000; flags.friends += 10; stats.love -= 10; triggerFlash(); loadScene('ch13_1'); }}
       ]
     },
 
@@ -852,8 +885,8 @@
       chapter: 13, age: 21, title: "Глава 13: Зависимость",
       text: `<p>Марк подсел на обезболивающие. Реабилитация (40 000₽).</p>`,
       choices: [
-        { text: "Принять помощь Бальжин (40 000₽).", disabled: !checkMoney(40000), action: () => { 
-            stats.money -= 40000; stats.rep += 10; stats.love += 10; triggerFlash(); loadScene('ch13_2'); 
+        { text: "Принять помощь Бальжин (40 000₽).", disabled: () => (!checkMoney(40000)), action: () => { 
+            stats.money -= 40000; flags.addicted = false; stats.rep += 10; stats.love += 10; triggerFlash(); loadScene('ch13_2'); 
         }},
         { text: "Скрывать.", action: () => { flags.addicted = true; stats.rep -= 20; triggerFlash(); setMood('danger'); loadScene('ch13_2'); }}
       ]
@@ -865,7 +898,7 @@
         { text: "Бороться (суд).", action: () => { 
             if(stats.rep > 20) { stats.rep += 10; triggerFlash(); loadScene('ch13_3'); } else { flags.criminal = true; triggerFlash(); loadScene('ch13_3'); } 
         }},
-        { text: "Сбежать (20 000₽).", disabled: !checkMoney(20000), action: () => { 
+        { text: "Сбежать (20 000₽).", disabled: () => (!checkMoney(20000)), action: () => { 
             stats.money -= 20000; flags.criminal = true; triggerFlash(); loadScene('ch13_3'); 
         }}
       ]
@@ -902,7 +935,7 @@
       chapter: 14, age: 22,
       text: `<p>Встреча с <span class="love-highlight">Бальжин</span>. Второй шанс.</p>`,
       choices: [
-        { text: "Начать заново.", action: () => { stats.love += 20; triggerFlash(); setMood('love'); loadScene('ch15_1'); }},
+        { text: "Начать заново.", action: () => { stats.love += 20; flags.brokeUp = false; triggerFlash(); setMood('love'); loadScene('ch15_1'); }},
         { text: "Отказаться.", action: () => { stats.love -= 10; triggerFlash(); loadScene('ch15_1'); }}
       ]
     },
@@ -911,10 +944,10 @@
       chapter: 15, age: 23, title: "Глава 15: Свадьба",
       text: `<p>Свадьба. Нужно 50 000₽.</p>`,
       choices: [
-        { text: "Оплатить свадьбу (50 000₽).", disabled: !checkMoney(50000), action: () => { 
-            stats.money -= 50000; stats.rep += 10; flags.friends += 10; triggerFlash(); setMood('love'); loadScene('ch15_2'); 
+        { text: "Оплатить свадьбу (50 000₽).", disabled: () => (!checkMoney(50000)), action: () => { 
+            stats.money -= 50000; stats.rep += 10; flags.friends += 10; flags.married = true; flags.baikalLove = true; flags.brokeUp = false; triggerFlash(); setMood('love'); loadScene('ch15_2'); 
         }},
-        { text: "Скромная свадьба.", action: () => { stats.love += 15; triggerFlash(); loadScene('ch15_2'); }}
+        { text: "Скромная свадьба.", action: () => { stats.love += 15; flags.married = true; flags.baikalLove = true; flags.brokeUp = false; triggerFlash(); setMood('love'); loadScene('ch15_2'); }}
       ]
     },
     ch15_2: {
@@ -922,14 +955,14 @@
       text: `<p>Бальжин беременна.</p>`,
       choices: [
         { text: "Обрадоваться.", action: () => { flags.kid = true; stats.love += 20; triggerFlash(); loadScene('ch15_3'); }},
-        { text: "Испугаться.", action: () => { stats.love -= 10; triggerFlash(); loadScene('ch15_3'); }}
+        { text: "Испугаться, но взять ответственность.", action: () => { flags.kid = true; stats.love -= 10; triggerFlash(); loadScene('ch15_3'); }}
       ]
     },
     ch15_3: {
       chapter: 15, age: 23,
       text: `<p>Родился сын. <span class="friend">Нюшофарин</span> предлагает бизнес (200 000₽).</p>`,
       choices: [
-        { text: "Вложиться в бизнес (200 000₽).", disabled: !checkMoney(200000), action: () => { 
+        { text: "Вложиться в бизнес (200 000₽).", disabled: () => (!checkMoney(200000)), action: () => { 
             stats.money -= 200000; stats.rep += 10; triggerFlash(); loadScene('ch16_1'); 
         }},
         { text: "Отказаться.", action: () => { stats.love += 20; triggerFlash(); loadScene('ch16_1'); }}
@@ -941,7 +974,7 @@
       text: `<p>Ссора с <span class="love-highlight">Бальжин</span>.</p>`,
       choices: [
         { text: "Просить прощения.", action: () => { stats.love += 20; triggerFlash(); loadScene('ch16_2'); }},
-        { text: "Развод.", action: () => { flags.brokeUp = true; stats.love -= 30; triggerFlash(); setMood('danger'); loadScene('ch16_2'); }}
+        { text: "Развод.", action: () => { flags.brokeUp = true; flags.married = false; stats.love -= 30; triggerFlash(); setMood('danger'); loadScene('ch16_2'); }}
       ]
     },
     ch16_2: {
@@ -956,7 +989,7 @@
       chapter: 16, age: 24,
       text: `<p>Дубай. Деньги есть, но он один.</p>`,
       choices: [
-        { text: "Вернуться (50 000₽).", disabled: !checkMoney(50000), action: () => { 
+        { text: "Вернуться (50 000₽).", disabled: () => (!checkMoney(50000)), action: () => { 
             stats.money -= 50000; stats.love += 20; triggerFlash(); loadScene('ch17_1'); 
         }},
         { text: "Остаться (спустить все).", action: () => { stats.money = 0; stats.rep -= 10; triggerFlash(); setMood('danger'); loadScene('ch17_1'); }}
@@ -967,7 +1000,7 @@
       chapter: 17, age: 25, title: "Глава 17: Возвращение",
       text: `<p><span class="friend">Аким</span> и <span class="friend">Руслан</span> предлагают автосервис (100 000₽). Руслан помнит, что вы помогли ему с листьями.</p>`,
       choices: [
-        { text: "Согласиться (100 000₽).", disabled: !checkMoney(100000) || !flags.ruslanHelped, action: () => { 
+        { text: "Согласиться (100 000₽).", disabled: () => (!checkMoney(100000) || !flags.ruslanHelped), action: () => { 
             stats.money -= 100000; flags.friends += 20; stats.rep += 10; triggerFlash(); loadScene('ch17_2'); 
         }},
         { text: "Отказаться.", action: () => { stats.rep -= 5; triggerFlash(); loadScene('ch17_2'); }}
@@ -985,7 +1018,7 @@
       chapter: 17, age: 25,
       text: `<p>Марку угрожают бандиты. На пороге появляется <span class="friend">Ваня Кондаков</span>.</p>`,
       choices: [
-        { text: "Довериться Кондакову.", disabled: !flags.vanyaFriend, action: () => { 
+        { text: "Довериться Кондакову.", disabled: () => (!flags.vanyaFriend), action: () => { 
             stats.rep += 30; stats.money += 200000; triggerFlash(); loadScene('ch18_1'); 
         }},
         { text: "Взять деньги у бандитов (500 000₽).", action: () => { stats.money += 500000; stats.rep -= 20; triggerFlash(); loadScene('ch18_1'); }}
@@ -994,7 +1027,7 @@
 
     ch18_1: {
       chapter: 18, age: 26, title: "Глава 18: Конец",
-      text: `<p>Марк достигает 30 лет.</p>`,
+      text: `<p>Прошло ещё четыре года. Марку исполнилось 30 лет. За это время он пожил с последствиями своих решений: сохранил ли отношения, удержал ли друзей, построил ли карьеру и сумел ли выбраться из трудностей — теперь видно по его поступкам и достижениям.</p><p>Пора подвести итоги этой жизни.</p>`,
       choices: [
         { text: "Подвести итоги.", action: () => { triggerFlash(); loadScene('final_calc'); }}
       ]
@@ -1004,7 +1037,8 @@
   };
 
   function loadScene(sceneKey) {
-    if (flags.isBankrupt) return; 
+    if (flags.isBankrupt) return;
+    sceneTransitionPending = true; 
 
     storyText.classList.remove('fade-in');
     choicesContainer.style.opacity = '0';
@@ -1013,11 +1047,12 @@
 
     setTimeout(() => {
       if (sceneKey === 'final_calc') {
+        chapterStatus.innerText = '30 ЛЕТ | ИТОГИ ЖИЗНИ';
         generateEnding('normal');
         return;
       }
       const scene = scenes[sceneKey];
-      if (!scene) return;
+      if (!scene) { sceneTransitionPending = false; console.error('Не найдена сцена:', sceneKey); return; }
 
       // Смена атмосферы при смене главы/возраста
       updateBackgroundByAge(scene.age);
@@ -1034,10 +1069,13 @@
         btn.className = 'choice-btn';
         btn.innerText = choice.text;
         
-        if (choice.disabled) {
+        const unavailable = typeof choice.disabled === 'function' ? choice.disabled() : Boolean(choice.disabled);
+        if (unavailable || typeof choice.action !== 'function') {
           btn.classList.add('disabled');
+          btn.disabled = true;
+          btn.setAttribute('aria-disabled', 'true');
         } else {
-          btn.onclick = choice.action;
+          btn.onclick = () => choose(choice.action, btn);
         }
 
         btn.style.opacity = '0';
@@ -1047,7 +1085,7 @@
         choicesContainer.appendChild(btn);
         setTimeout(() => { btn.style.opacity = '1'; btn.style.transform = 'translateY(0)'; }, index * 100);
       });
-      setTimeout(() => { choicesContainer.style.opacity = '1'; }, 50);
+      setTimeout(() => { choicesContainer.style.opacity = '1'; sceneTransitionPending = false; }, 50);
     }, 400);
   }
 
@@ -1112,9 +1150,13 @@
   }
 
   function resetGame() {
+    sceneTransitionPending = false;
+    flags.isBankrupt = false;
     stats = { study: 0, gaming: 0, love: 0, rep: 0, money: 5000 };
     flags = { gf: 'balzhin', esports: false, married: false, kid: false, brokeUp: false, criminal: false, friends: 0, dashaFriend: false, baikalLove: false, addicted: false, soldSoul: false, blogger: false, university: false, valeraFun: false, akimStrong: false, altanaSecret: false, savedAltana: false, majorWin: false, teamManager: false, csLegend: false, vanyaFriend: false, abasheevaFriend: false, isBankrupt: false, studyProject: false, doorFixed: false, ruslanHelped: false, tournamentWon: false };
     setMood('default');
+    updateBackgroundByAge(15);
+    updateStatsUI();
     loadScene('start');
   }
 
