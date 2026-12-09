@@ -704,6 +704,8 @@ body {
   }
 
   function endGameBankrupt() {
+    sceneToken++;
+    sceneTransitionPending = false;
     try { closeShootingGame(); } catch (e) {}
     eventCardContainer.innerHTML = '';
     eventCardContainer.style.display = 'none';
@@ -725,6 +727,7 @@ body {
       </div>
     `;
     restartBtn.style.display = 'block';
+    sceneTransitionPending = false;
     updateStatsUI();
     triggerFlash();
     log('💀 Баланс ниже 200₽ — досрочный финал «Марк в нынешнее время».');
@@ -821,55 +824,58 @@ body {
     }
   ];
 
-  function showRandomEvent(event, callback) {
+  function showRandomEvent(event, callback = () => {}) {
+    if (!event || flags.gameEnded) return;
     sceneTransitionPending = true;
     const myToken = ++sceneToken;
-    
     choicesContainer.innerHTML = '';
-    
-    // 1. Выводим красивую плашку сверху
+    choicesContainer.style.opacity = '1';
     eventCardContainer.innerHTML = `
       <div class="event-card">
         <div class="event-title">Случайное событие: ${event.title}</div>
         <div class="event-text">${event.text}</div>
       </div>`;
     eventCardContainer.style.display = 'block';
+    storyText.innerHTML = `<p style="color:#34d399;font-weight:700;margin-bottom:12px;font-size:1.1rem;">${event.title}</p><p>${event.text}</p>`;
 
-    // 2. ГАРАНТИРОВАННО выводим текст в основной блок (чтобы не было пустоты)
-    storyText.innerHTML = `<p style="color:#34d399; font-weight:700; margin-bottom:12px; font-size:1.1rem;">${event.title}</p><p>${event.text}</p>`;
-    
-    setTimeout(() => {
+    const revealTimer = window.setTimeout(() => {
       if (myToken !== sceneToken || flags.gameEnded) return;
-      
-      event.choices.forEach((choice, index) => {
+      (event.choices || []).forEach((choice, index) => {
         const btn = document.createElement('button');
         btn.className = 'choice-btn';
         btn.innerText = choice.text;
-        btn.onclick = () => {
-          if (btn.disabled || flags.gameEnded) return;
-          btn.disabled = true;
-          choicesContainer.querySelectorAll('button').forEach(b => b.disabled = true);
-          
-          choice.apply();
-          updateStatsUI();
-          
-          eventCardContainer.innerHTML = '';
-          eventCardContainer.style.display = 'none';
-          
-          if (checkBankruptcy()) return;
-          if (flags.gameEnded) return;
-          
-          sceneTransitionPending = false;
-          callback();
-        };
         btn.style.opacity = '0';
         btn.style.transform = 'translateY(10px)';
         btn.style.transition = 'all .3s ease';
+        btn.addEventListener('click', () => {
+          if (myToken !== sceneToken || btn.disabled || flags.gameEnded) return;
+          choicesContainer.querySelectorAll('button').forEach(b => { b.disabled = true; });
+          try {
+            if (typeof choice.apply === 'function') choice.apply();
+            updateStatsUI();
+            if (checkBankruptcy() || flags.gameEnded) return;
+            eventCardContainer.innerHTML = '';
+            eventCardContainer.style.display = 'none';
+            choicesContainer.innerHTML = '';
+            // После случайного события возвращаем игрока к выбору основной сцены.
+            const returnSceneKey = currentSceneKey;
+            loadScene(returnSceneKey);
+            callback();
+          } catch (error) {
+            console.error('Ошибка случайного события:', error);
+            sceneTransitionPending = false;
+            choicesContainer.querySelectorAll('button').forEach(b => { b.disabled = false; });
+          }
+        }, { once: true });
         choicesContainer.appendChild(btn);
-        setTimeout(() => { btn.style.opacity = '1'; btn.style.transform = 'translateY(0)'; }, index * 80);
+        window.setTimeout(() => {
+          if (myToken === sceneToken) { btn.style.opacity = '1'; btn.style.transform = 'translateY(0)'; }
+        }, index * 80);
       });
-      setTimeout(() => { if (myToken === sceneToken) choicesContainer.style.opacity = '1'; }, 50);
-    }, 100); // Уменьшили задержку, чтобы не казалось, что игра зависла
+      choicesContainer.style.opacity = '1';
+    }, 100);
+    // Токен проверяется и в обработчиках, поэтому устаревшее событие не сможет перерисовать новую сцену.
+    return revealTimer;
   }
 
   function log(message) {
@@ -1361,85 +1367,96 @@ body {
   };
 
   function loadScene(sceneKey) {
-    if (checkBankruptcy()) return;
-    if (flags.gameEnded) return;
+    if (checkBankruptcy() || flags.gameEnded) return;
+    const scene = scenes[sceneKey];
+    if (!scene && sceneKey !== 'final_calc') {
+      sceneTransitionPending = false;
+      console.error('Не найдена сцена:', sceneKey);
+      storyText.textContent = 'Не удалось загрузить событие. Попробуйте перезапустить игру.';
+      choicesContainer.innerHTML = '';
+      return;
+    }
 
     sceneTransitionPending = true;
     currentSceneKey = sceneKey;
     const myToken = ++sceneToken;
-
     choicesContainer.innerHTML = '';
+    choicesContainer.style.opacity = '0';
     restartBtn.style.display = 'none';
     eventCardContainer.innerHTML = '';
     eventCardContainer.style.display = 'none';
 
-    setTimeout(() => {
-      if (myToken !== sceneToken) return;
-      if (flags.gameEnded) return;
-
+    window.setTimeout(() => {
+      if (myToken !== sceneToken || flags.gameEnded) return;
       if (sceneKey === 'final_calc') {
         chapterStatus.innerText = '30 ЛЕТ | ИТОГИ ЖИЗНИ';
         generateEnding('normal');
+        sceneTransitionPending = false;
         return;
       }
-      const scene = scenes[sceneKey];
-      if (!scene) { sceneTransitionPending = false; console.error('Не найдена сцена:', sceneKey); return; }
 
       updateBackgroundByAge(scene.age);
       chapterStatus.innerText = `${scene.age} ЛЕТ | ${scene.title || 'ГЛАВА ' + scene.chapter}`;
-      
-      // ГАРАНТИРОВАННЫЙ ВЫВОД ТЕКСТА
-      storyText.innerHTML = scene.text;
+      storyText.innerHTML = scene.text || '<p>Событие пока не содержит описания.</p>';
       updateStatsUI();
+      if (flags.gameEnded || myToken !== sceneToken) return;
 
-      if (flags.gameEnded) return;
-
-      scene.choices.forEach((choice, index) => {
+      (scene.choices || []).forEach((choice, index) => {
         const btn = document.createElement('button');
         btn.className = 'choice-btn';
-        btn.innerText = choice.text;
+        btn.innerText = choice.text || 'Продолжить';
         const unavailable = typeof choice.disabled === 'function' ? choice.disabled() : Boolean(choice.disabled);
         if (unavailable || typeof choice.action !== 'function') {
           btn.classList.add('disabled');
           btn.disabled = true;
           btn.setAttribute('aria-disabled', 'true');
         } else {
-          btn.onclick = () => choose(choice.action, btn);
+          btn.addEventListener('click', () => choose(choice.action, btn));
         }
         btn.style.opacity = '0';
         btn.style.transform = 'translateY(10px)';
-        btn.style.transition = 'all .3s ease';
+        btn.style.transition = 'opacity .3s ease, transform .3s ease';
         choicesContainer.appendChild(btn);
-        setTimeout(() => { btn.style.opacity = '1'; btn.style.transform = 'translateY(0)'; }, index * 80);
+        window.setTimeout(() => {
+          if (myToken === sceneToken) { btn.style.opacity = '1'; btn.style.transform = 'translateY(0)'; }
+        }, index * 80);
       });
-      setTimeout(() => { if (myToken === sceneToken) choicesContainer.style.opacity = '1'; sceneTransitionPending = false; }, 50);
-    }, 200); // Уменьшили задержку с 350 до 200 мс для более отзывчивого интерфейса
+      choicesContainer.style.opacity = '1';
+      sceneTransitionPending = false;
+    }, 200);
   }
 
   function choose(action, button) {
-    if (sceneTransitionPending || button.disabled || flags.gameEnded) return;
+    if (sceneTransitionPending || !button || button.disabled || flags.gameEnded) return;
     sceneTransitionPending = true;
-    choicesContainer.querySelectorAll('button').forEach(item => item.disabled = true);
+    choicesContainer.querySelectorAll('button').forEach(item => { item.disabled = true; });
+    const previousSceneToken = sceneToken;
     try {
       action();
       updateStatsUI();
-      if (checkBankruptcy()) return;
-      if (flags.gameEnded) return;
-      setTimeout(() => {
-        if (flags.gameEnded) { sceneTransitionPending = false; return; }
-        if (Math.random() < 0.35 && currentSceneKey !== 'final_calc') {
-          const totalWeight = randomEvents.reduce((sum, item) => sum + (item.weight || 1), 0);
-          let roll = Math.random() * totalWeight;
-          const event = randomEvents.find(item => (roll -= (item.weight || 1)) <= 0) || randomEvents[randomEvents.length - 1];
-          showRandomEvent(event, () => { sceneTransitionPending = false; });
-        } else {
-          sceneTransitionPending = false;
-        }
-      }, 150); // Уменьшили задержку
+      if (checkBankruptcy() || flags.gameEnded) return;
+
+      // Случайное событие запускается только после того, как loadScene завершил переход.
+      const destinationToken = sceneToken;
+      if (destinationToken !== previousSceneToken) {
+        window.setTimeout(() => {
+          if (destinationToken !== sceneToken || flags.gameEnded) return;
+          if (Math.random() < 0.35 && currentSceneKey !== 'final_calc') {
+            const totalWeight = randomEvents.reduce((sum, item) => sum + (item.weight || 1), 0);
+            let roll = Math.random() * totalWeight;
+            const event = randomEvents.find(item => (roll -= (item.weight || 1)) <= 0) || randomEvents[randomEvents.length - 1];
+            showRandomEvent(event);
+          }
+        }, 230);
+      } else {
+        // Действие без смены сцены: разблокируем интерфейс.
+        sceneTransitionPending = false;
+        choicesContainer.querySelectorAll('button').forEach(item => { item.disabled = false; });
+      }
     } catch (error) {
       console.error('Ошибка выбора:', error);
       sceneTransitionPending = false;
-      choicesContainer.querySelectorAll('button').forEach(item => item.disabled = false);
+      choicesContainer.querySelectorAll('button').forEach(item => { item.disabled = false; });
     }
   }
 
