@@ -246,34 +246,6 @@
   }
   .ending-bankrupt { border-color: #7f1d1d; background: rgba(127,29,29,.18); color: #fca5a5; }
 
-  
-
-<div class="bg-scene" id="bg-scene">
-  <div class="school-bg" id="school-bg">
-    <div class="sun"></div>
-    <div class="cloud cloud-1"></div>
-    <div class="cloud cloud-2"></div>
-    <div class="cloud cloud-3"></div>
-    <div class="school-building">
-      <div class="school-roof"></div>
-      <div class="school-windows">
-        <div class="window"></div><div class="window"></div><div class="window"></div><div class="window"></div>
-        <div class="window"></div><div class="window"></div><div class="window"></div><div class="window"></div>
-      </div>
-      <div class="school-door"></div>
-    </div>
-  </div>
-  <div class="city-bg" id="city-bg">
-    <div class="city-buildings">
-      <div class="building building-1"><div class="lights"><span></span><span></span><span></span><span></span></div></div>
-      <div class="building building-2"><div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
-      <div class="building building-3"><div class="lights"><span></span><span></span><span></span><span></span></div></div>
-      <div class="building building-4"><div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
-      <div class="building building-5"><div class="lights"><span></span><span></span></div></div>
-    </div>
-  </div>
-  <div class="bg-overlay" id="bg-overlay"></div>
-</div>
 /* ===== DOTA-2 STYLE SHOOTING RANGE ===== */
 .shooting-modal {
   position: fixed; inset: 0; z-index: 100; display: none; place-items: center;
@@ -406,6 +378,187 @@
   padding: 0 16px 12px; color: #6f8aa6; font-size: .8rem; line-height: 1.55;
   background: #070e16;
 }
+
+/* ===== POLISHED MOBA MINI-GAME + RESPONSIVE FIXES ===== */
+.mini-game-launch {
+  display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
+  width:100%; margin:0 0 20px; padding:14px 18px; border:1px solid #8a6530;
+  border-radius:10px; color:#f5d99a; cursor:pointer; font:800 .95rem 'Manrope',sans-serif;
+  letter-spacing:.08em; text-transform:uppercase;
+  background:linear-gradient(180deg,#34291b,#15130f 55%,#0b0d10);
+  box-shadow:inset 0 1px rgba(255,230,170,.15),0 8px 24px #0008;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.mini-game-launch:hover { transform:translateY(-2px); border-color:#e6b75b; box-shadow:0 0 24px #b77c2844; }
+.mini-game-launch:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+.mini-game-launch span { color:#b9a17a; font-size:.78rem; letter-spacing:0; text-transform:none; }
+.shooting-modal { overflow-y:auto; }
+.shooting-panel { max-height:calc(100vh - 28px); overflow-y:auto; }
+.dota-arena-wrap { padding:12px 16px 8px; }
+#shootingCanvas { max-height:min(56vh,560px); aspect-ratio:25/14; background:#101a18; }
+.arena-hint { color:#aab8a0; text-align:center; font-size:.72rem; padding:7px 4px 0; letter-spacing:.04em; }
+.dota-abilities { align-items:center; }
+.dota-ability { cursor:pointer; padding:0; font:inherit; }
+.dota-ability:disabled { opacity:.35; cursor:not-allowed; }
+.dota-ability:not(:disabled):hover { border-color:#d6b36c; box-shadow:0 0 16px #d6b36c44; }
+.ability-description { color:#91a5b8; font-size:.78rem; line-height:1.4; margin-left:8px; flex:1; min-width:150px; }
+.dota-result { color:#d5c69c; }
+.dota-actions button { min-height:40px; }
+#shootingModal button:focus-visible { outline:2px solid #f5d37d; outline-offset:3px; }
+@media (max-width:760px) {
+  #game-container { padding:20px 14px; border-radius:14px; max-height:96vh; }
+  .hud { gap:8px; align-items:flex-start; }
+  .hud h1 { font-size:1.15rem; letter-spacing:1px; }
+  .hud .status { font-size:.68rem; }
+  .stats-panel { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 6px; padding:12px 8px; }
+  .stat-label { font-size:.62rem; }
+  .stat-number { font-size:.8rem; }
+  .story-text { font-size:1rem; line-height:1.65; }
+  .shooting-modal { padding:7px; align-items:start; }
+  .shooting-panel { width:100%; max-height:calc(100dvh - 14px); border-radius:10px; }
+  .dota-topbar { padding:9px 10px; }
+  .dota-topbar .dota-title { font-size:.7rem; letter-spacing:1px; }
+  .dota-close { padding:6px 8px; font-size:.7rem; }
+  .dota-hud { grid-template-columns:1fr 1fr; gap:6px; padding:8px; }
+  .dota-hud .hud-block:first-child { grid-column:1 / -1; }
+  .dota-hud .hud-block { padding:7px; gap:7px; }
+  .dota-hud .hud-icon { width:28px; height:28px; }
+  .dota-hud .hud-value { font-size:.78rem; }
+  .dota-arena-wrap { padding:8px 8px 4px; }
+  #shootingCanvas { max-height:none; }
+  .dota-abilities { padding:8px; gap:6px; flex-wrap:wrap; }
+  .dota-ability { width:42px; height:42px; }
+  .ability-description { flex-basis:100%; margin:2px 0 0; }
+  .dota-actions { padding:8px; }
+  .dota-help { padding:0 10px 10px; font-size:.72rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
+
+
+/* ===== STARTUP VISIBILITY + DOTA-INSPIRED SPLASH ===== */
+html { min-height:100%; background:#111914; }
+body {
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(86,105,66,.42), transparent 42%),
+    linear-gradient(145deg,#17251f 0%,#101a19 48%,#17110f 100%);
+  color:#e8e1cf;
+}
+#game-container {
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  background:linear-gradient(155deg,rgba(24,31,34,.97),rgba(10,15,19,.97));
+  border-color:rgba(193,163,105,.34);
+}
+.bg-scene { z-index:0 !important; }
+#game-container { position:relative !important; z-index:10 !important; display:block !important; visibility:visible !important; opacity:1 !important; }
+.bg-scene { z-index:0 !important; }
+.dota-boot-screen {
+  position:fixed; inset:0; z-index:99999; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  color:#e8d9b8; isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 56%,rgba(172,105,45,.28),transparent 30%),
+    radial-gradient(ellipse at 78% 20%,rgba(71,112,89,.35),transparent 35%),
+    linear-gradient(180deg,#101d1c 0%,#1d2925 44%,#100e0d 100%);
+  animation:bootScreenOut .75s ease 3.35s forwards;
+  pointer-events:none;
+}
+.boot-vignette { position:absolute; inset:0; background:radial-gradient(ellipse,transparent 28%,rgba(0,0,0,.78) 100%); }
+.boot-mountains {
+  position:absolute; inset:28% -5% 0;
+  background:
+    linear-gradient(140deg,transparent 0 30%,rgba(5,12,12,.8) 30.2% 48%,transparent 48.2%),
+    linear-gradient(220deg,transparent 0 29%,rgba(9,15,13,.9) 29.2% 52%,transparent 52.2%),
+    linear-gradient(180deg,transparent 0%,rgba(5,9,9,.9) 100%);
+  clip-path:polygon(0 48%,10% 27%,19% 46%,31% 9%,42% 42%,55% 16%,68% 48%,79% 20%,91% 43%,100% 27%,100% 100%,0 100%);
+  opacity:.9;
+}
+.boot-sigil {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-12deg);
+  font:900 clamp(260px,48vw,620px)/1 Georgia,serif;
+  color:rgba(167,52,34,.12); text-shadow:0 0 70px rgba(210,91,49,.15);
+}
+.boot-content { position:relative; z-index:3; width:min(620px,90vw); text-align:center; padding:24px; }
+.boot-kicker { color:#b79c72; font:700 11px/1.5 'Manrope',sans-serif; letter-spacing:.42em; }
+.boot-logo {
+  margin-top:12px; color:#e8dfc9; font:900 clamp(58px,12vw,112px)/.95 Georgia,'Times New Roman',serif;
+  letter-spacing:.05em; text-shadow:0 4px 0 #392a20,0 9px 30px #000;
+}
+.boot-logo span { color:#b94a36; text-shadow:0 3px 0 #4c1c17,0 0 30px #b94a3655; }
+.boot-divider { width:210px; height:1px; background:linear-gradient(90deg,transparent,#a88b5d,transparent); margin:25px auto 17px; }
+.boot-divider i { display:block; margin:auto; width:7px; height:7px; transform:translateY(-3px) rotate(45deg); background:#d4b77c; box-shadow:0 0 12px #d4b77c; }
+.boot-subtitle { font:800 13px 'Manrope',sans-serif; letter-spacing:.34em; color:#e3cda5; }
+.boot-status { margin-top:52px; color:#b9b19f; font:700 10px 'Manrope',sans-serif; letter-spacing:.22em; }
+.boot-dots { display:inline-block; width:18px; text-align:left; animation:bootDots .8s steps(4,end) infinite; overflow:hidden; }
+.boot-progress { width:min(260px,70vw); height:3px; margin:13px auto 0; background:#4a4234; overflow:hidden; }
+.boot-progress i { display:block; height:100%; width:0; background:linear-gradient(90deg,#9c382c,#e2bd78); box-shadow:0 0 14px #d49a5c; animation:bootProgress 3s ease forwards; }
+.boot-footnote { margin-top:26px; color:#877b66; font:600 9px 'Manrope',sans-serif; letter-spacing:.2em; }
+.boot-hero { position:absolute; z-index:2; bottom:-5%; width:30vw; height:68vh; opacity:.34; filter:drop-shadow(0 0 28px #000); }
+.boot-hero-left { left:-3%; background:linear-gradient(115deg,transparent 12%,#111b19 13% 48%,#334137 49% 53%,#101615 54%); clip-path:polygon(0 12%,34% 0,58% 17%,82% 45%,100% 100%,0 100%); }
+.boot-hero-right { right:-3%; background:linear-gradient(245deg,transparent 12%,#1a1715 13% 48%,#58362a 49% 53%,#111514 54%); clip-path:polygon(100% 12%,66% 0,42% 17%,18% 45%,0 100%,100% 100%); }
+@keyframes bootProgress { to { width:100%; } }
+@keyframes bootDots { from { width:0; } to { width:18px; } }
+@keyframes bootScreenOut { to { opacity:0; visibility:hidden; } }
+@media(max-width:600px) {
+  .boot-content { padding:18px; }
+  .boot-status { margin-top:38px; }
+  .boot-hero { width:42vw; height:52vh; opacity:.24; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .dota-boot-screen { animation:none; opacity:0; visibility:hidden; }
+  .boot-progress i { animation:none; width:100%; }
+}
+
+</style>
+
+
+<div id="dotaBootScreen" class="dota-boot-screen" aria-label="Загрузка игры">
+  <div class="boot-vignette"></div>
+  <div class="boot-mountains"></div>
+  <div class="boot-sigil">Ⅱ</div>
+  <div class="boot-content">
+    <div class="boot-kicker">A FANTASY BATTLE BEGINS</div>
+    <div class="boot-logo">DOTA <span>II</span></div>
+    <div class="boot-divider"><i></i></div>
+    <div class="boot-subtitle">ХРОНИКИ СУДЬБЫ</div>
+    <div class="boot-status">ПОДГОТОВКА К ИГРЕ<span class="boot-dots">...</span></div>
+    <div class="boot-progress"><i></i></div>
+    <div class="boot-footnote">ДРЕВНИЙ ЖДЁТ СВОЕГО ЗАЩИТНИКА</div>
+  </div>
+  <div class="boot-hero boot-hero-left"></div>
+  <div class="boot-hero boot-hero-right"></div>
+</div>
+
+<div class="bg-scene" id="bg-scene">
+  <div class="school-bg" id="school-bg">
+    <div class="sun"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="school-building">
+      <div class="school-roof"></div>
+      <div class="school-windows">
+        <div class="window"></div><div class="window"></div><div class="window"></div><div class="window"></div>
+        <div class="window"></div><div class="window"></div><div class="window"></div><div class="window"></div>
+      </div>
+      <div class="school-door"></div>
+    </div>
+  </div>
+  <div class="city-bg" id="city-bg">
+    <div class="city-buildings">
+      <div class="building building-1"><div class="lights"><span></span><span></span><span></span><span></span></div></div>
+      <div class="building building-2"><div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="building building-3"><div class="lights"><span></span><span></span><span></span><span></span></div></div>
+      <div class="building building-4"><div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      <div class="building building-5"><div class="lights"><span></span><span></span></div></div>
+    </div>
+  </div>
+  <div class="bg-overlay" id="bg-overlay"></div>
+</div>
 <div id="game-container">
   <div class="hud">
     <h1>Марк Соколов</h1>
@@ -447,7 +600,7 @@
 
   <div id="eventCardContainer"></div>
 
-  <div class="story-text" id="storyText" aria-live="polite" aria-atomic="true"></div>
+  <div class="story-text" id="storyText" aria-live="polite" aria-atomic="true"><p><strong>Глава 1: Новенький.</strong> Марк Соколов переводится в новую школу. У него есть 5000 ₽. Что он выберет дальше?</p><p style="color:#aab3c2;font-size:.9rem">Если история не загрузилась автоматически, обнови страницу. Если проблема повторится — проверь, что этот файл загружен в корень сайта под именем <b>index.html</b>.</p></div>
   <div class="choices" id="choicesContainer" aria-label="Варианты действий"></div>
 
   <div class="log-panel" id="logPanel">
@@ -460,14 +613,52 @@
 
 <div class="shooting-modal" id="shootingModal" role="dialog" aria-modal="true" aria-labelledby="shootingTitle">
   <div class="shooting-panel">
-    <div class="shooting-head"><h2 id="shootingTitle">🎯 Тир: меткий стрелок</h2><button type="button" onclick="closeShootingGame()" aria-label="Закрыть тир">✕ Закрыть</button></div>
-    <p class="shooting-help">Попади по 15 движущимся мишеням за 45 секунд. Наведи прицел мышью или пальцем и нажимай, чтобы стрелять. На клавиатуре также работает пробел. У тебя 30 патронов — перезарядка автоматическая.</p>
-    <div class="shooting-info"><span>Попадания: <b id="shootHits">0 / 15</b></span><span>Патроны: <b id="shootAmmo">30</b></span><span>Время: <b id="shootTime">45</b> с</span><span>Промахи: <b id="shootMisses">0</b></span></div>
-    <canvas id="shootingCanvas" width="900" height="506" aria-label="Поле мини-игры: стреляй по движущимся мишеням"></canvas>
-    <div class="shooting-result" id="shootingResult" aria-live="polite">Нажми «Начать», чтобы выйти на рубеж.</div>
-    <div class="shooting-actions"><button class="primary" id="shootStartBtn" type="button" onclick="startShootingGame()">Начать игру</button><button type="button" onclick="reloadShootingGame()">Заново</button></div>
+    <div class="dota-topbar">
+      <div class="dota-title"><span class="dota-logo"></span><span id="shootingTitle">ДРЕВНИЙ ЛЕС — ЗАЩИТА ЛИНИИ</span></div>
+      <button class="dota-close" type="button" onclick="closeShootingGame()" aria-label="Закрыть мини-игру">✕ ВЫХОД</button>
+    </div>
+    <div class="dota-hud">
+      <div class="hud-block">
+        <div class="hud-icon gold">◆</div><div class="hud-info"><div class="hud-label">Золото за победу</div><div class="hud-value">10 000 ₽</div></div>
+      </div>
+      <div class="hud-block">
+        <div class="hud-icon hp">♥</div><div class="hud-info"><div class="hud-label">Здоровье героя</div><div class="hud-value" id="shootHpText">100 / 100</div><div class="hud-bar hp"><i id="shootHpBar"></i></div></div>
+      </div>
+      <div class="hud-block">
+        <div class="hud-icon mp">✦</div><div class="hud-info"><div class="hud-label">Мана / время</div><div class="hud-value"><span id="shootManaText">100</span> MP · <span id="shootTime">60</span> сек</div><div class="hud-bar mp"><i id="shootManaBar"></i></div></div>
+      </div>
+    </div>
+    <div class="dota-arena-wrap">
+      <canvas id="shootingCanvas" width="1000" height="560" aria-label="Арена в стиле MOBA: уничтожай вражеских крипов, защищай древний"></canvas>
+      <div class="arena-hint">ЛКМ — атака · Q — огненный шар · W — ледяной взрыв · E — восстановить здоровье</div>
+    </div>
+    <div class="dota-abilities">
+      <button class="dota-ability" id="abilityQ" type="button" aria-label="Огненный шар, клавиша Q">🔥<span class="key">Q</span><span class="cd" id="cdQ"></span></button>
+      <button class="dota-ability" id="abilityW" type="button" aria-label="Ледяной взрыв, клавиша W">❄️<span class="key">W</span><span class="cd" id="cdW"></span></button>
+      <button class="dota-ability" id="abilityE" type="button" aria-label="Лечение, клавиша E">✚<span class="key">E</span><span class="cd" id="cdE"></span></button>
+      <div class="ability-description" id="abilityDescription">Уничтожь 15 вражеских крипов, пока они не разрушили Древний.</div>
+    </div>
+    <div class="dota-result" id="shootingResult" aria-live="polite">Нажми «В бой», чтобы начать защиту линии.</div>
+    <div class="dota-actions">
+      <button class="primary" id="shootStartBtn" type="button" onclick="startShootingGame()">⚔ В бой</button>
+      <button type="button" onclick="reloadShootingGame()">↻ Заново</button>
+    </div>
+    <div class="dota-help">Цель: уничтожить 15 крипов и сохранить здоровье героя. Крипы идут к твоему Древнему. Способности расходуют ману; она постепенно восстанавливается. Победа один раз за прохождение приносит 10 000 ₽.</div>
   </div>
 </div>
+
+<script>
+(function () {
+  function revealGame() {
+    var splash = document.getElementById('dotaBootScreen');
+    var game = document.getElementById('game-container');
+    if (splash) { splash.style.opacity = '0'; splash.style.visibility = 'hidden'; }
+    if (game) { game.style.display = 'block'; game.style.visibility = 'visible'; game.style.opacity = '1'; }
+  }
+  window.setTimeout(revealGame, 4500);
+  window.addEventListener('error', function () { revealGame(); });
+})();
+</script>
 
 <script>
   let stats = { study: 0, gaming: 0, love: 0, rep: 0, money: 5000, energy: 100, stress: 0 };
@@ -1237,7 +1428,9 @@
       setTimeout(() => {
         if (flags.gameEnded) { sceneTransitionPending = false; return; }
         if (Math.random() < 0.35 && currentSceneKey !== 'final_calc') {
-          const event = randomEvents[Math.floor(Math.random() * randomEvents.length)];
+          const totalWeight = randomEvents.reduce((sum, item) => sum + (item.weight || 1), 0);
+          let roll = Math.random() * totalWeight;
+          const event = randomEvents.find(item => (roll -= (item.weight || 1)) <= 0) || randomEvents[randomEvents.length - 1];
           showRandomEvent(event, () => { sceneTransitionPending = false; });
         } else {
           sceneTransitionPending = false;
@@ -1279,105 +1472,243 @@
   const shootingModal = document.getElementById('shootingModal');
   const shootingCanvas = document.getElementById('shootingCanvas');
   const shootCtx = shootingCanvas.getContext('2d');
-  let shooting = { active:false, raf:0, last:0, time:45, hits:0, misses:0, ammo:30, targets:[], particles:[], pointer:{x:450,y:253}, flash:0, result:'' };
   const SHOOT_GOAL = 15;
+  const shooting = {
+    active:false, raf:0, last:0, time:60, hits:0, hp:100, mana:100,
+    targets:[], particles:[], pointer:{x:500,y:430}, heroX:500,
+    cooldown:{q:0,w:0,e:0}, slow:0, shake:0, damageFlash:0, rewardClaimed:false
+  };
 
   function updateShootingHud() {
-    document.getElementById('shootHits').textContent = `${shooting.hits} / ${SHOOT_GOAL}`;
-    document.getElementById('shootAmmo').textContent = shooting.ammo;
-    document.getElementById('shootTime').textContent = Math.max(0, Math.ceil(shooting.time));
-    document.getElementById('shootMisses').textContent = shooting.misses;
+    document.getElementById('shootHpText').textContent = `${Math.ceil(shooting.hp)} / 100`;
+    document.getElementById('shootHpBar').style.width = `${Math.max(0,shooting.hp)}%`;
+    document.getElementById('shootManaText').textContent = Math.floor(shooting.mana);
+    document.getElementById('shootManaBar').style.width = `${Math.max(0,shooting.mana)}%`;
+    document.getElementById('shootTime').textContent = Math.max(0,Math.ceil(shooting.time));
+    [['q','Q'],['w','W'],['e','E']].forEach(([key,label]) => {
+      const cd = shooting.cooldown[key];
+      const el = document.getElementById('cd'+label);
+      const btn = document.getElementById('ability'+label);
+      el.textContent = cd > 0 ? cd.toFixed(1) : '';
+      btn.classList.toggle('on-cd',cd > 0);
+      btn.disabled = !shooting.active || cd > 0 || (key !== 'e' && shooting.mana < (key === 'q' ? 25 : 35));
+    });
     const rewardLabel = document.getElementById('shootingRewardLabel');
     const gameButton = document.getElementById('shootingGameBtn');
-    if (flags.shootingRewardClaimed || flags.gameEnded) { rewardLabel.textContent = '· награда получена'; gameButton.disabled = true; }
-    else { rewardLabel.textContent = '· награда 10 000 ₽'; gameButton.disabled = false; }
+    if (flags.shootingRewardClaimed || flags.gameEnded) {
+      rewardLabel.textContent = '· награда получена'; gameButton.disabled = true;
+    } else { rewardLabel.textContent = '· награда 10 000 ₽'; gameButton.disabled = false; }
   }
+
   function openShootingGame() {
     if (flags.shootingRewardClaimed || flags.gameEnded) return;
     shootingModal.classList.add('open');
     document.getElementById('shootStartBtn').focus();
     drawShootingScene();
+    updateShootingHud();
   }
   function closeShootingGame() {
     shooting.active = false;
     cancelAnimationFrame(shooting.raf);
     shootingModal.classList.remove('open');
+    updateShootingHud();
   }
   function reloadShootingGame() {
     shooting.active = false; cancelAnimationFrame(shooting.raf);
-    shooting.time = 45; shooting.hits = 0; shooting.misses = 0; shooting.ammo = 30;
-    shooting.targets = []; shooting.particles = []; shooting.result = '';
-    document.getElementById('shootingResult').textContent = 'Готов? Нажми «Начать игру».';
-    document.getElementById('shootStartBtn').disabled = false;
+    shooting.time=60; shooting.hits=0; shooting.hp=100; shooting.mana=100;
+    shooting.targets=[]; shooting.particles=[]; shooting.cooldown={q:0,w:0,e:0};
+    shooting.slow=0; shooting.shake=0; shooting.damageFlash=0;
+    document.getElementById('shootingResult').textContent='Линия спокойна. Готовься к атаке.';
+    document.getElementById('shootStartBtn').disabled=false;
+    document.getElementById('abilityDescription').textContent='Уничтожь 15 вражеских крипов, пока они не разрушили Древний.';
     updateShootingHud(); drawShootingScene();
   }
   function spawnShootingTarget() {
-    const r = 20 + Math.random()*9;
-    shooting.targets.push({x:50+Math.random()*800,y:55+Math.random()*300,r,vx:(Math.random()>.5?1:-1)*(65+Math.random()*90),vy:25+Math.random()*45,phase:Math.random()*6.28});
+    const laneY = 150 + Math.random()*160;
+    const elite = Math.random() < .18;
+    shooting.targets.push({
+      x:105+Math.random()*230, y:laneY, r:elite?23:17,
+      hp:elite?2:1, maxHp:elite?2:1,
+      vx:elite?25:38+Math.random()*14,
+      phase:Math.random()*6.28, attack:0, elite
+    });
   }
   function startShootingGame() {
     if (flags.shootingRewardClaimed || shooting.active || flags.gameEnded) return;
-    reloadShootingGame(); shooting.active = true; shooting.last = performance.now();
-    document.getElementById('shootStartBtn').disabled = true;
-    document.getElementById('shootingResult').textContent = 'Огонь! Целься в мишени.';
+    reloadShootingGame(); shooting.active=true; shooting.last=performance.now();
+    document.getElementById('shootStartBtn').disabled=true;
+    document.getElementById('shootingResult').textContent='Вражеская волна приближается. Защищай Древний!';
     for(let i=0;i<5;i++) spawnShootingTarget();
-    shooting.raf = requestAnimationFrame(shootingLoop);
+    shooting.raf=requestAnimationFrame(shootingLoop);
   }
-  function drawShootingScene() {
+
+  function drawTree(c,x,y,s=1) {
+    c.save(); c.translate(x,y); c.scale(s,s);
+    c.fillStyle='#392d20'; c.fillRect(-4,0,8,24);
+    const g=c.createRadialGradient(-5,-15,2,0,-12,28);
+    g.addColorStop(0,'#78905a');g.addColorStop(1,'#172d25');
+    c.fillStyle=g;c.beginPath();c.arc(0,-15,24,0,Math.PI*2);c.fill();
+    c.restore();
+  }
+  function drawTower(c,x,y,enemy=false) {
+    c.save();c.translate(x,y);
+    c.fillStyle='#11191a';c.beginPath();c.ellipse(0,14,34,13,0,0,Math.PI*2);c.fill();
+    c.fillStyle=enemy?'#5c2724':'#68775a';
+    c.beginPath();c.moveTo(-20,10);c.lineTo(-14,-42);c.lineTo(0,-58);c.lineTo(14,-42);c.lineTo(20,10);c.closePath();c.fill();
+    c.strokeStyle=enemy?'#d16a48':'#c6b67a';c.lineWidth=3;c.stroke();
+    c.fillStyle=enemy?'#ff633f':'#a9d8a1';c.shadowColor=c.fillStyle;c.shadowBlur=15;
+    c.beginPath();c.arc(0,-32,7,0,Math.PI*2);c.fill();c.shadowBlur=0;
+    c.restore();
+  }
+  function drawAncient(c) {
+    c.save();c.translate(500,475);
+    c.fillStyle='#111a17';c.beginPath();c.ellipse(0,18,120,28,0,0,Math.PI*2);c.fill();
+    c.fillStyle='#5b6954';c.strokeStyle='#c1a66b';c.lineWidth=3;
+    c.beginPath();c.moveTo(-72,14);c.lineTo(-55,-35);c.lineTo(-26,-55);c.lineTo(0,-88);c.lineTo(27,-54);c.lineTo(57,-34);c.lineTo(73,14);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#a9e3bc';c.shadowColor='#69dca0';c.shadowBlur=25;
+    c.beginPath();c.arc(0,-25,13,0,Math.PI*2);c.fill();c.shadowBlur=0;
+    c.restore();
+  }
+  function drawCreep(c,t,now) {
+    c.save();c.translate(t.x,t.y+Math.sin(now/180+t.phase)*2);
+    c.fillStyle='#050807';c.beginPath();c.ellipse(0,17,t.r+8,7,0,0,Math.PI*2);c.fill();
+    c.fillStyle=t.elite?'#6d2924':'#8c4935';c.strokeStyle='#d5b17a';c.lineWidth=2;
+    c.beginPath();c.arc(0,-3,t.r*.72,0,Math.PI*2);c.fill();c.stroke();
+    c.fillStyle='#d9c39a';c.fillRect(-t.r*.85,3, t.r*1.7,7);
+    c.fillStyle='#e7d8b8';c.fillRect(-t.r*.95,-t.r-8, t.r*1.9,4);
+    c.fillStyle='#c84b3e';c.fillRect(-t.r*.95,-t.r-8,(t.r*1.9)*(t.hp/t.maxHp),4);
+    c.fillStyle='#f8c56d';c.beginPath();c.arc(-5,-5,2,0,Math.PI*2);c.arc(5,-5,2,0,Math.PI*2);c.fill();
+    c.restore();
+  }
+  function drawShootingScene(now=performance.now()) {
     const c=shootCtx,w=shootingCanvas.width,h=shootingCanvas.height;
-    const sky=c.createLinearGradient(0,0,0,h); sky.addColorStop(0,'#0f2740'); sky.addColorStop(1,'#07111e'); c.fillStyle=sky;c.fillRect(0,0,w,h);
-    c.fillStyle='#132b35'; c.fillRect(0,h-85,w,85);
-    for(let x=0;x<w;x+=60){c.fillStyle='#1e3a46';c.fillRect(x,h-85,2,85)}
-    c.strokeStyle='rgba(148,163,184,.18)';c.lineWidth=1;
-    for(let y=70;y<h-85;y+=70){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
-    shooting.targets.forEach(t=>{
-      c.save(); c.translate(t.x,t.y); c.fillStyle='#64748b';c.fillRect(-3,-t.r-20,6,t.r+20);
-      c.fillStyle='#ef4444';c.beginPath();c.arc(0,0,t.r,0,Math.PI*2);c.fill();
-      c.fillStyle='#f8fafc';c.beginPath();c.arc(0,0,t.r*.68,0,Math.PI*2);c.fill();
-      c.fillStyle='#ef4444';c.beginPath();c.arc(0,0,t.r*.38,0,Math.PI*2);c.fill();
-      c.fillStyle='#fbbf24';c.beginPath();c.arc(0,0,t.r*.13,0,Math.PI*2);c.fill();c.restore();
-    });
-    shooting.particles.forEach(p=>{c.globalAlpha=Math.max(0,p.life);c.fillStyle=p.color;c.beginPath();c.arc(p.x,p.y,3,0,Math.PI*2);c.fill();});c.globalAlpha=1;
-    const p=shooting.pointer;c.strokeStyle='#a7f3d0';c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,13,0,Math.PI*2);c.moveTo(p.x-21,p.y);c.lineTo(p.x-7,p.y);c.moveTo(p.x+7,p.y);c.lineTo(p.x+21,p.y);c.moveTo(p.x,p.y-21);c.lineTo(p.x,p.y-7);c.moveTo(p.x,p.y+7);c.lineTo(p.x,p.y+21);c.stroke();
-    if(shooting.flash>0){c.fillStyle=`rgba(255,230,150,${shooting.flash*.22})`;c.fillRect(0,0,w,h)}
+    c.clearRect(0,0,w,h);
+    const bg=c.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#263b32');bg.addColorStop(.52,'#172a25');bg.addColorStop(1,'#0b1514');
+    c.fillStyle=bg;c.fillRect(0,0,w,h);
+    // Forest canopy and distant fog
+    for(let i=0;i<12;i++){const x=i*94+((i%2)*20);drawTree(c,x,70+(i%3)*22,.85+(i%3)*.18);}
+    const fog=c.createLinearGradient(0,80,0,390);fog.addColorStop(0,'#9aa98a00');fog.addColorStop(1,'#9aa98a18');c.fillStyle=fog;c.fillRect(0,70,w,330);
+    // Stone lane, edge and runes
+    c.fillStyle='#4b4c3b';c.beginPath();c.moveTo(0,130);c.lineTo(1000,130);c.lineTo(1000,430);c.lineTo(0,430);c.closePath();c.fill();
+    c.fillStyle='#555747';c.beginPath();c.moveTo(0,170);c.lineTo(1000,170);c.lineTo(1000,395);c.lineTo(0,395);c.closePath();c.fill();
+    c.strokeStyle='#77745a';c.lineWidth=3;c.setLineDash([18,14]);c.beginPath();c.moveTo(0,282);c.lineTo(1000,282);c.stroke();c.setLineDash([]);
+    for(let x=30;x<1000;x+=80){c.fillStyle='#8c8663';c.globalAlpha=.22;c.fillRect(x,185+(x%3)*15,36,3);c.globalAlpha=1;}
+    // Rocks, roots and lane-side foliage
+    for(let i=0;i<16;i++){const x=(i*71+31)%1000,y=i%2?145:410;c.fillStyle=i%2?'#39453a':'#303b32';c.beginPath();c.ellipse(x,y,18+(i%3)*5,8,0,0,Math.PI*2);c.fill();}
+    for(let i=0;i<9;i++)drawTree(c,i*130+35,450,.62);
+    drawTower(c,80,270,true);drawTower(c,920,270,false);drawAncient(c);
+    // Enemy wave progress and target units
+    shooting.targets.forEach(t=>drawCreep(c,t,now));
+    // Hero
+    c.save();c.translate(shooting.heroX,430);
+    c.fillStyle='#050807';c.beginPath();c.ellipse(0,14,27,9,0,0,Math.PI*2);c.fill();
+    c.fillStyle='#263e55';c.strokeStyle='#c6b17a';c.lineWidth=3;
+    c.beginPath();c.moveTo(-18,8);c.lineTo(-14,-24);c.lineTo(0,-39);c.lineTo(14,-24);c.lineTo(18,8);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#dfc18a';c.beginPath();c.arc(0,-35,11,0,Math.PI*2);c.fill();
+    c.strokeStyle='#8fd7c2';c.lineWidth=4;c.beginPath();c.moveTo(15,-13);c.lineTo(31,-35);c.stroke();
+    c.restore();
+    // Spell and hit particles
+    shooting.particles.forEach(p=>{c.globalAlpha=Math.max(0,p.life);c.fillStyle=p.color;c.shadowColor=p.color;c.shadowBlur=12;c.beginPath();c.arc(p.x,p.y,p.size||4,0,Math.PI*2);c.fill();});
+    c.globalAlpha=1;c.shadowBlur=0;
+    if(shooting.damageFlash>0){c.fillStyle=`rgba(190,35,28,${shooting.damageFlash*.25})`;c.fillRect(0,0,w,h);}
+    // Vignette + reticle
+    const vig=c.createRadialGradient(500,280,170,500,280,620);vig.addColorStop(0,'#00000000');vig.addColorStop(1,'#020706a8');c.fillStyle=vig;c.fillRect(0,0,w,h);
+    const p=shooting.pointer;c.strokeStyle='#f3dfaa';c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,14,0,Math.PI*2);c.moveTo(p.x-24,p.y);c.lineTo(p.x-8,p.y);c.moveTo(p.x+8,p.y);c.lineTo(p.x+24,p.y);c.moveTo(p.x,p.y-24);c.lineTo(p.x,p.y-8);c.moveTo(p.x,p.y+8);c.lineTo(p.x,p.y+24);c.stroke();
+    c.fillStyle='#f0d99c';c.font='bold 14px Manrope';c.fillText(`КРИПЫ: ${shooting.hits}/${SHOOT_GOAL}`,18,28);
+    c.fillStyle='#e3b77b';c.font='12px Manrope';c.fillText('ЗАЩИТА ДРЕВНЕГО',18,48);
+  }
+  function addSpellBurst(x,y,color,count=20) {
+    for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,s=45+Math.random()*170;shooting.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.65+Math.random()*.4,color,size:2+Math.random()*4});}
+  }
+  function shootAt(x,y) {
+    if(!shooting.active)return;
+    shooting.pointer={x,y};
+    let hit=-1;
+    for(let i=shooting.targets.length-1;i>=0;i--){const t=shooting.targets[i];if(Math.hypot(t.x-x,t.y-y)<t.r+12){hit=i;break;}}
+    if(hit>=0){
+      const t=shooting.targets[hit];t.hp--;addSpellBurst(t.x,t.y,'#e7c77f',9);
+      if(t.hp<=0){shooting.targets.splice(hit,1);shooting.hits++;addSpellBurst(t.x,t.y,'#f1a64a',18);}
+      document.getElementById('shootingResult').textContent= t.hp>0?'Попадание! У элитного крипа ещё осталось здоровье.':`Крип уничтожен! ${shooting.hits}/${SHOOT_GOAL}`;
+    } else {
+      addSpellBurst(x,y,'#b7c5b4',4);
+    }
+    if(shooting.hits>=SHOOT_GOAL){finishShootingGame(true);return;}
+    drawShootingScene();
+  }
+  function castAbility(key) {
+    if(!shooting.active || shooting.cooldown[key]>0)return;
+    const manaCost={q:25,w:35,e:0}[key];
+    if(shooting.mana<manaCost)return;
+    if(key==='q'){
+      shooting.mana-=25;shooting.cooldown.q=5;
+      const x=shooting.pointer.x,y=shooting.pointer.y;
+      addSpellBurst(x,y,'#ff8b42',48);
+      for(let i=shooting.targets.length-1;i>=0;i--){const t=shooting.targets[i];if(Math.hypot(t.x-x,t.y-y)<100){t.hp-=2;if(t.hp<=0){shooting.targets.splice(i,1);shooting.hits++;addSpellBurst(t.x,t.y,'#ffbd68',18);}}}
+      document.getElementById('abilityDescription').textContent='Огненный шар! Урон по области.';
+    } else if(key==='w'){
+      shooting.mana-=35;shooting.cooldown.w=8;shooting.slow=3;
+      addSpellBurst(500,280,'#8bdcff',65);
+      document.getElementById('abilityDescription').textContent='Ледяной взрыв замедлил всех крипов на 3 секунды.';
+    } else {
+      if(shooting.hp>=100)return;
+      shooting.hp=Math.min(100,shooting.hp+35);shooting.cooldown.e=12;
+      addSpellBurst(shooting.heroX,430,'#8de6b2',30);
+      document.getElementById('abilityDescription').textContent='Восстановлено 35 здоровья.';
+    }
+    if(shooting.hits>=SHOOT_GOAL){finishShootingGame(true);return;}
+    updateShootingHud();drawShootingScene();
   }
   function shootingLoop(now) {
     if(!shooting.active)return;
     const dt=Math.min((now-shooting.last)/1000,.04);shooting.last=now;
-    const w=shootingCanvas.width;
-    shooting.time -= dt;
-    shooting.flash = Math.max(0, shooting.flash-dt*3);
-    shooting.targets.forEach(t=>{t.x+=t.vx*dt;t.y+=Math.sin(now/450+t.phase)*t.vy*dt;if(t.x<t.r+5||t.x>w-t.r-5)t.vx*=-1;if(t.y<45||t.y>shootingCanvas.height-100)t.vy*=-1;});
-    shooting.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt*1.8});shooting.particles=shooting.particles.filter(p=>p.life>0);
-    if(shooting.targets.length<7 && Math.random()<dt*.9)spawnShootingTarget();
-    if(shooting.time<=0){finishShootingGame(false);return;}
-    updateShootingHud();drawShootingScene();shooting.raf=requestAnimationFrame(shootingLoop);
+    shooting.time-=dt;shooting.mana=Math.min(100,shooting.mana+dt*5);
+    shooting.slow=Math.max(0,shooting.slow-dt);
+    shooting.damageFlash=Math.max(0,shooting.damageFlash-dt*2);
+    Object.keys(shooting.cooldown).forEach(k=>shooting.cooldown[k]=Math.max(0,shooting.cooldown[k]-dt));
+    shooting.targets.forEach(t=>{
+      t.x+=t.vx*dt*(shooting.slow>0?.25:1);
+      t.y+=Math.sin(now/360+t.phase)*8*dt;
+      t.attack+=dt;
+      if(t.x>850 && t.attack>1.8){t.attack=0;shooting.hp=Math.max(0,shooting.hp-(t.elite?12:7));shooting.damageFlash=.8;shooting.targets.splice(shooting.targets.indexOf(t),1);}
+    });
+    shooting.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt*1.5;});
+    shooting.particles=shooting.particles.filter(p=>p.life>0);
+    if(shooting.targets.length<7 && Math.random()<dt*.75)spawnShootingTarget();
+    if(shooting.hp<=0){finishShootingGame(false,'Древний пал. Герой пал — попробуй ещё раз.');return;}
+    if(shooting.time<=0){finishShootingGame(false,`Время вышло. Уничтожено крипов: ${shooting.hits}/${SHOOT_GOAL}.`);return;}
+    updateShootingHud();drawShootingScene(now);shooting.raf=requestAnimationFrame(shootingLoop);
   }
-  function shootAt(x,y) {
-    if(!shooting.active||shooting.ammo<=0)return;
-    shooting.pointer={x,y}; shooting.ammo--; shooting.flash=.8;
-    let hitIndex=-1;
-    for(let i=shooting.targets.length-1;i>=0;i--){const t=shooting.targets[i];if(Math.hypot(t.x-x,t.y-y)<=t.r+5){hitIndex=i;break;}}
-    if(hitIndex>=0){const t=shooting.targets.splice(hitIndex,1)[0];shooting.hits++;for(let i=0;i<10;i++)shooting.particles.push({x:t.x,y:t.y,vx:(Math.random()-.5)*150,vy:(Math.random()-.5)*150,life:1,color:'#fbbf24'});if(shooting.hits>=SHOOT_GOAL){finishShootingGame(true);return;}}
-    else shooting.misses++;
-    if(shooting.ammo===0 && shooting.hits<SHOOT_GOAL){shooting.ammo=30;document.getElementById('shootingResult').textContent='Перезарядка! Боезапас восстановлен.';}
-    updateShootingHud();drawShootingScene();
-  }
-  function finishShootingGame(won) {
+  function finishShootingGame(won,message='') {
     shooting.active=false;cancelAnimationFrame(shooting.raf);
     const result=document.getElementById('shootingResult');
-    if (flags.gameEnded) { result.textContent='Игра завершена.'; return; }
+    if(flags.gameEnded){result.textContent='Основная игра завершена.';return;}
     if(won){
-      if(!flags.shootingRewardClaimed){flags.shootingRewardClaimed=true;stats.money+=10000;updateStatsUI();updateShootingHud();result.textContent='ПОБЕДА! +10 000 ₽ за меткость добавлено к балансу.';log('🎯 Победил в тире! +10 000₽');}
-      else result.textContent='Награда за этот тир уже получена.';
-    } else result.textContent=`Время вышло! Попаданий: ${shooting.hits}/${SHOOT_GOAL}. Попробуй ещё раз.`;
+      if(!flags.shootingRewardClaimed){
+        flags.shootingRewardClaimed=true;stats.money+=10000;updateStatsUI();updateShootingHud();
+        result.textContent='ПОБЕДА! Линия удержана. +10 000 ₽ добавлено к балансу.';
+        log('⚔ Защитил Древний! +10 000₽');
+      } else result.textContent='Награда за эту мини-игру уже получена.';
+    } else result.textContent=message||`Поражение. Уничтожено крипов: ${shooting.hits}/${SHOOT_GOAL}. Попробуй другую тактику.`;
     document.getElementById('shootStartBtn').disabled=flags.shootingRewardClaimed;
-    drawShootingScene();
+    updateShootingHud();drawShootingScene();
   }
-  function canvasPoint(event){const r=shootingCanvas.getBoundingClientRect();return{x:(event.clientX-r.left)*shootingCanvas.width/r.width,y:(event.clientY-r.top)*shootingCanvas.height/r.height};}
+  function canvasPoint(event){
+    const r=shootingCanvas.getBoundingClientRect();
+    return {x:(event.clientX-r.left)*shootingCanvas.width/r.width,y:(event.clientY-r.top)*shootingCanvas.height/r.height};
+  }
   shootingCanvas.addEventListener('pointermove',e=>{shooting.pointer=canvasPoint(e);if(!shooting.active)drawShootingScene();});
   shootingCanvas.addEventListener('pointerdown',e=>{e.preventDefault();const p=canvasPoint(e);shootAt(p.x,p.y);});
-  document.addEventListener('keydown',e=>{if(!shootingModal.classList.contains('open'))return;if(e.code==='Space'){e.preventDefault();shootAt(shooting.pointer.x,shooting.pointer.y);}if(e.key==='Escape')closeShootingGame();});
+  document.getElementById('abilityQ').addEventListener('click',()=>castAbility('q'));
+  document.getElementById('abilityW').addEventListener('click',()=>castAbility('w'));
+  document.getElementById('abilityE').addEventListener('click',()=>castAbility('e'));
+  document.addEventListener('keydown',e=>{
+    if(!shootingModal.classList.contains('open'))return;
+    if(e.code==='Space'){e.preventDefault();shootAt(shooting.pointer.x,shooting.pointer.y);}
+    if(e.key.toLowerCase()==='q')castAbility('q');
+    if(e.key.toLowerCase()==='w')castAbility('w');
+    if(e.key.toLowerCase()==='e')castAbility('e');
+    if(e.key==='Escape')closeShootingGame();
+  });
   shootingModal.addEventListener('click',e=>{if(e.target===shootingModal)closeShootingGame();});
 
   function resetGame() {
@@ -1408,10 +1739,17 @@
     loadScene('start');
   }
 
-  window.onload = () => {
+  function bootStoryGame() {
     renderLog();
     loadScene('start');
-  };
+    const splash = document.getElementById('dotaBootScreen');
+    if (splash) {
+      // CSS handles the normal fade; this timer is a fallback for reduced/odd browser animations.
+      setTimeout(() => { splash.style.opacity = '0'; splash.style.visibility = 'hidden'; }, 4300);
+    }
+  }
+  if (document.readyState === 'complete') bootStoryGame();
+  else window.addEventListener('load', bootStoryGame, { once:true });
 </script>
 </body>
 </html>
