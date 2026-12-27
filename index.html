@@ -1,1772 +1,287 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Марк Соколов: Хроники судьбы — Redux</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strike Arena — Browser FPS</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;600&display=swap');
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  :root {
-    color-scheme: dark;
-    --accent: #f87171;
-    --panel: rgba(10, 14, 24, .93);
-    --border: rgba(148, 163, 184, .18);
-    --text: #e5e7eb;
-    --muted: #94a3b8;
-    --study: #3b82f6;
-    --gaming: #10b981;
-    --love: #ec4899;
-    --rep: #eab308;
-    --money: #f97316;
-    --energy: #22d3ee;
-    --stress: #a855f7;
-  }
-  body, button { font-family: 'Manrope', sans-serif; }
-  button:focus-visible { outline: 3px solid #fbbf24; outline-offset: 3px; }
-  body {
-    background: #05060a; color: var(--text); min-height: 100vh;
-    display: flex; justify-content: center; align-items: center;
-    overflow-x: hidden; position: relative;
-  }
-  .bg-scene { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-  .school-bg, .city-bg { position: absolute; inset: 0; transition: opacity 1.2s ease; }
-  .school-bg { background: linear-gradient(to bottom, #1a2a4a 0%, #2a3a5a 55%, #1a2a3a 100%); opacity: 1; }
-  .school-bg .sun {
-    position: absolute; top: 12%; right: 16%; width: 70px; height: 70px;
-    background: radial-gradient(circle, #fde68a, #f59e0b);
-    border-radius: 50%; box-shadow: 0 0 60px rgba(253, 230, 138, .45);
-  }
-  .school-bg .cloud {
-    position: absolute; background: rgba(255,255,255,.08); border-radius: 50px;
-    animation: floatClouds 40s linear infinite; filter: blur(4px);
-  }
-  .school-bg .cloud-1 { width: 120px; height: 28px; top: 14%; left: -140px; animation-duration: 55s; }
-  .school-bg .cloud-2 { width: 160px; height: 34px; top: 24%; left: -180px; animation-duration: 70s; }
-  .school-bg .cloud-3 { width: 90px; height: 22px; top: 7%; left: -100px; animation-duration: 45s; }
-  @keyframes floatClouds { from { transform: translateX(0); } to { transform: translateX(130vw); } }
-  .school-building {
-    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-    width: min(620px, 100vw); height: 360px;
-    background: linear-gradient(180deg, #3a2a22, #1f1612);
-    border-top-left-radius: 14px; border-top-right-radius: 14px;
-    box-shadow: 0 -20px 80px rgba(0,0,0,.6);
-    border: 2px solid rgba(255,255,255,.05);
-    display: flex; flex-direction: column; align-items: center;
-  }
-  .school-roof {
-    position: absolute; top: -34px; left: -14px; width: calc(100% + 28px); height: 52px;
-    background: linear-gradient(180deg, #4a3528, #2a1e18);
-    border-radius: 50% 50% 0 0; z-index: -1;
-    border: 2px solid rgba(255,255,255,.05);
-  }
-  .school-door {
-    position: absolute; bottom: 0; width: 96px; height: 130px;
-    background: #1a1210; border-radius: 10px 10px 0 0;
-    border: 2px solid rgba(255,255,255,.06);
-  }
-  .school-windows {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
-    margin-top: 46px; width: 80%;
-  }
-  .window {
-    height: 70px; background: linear-gradient(180deg, #3b5a7a, #1e2f45);
-    border: 3px solid #1a1210; border-radius: 6px;
-    box-shadow: inset 0 0 18px rgba(0,0,0,.5);
-    transition: background .6s, box-shadow .6s;
-  }
-  .window.dark { background: #0b0f1a; box-shadow: inset 0 0 24px #000; }
-  .city-bg { background: linear-gradient(to bottom, #05070f 0%, #0f1a3a 55%, #05070f 100%); opacity: 0; }
-  .city-buildings {
-    position: absolute; bottom: 0; left: 0; width: 100%; height: 72%;
-    display: flex; justify-content: space-around; align-items: flex-end;
-  }
-  .building {
-    background: linear-gradient(180deg, #12182a, #070a14);
-    border: 1px solid rgba(255,255,255,.06);
-    border-radius: 6px 6px 0 0; position: relative; width: 64px;
-    box-shadow: 0 0 40px rgba(0,0,0,.6);
-  }
-  .building-1 { height: 48%; }
-  .building-2 { height: 78%; width: 84px; }
-  .building-3 { height: 58%; width: 52px; }
-  .building-4 { height: 88%; width: 94px; }
-  .building-5 { height: 38%; }
-  .building .lights {
-    position: absolute; inset: 10px;
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;
-  }
-  .building .lights span {
-    background: #fbbf24; border-radius: 2px; opacity: .7;
-    animation: flicker 4s infinite alternate;
-  }
-  .building .lights span:nth-child(even) { animation-delay: 1s; background: #60a5fa; }
-  @keyframes flicker { 0%,100% { opacity:.5; } 50% { opacity:1; } }
-  .bg-overlay {
-    position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    transition: background 1s ease;
-  }
-  .bg-overlay.danger { background: rgba(60, 10, 10, .5); }
-  .bg-overlay.love { background: rgba(50, 15, 25, .4); }
-  .bg-overlay.work { background: rgba(10, 20, 40, .4); }
-
-  #game-container {
-    width: 100%; max-width: 1080px; padding: 36px; position: relative; z-index: 10;
-    background: var(--panel); border: 1px solid var(--border); border-radius: 22px;
-    box-shadow: 0 24px 90px rgba(0,0,0,.6), inset 0 1px rgba(255,255,255,.05);
-    transition: box-shadow .3s ease, background .6s ease;
-    max-height: 95vh; overflow-y: auto;
-    backdrop-filter: blur(18px);
-  }
-  #game-container::-webkit-scrollbar { width: 8px; }
-  #game-container::-webkit-scrollbar-track { background: transparent; }
-  #game-container::-webkit-scrollbar-thumb { background: #ef4444; border-radius: 4px; }
-  #game-container.flash { box-shadow: 0 0 100px rgba(239,68,68,.6), inset 0 0 40px rgba(239,68,68,.2); }
-
-  .hud {
-    display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 1px solid rgba(248,113,113,.35); padding-bottom: 14px; margin-bottom: 22px;
-  }
-  .hud h1 {
-    font-size: 1.9rem; text-transform: uppercase; color: #fff; letter-spacing: 2px;
-    text-shadow: 0 0 14px rgba(239,68,68,.45);
-  }
-  .hud .status {
-    font-family: 'Roboto Mono', monospace; color: #ef4444; font-size: .95rem;
-    text-align: right; letter-spacing: 1px;
-  }
-
-  .stats-panel {
-    display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 24px;
-    background: rgba(0,0,0,.5); padding: 14px 16px; border-radius: 14px;
-    border: 1px solid rgba(255,255,255,.07);
-  }
-  .stat-item { text-align: center; position: relative; min-width: 0; }
-  .stat-label {
-    font-size: .72rem; color: #9ca3af; text-transform: uppercase; margin-bottom: 6px;
-    letter-spacing: .5px; display: flex; justify-content: center; align-items: center; gap: 5px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .stat-number {
-    font-family: 'Roboto Mono', monospace; font-size: .92rem; font-weight: 700;
-    background: rgba(255,255,255,.08); padding: 2px 6px; border-radius: 4px;
-    transition: transform .2s;
-  }
-  .stat-number.bump { transform: scale(1.25); color: #fff !important; }
-  .stat-bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,.08); border-radius: 3px; overflow: hidden; margin-top: 4px; }
-  .stat-bar-fill { height: 100%; width: 0%; transition: width .6s cubic-bezier(.4,0,.2,1); }
-  .stat-study .stat-bar-fill { background: var(--study); box-shadow: 0 0 10px var(--study); }
-  .stat-study .stat-number { color: var(--study); }
-  .stat-gaming .stat-bar-fill { background: var(--gaming); box-shadow: 0 0 10px var(--gaming); }
-  .stat-gaming .stat-number { color: var(--gaming); }
-  .stat-love .stat-bar-fill { background: var(--love); box-shadow: 0 0 10px var(--love); }
-  .stat-love .stat-number { color: var(--love); }
-  .stat-rep .stat-bar-fill { background: var(--rep); box-shadow: 0 0 10px var(--rep); }
-  .stat-rep .stat-number { color: var(--rep); }
-  .stat-money .stat-bar-fill { background: var(--money); box-shadow: 0 0 10px var(--money); }
-  .stat-money .stat-number { color: var(--money); }
-  .stat-energy .stat-bar-fill { background: var(--energy); box-shadow: 0 0 10px var(--energy); }
-  .stat-energy .stat-number { color: var(--energy); }
-  .stat-stress .stat-bar-fill { background: var(--stress); box-shadow: 0 0 10px var(--stress); }
-  .stat-stress .stat-number { color: var(--stress); }
-
-  .story-text {
-    font-size: 1.18rem; line-height: 1.8; margin-bottom: 24px; min-height: 120px;
-    font-weight: 300; color: var(--text);
-    text-shadow: 0 2px 4px rgba(0,0,0,.8);
-    /* Убрали opacity и transform для надежности */
-  }
-  .story-text p { margin-bottom: 12px; }
-  .story-text .highlight { color: #ef4444; font-weight: 700; }
-  .story-text .teacher { color: #3b82f6; font-weight: 700; }
-  .story-text .love-highlight { color: #ec4899; font-weight: 700; }
-  .story-text .friend { color: #10b981; font-weight: 700; }
-  .story-text .enemy { color: #8b5cf6; font-weight: 700; }
-  .story-text .money { color: #f97316; font-weight: 700; }
-
-  .choices { display: flex; flex-direction: column; gap: 10px; transition: opacity .3s; }
-  .choice-btn {
-    background: rgba(30, 41, 59, .66); border: 1px solid rgba(203, 213, 225, .15);
-    color: var(--text); padding: 14px 18px; font-size: 1.05rem; text-align: left;
-    cursor: pointer; position: relative; overflow: hidden; transition: all .25s ease;
-    font-family: inherit; border-radius: 12px; line-height: 1.5;
-    backdrop-filter: blur(8px); min-height: 52px;
-  }
-  .choice-btn::before {
-    content: '›'; margin-right: 12px; color: #ef4444; font-weight: bold;
-    opacity: 0; transform: translateX(-8px); transition: all .25s;
-  }
-  .choice-btn:hover {
-    background: rgba(239, 68, 68, .18); border-color: #ef4444; padding-left: 30px;
-    box-shadow: 0 0 22px rgba(239, 68, 68, .28);
-  }
-  .choice-btn:hover::before { opacity: 1; transform: translateX(0); }
-  .choice-btn.disabled {
-    opacity: .5; cursor: not-allowed; border-color: #333; background: rgba(10,10,10,.85);
-    text-decoration: line-through; color: #666;
-  }
-  .choice-btn.disabled::before { content: '✖'; color: #666; }
-  .choice-btn.disabled:hover { padding-left: 18px; background: rgba(10,10,10,.85); box-shadow: none; border-color: #333; }
-
-  .event-card {
-    background: linear-gradient(135deg, rgba(34,211,238,.12), rgba(168,85,247,.1));
-    border: 1px solid rgba(34,211,238,.35); border-radius: 16px;
-    padding: 18px 20px; margin-bottom: 18px;
-  }
-  .event-card .event-title {
-    font-size: .85rem; text-transform: uppercase; letter-spacing: 1.5px;
-    color: var(--energy); margin-bottom: 8px; font-weight: 800;
-  }
-  .event-card .event-text { font-size: 1.02rem; line-height: 1.6; color: var(--text); }
-
-  .log-panel {
-    margin-top: 22px; background: rgba(0,0,0,.35); border-radius: 12px;
-    padding: 12px 16px; border: 1px solid rgba(255,255,255,.06);
-    max-height: 120px; overflow-y: auto;
-  }
-  .log-panel h3 { font-size: .75rem; text-transform: uppercase; color: var(--muted); letter-spacing: 1px; margin-bottom: 6px; }
-  .log-item { font-size: .82rem; color: #cbd5e1; padding: 3px 0; border-bottom: 1px dashed rgba(255,255,255,.05); font-family: 'Roboto Mono', monospace; }
-  .log-item:last-child { border-bottom: none; }
-
-  .restart-btn {
-    margin-top: 24px; background: transparent; border: 1px solid #ef4444; color: #ef4444;
-    padding: 12px 36px; font-family: 'Roboto Mono', monospace; font-size: .95rem;
-    cursor: pointer; transition: all .3s; display: none; text-transform: uppercase;
-    margin-left: auto; margin-right: auto; border-radius: 6px;
-  }
-  .restart-btn:hover { background: #ef4444; color: #000; box-shadow: 0 0 30px rgba(239,68,68,.5); }
-
-  .ending-screen { text-align: center; }
-  .ending-screen h2 { color: #ef4444; font-size: 2rem; margin-bottom: 18px; text-transform: uppercase; letter-spacing: 3px; }
-  .ending-screen p { font-size: 1.12rem; line-height: 1.8; color: #9ca3af; margin-bottom: 16px; text-align: left; }
-  .ending-tag {
-    display: inline-block; padding: 7px 20px; background: rgba(239,68,68,.18);
-    border: 1px solid #ef4444; border-radius: 999px; font-size: .92rem;
-    color: #ef4444; margin-bottom: 24px; text-transform: uppercase; letter-spacing: 1px;
-  }
-  .ending-bankrupt { border-color: #7f1d1d; background: rgba(127,29,29,.18); color: #fca5a5; }
-
-/* ===== DOTA-2 STYLE SHOOTING RANGE ===== */
-.shooting-modal {
-  position: fixed; inset: 0; z-index: 100; display: none; place-items: center;
-  padding: 16px; background: radial-gradient(circle at 50% 40%, #0a1420, #02060c 80%);
-  backdrop-filter: blur(6px);
-}
-.shooting-modal.open { display: grid; }
-.shooting-panel {
-  width: min(1100px, 100%); padding: 0; border: 1px solid #2a3f55;
-  border-radius: 14px; overflow: hidden;
-  background: linear-gradient(180deg, #0b1622, #050a12);
-  box-shadow: 0 0 0 1px #0e1c2c, 0 30px 90px #000, 0 0 120px rgba(80,160,255,.08);
-  font-family: 'Manrope', sans-serif;
-}
-.dota-topbar {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 10px 16px; background: linear-gradient(180deg, #13202e, #0a141e);
-  border-bottom: 1px solid #1e3247;
-}
-.dota-topbar .dota-title {
-  display: flex; align-items: center; gap: 10px;
-  color: #cfe4ff; font-weight: 800; letter-spacing: 2px; font-size: .95rem;
-  text-transform: uppercase;
-}
-.dota-topbar .dota-title .dota-logo {
-  width: 22px; height: 22px; border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #ff5a5a, #8b0000 70%);
-  box-shadow: 0 0 12px rgba(255,80,80,.6), inset 0 0 6px #000;
-  position: relative;
-}
-.dota-topbar .dota-title .dota-logo::after {
-  content: ''; position: absolute; inset: 6px; border-radius: 50%;
-  background: radial-gradient(circle at 40% 40%, #ffd27a, #b35c00);
-}
-.dota-close {
-  background: transparent; border: 1px solid #2a3f55; color: #8fb3d9;
-  padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 700;
-  transition: .2s; font-size: .85rem;
-}
-.dota-close:hover { border-color: #ff5a5a; color: #ff8a8a; box-shadow: 0 0 14px rgba(255,90,90,.3); }
-
-.dota-hud {
-  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
-  padding: 10px 16px; background: #070e16; border-bottom: 1px solid #14212f;
-}
-.dota-hud .hud-block {
-  display: flex; align-items: center; gap: 10px;
-  background: linear-gradient(180deg, #0e1a26, #08111a);
-  border: 1px solid #1a2c3f; border-radius: 8px; padding: 8px 12px;
-}
-.dota-hud .hud-icon {
-  width: 34px; height: 34px; border-radius: 50%; flex: 0 0 auto;
-  display: grid; place-items: center; font-size: 1rem;
-  box-shadow: inset 0 0 10px #000, 0 0 10px rgba(0,0,0,.6);
-}
-.dota-hud .hud-icon.gold { background: radial-gradient(circle at 35% 30%, #ffe28a, #a06a00); color:#3a2200; }
-.dota-hud .hud-icon.hp { background: radial-gradient(circle at 35% 30%, #ff7a7a, #6b0000); color:#fff; }
-.dota-hud .hud-icon.mp { background: radial-gradient(circle at 35% 30%, #7ab6ff, #002a6b); color:#fff; }
-.dota-hud .hud-info { flex: 1; min-width: 0; }
-.dota-hud .hud-label {
-  font-size: .68rem; color: #6f8aa6; text-transform: uppercase; letter-spacing: 1px;
-}
-.dota-hud .hud-value {
-  font-family: 'Roboto Mono', monospace; font-weight: 700; font-size: .95rem; color: #dfeaff;
-}
-.dota-hud .hud-bar {
-  height: 6px; background: #0a141e; border-radius: 3px; overflow: hidden; margin-top: 4px;
-}
-.dota-hud .hud-bar > i { display:block; height:100%; width:100%; transition: width .2s; }
-.dota-hud .hud-bar.hp > i { background: linear-gradient(90deg, #7ee08b, #2fa04a); box-shadow: 0 0 8px #2fa04a; }
-.dota-hud .hud-bar.mp > i { background: linear-gradient(90deg, #7ab6ff, #2a6bd6); box-shadow: 0 0 8px #2a6bd6; }
-.dota-hud .hud-bar.time > i { background: linear-gradient(90deg, #ffd27a, #b35c00); box-shadow: 0 0 8px #b35c00; }
-
-.dota-arena-wrap {
-  position: relative; padding: 10px 16px 0;
-  background: #050a12;
-}
-#shootingCanvas {
-  display: block; width: 100%; aspect-ratio: 16 / 9; max-height: min(60vh, 560px);
-  border: 1px solid #1e3247; border-radius: 10px;
-  background: #07111e; cursor: crosshair; touch-action: none;
-  box-shadow: inset 0 0 60px rgba(0,0,0,.8), 0 0 40px rgba(60,140,255,.08);
-}
-.dota-abilities {
-  display: flex; gap: 8px; padding: 10px 16px;
-  background: #070e16; border-top: 1px solid #14212f;
-}
-.dota-ability {
-  width: 46px; height: 46px; border-radius: 8px; position: relative;
-  background: linear-gradient(180deg, #13202e, #08111a);
-  border: 1px solid #24405a; display: grid; place-items: center;
-  font-size: 1.2rem; color: #cfe4ff;
-  box-shadow: inset 0 0 10px #000;
-}
-.dota-ability .cd {
-  position: absolute; inset: 0; border-radius: 8px;
-  background: rgba(0,0,0,.7); display: grid; place-items: center;
-  font-family: 'Roboto Mono', monospace; font-weight: 700; color: #ffd27a;
-  font-size: .85rem; opacity: 0; transition: opacity .1s;
-}
-.dota-ability.on-cd .cd { opacity: 1; }
-.dota-ability .key {
-  position: absolute; bottom: 2px; right: 4px; font-size: .6rem; color: #6f8aa6;
-}
-
-.dota-result {
-  padding: 10px 16px; font-weight: 800; color: #a7f3d0;
-  min-height: 24px; font-family: 'Roboto Mono', monospace; font-size: .88rem;
-  background: #070e16; border-top: 1px solid #14212f;
-}
-.dota-actions {
-  display: flex; gap: 10px; flex-wrap: wrap; padding: 10px 16px 16px;
-  background: #070e16;
-}
-.dota-actions button {
-  padding: 10px 18px; border-radius: 8px; border: 1px solid #2a3f55;
-  color: #cfe4ff; background: linear-gradient(180deg, #13202e, #0a141e);
-  cursor: pointer; font-weight: 800; letter-spacing: .5px;
-  text-transform: uppercase; font-size: .8rem; transition: .2s;
-}
-.dota-actions button.primary {
-  background: linear-gradient(180deg, #2a6bd6, #173f85);
-  border-color: #4a8bff; color: #fff;
-  box-shadow: 0 0 20px rgba(74,139,255,.35);
-}
-.dota-actions button:hover { transform: translateY(-1px); }
-.dota-actions button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-
-.dota-help {
-  padding: 0 16px 12px; color: #6f8aa6; font-size: .8rem; line-height: 1.55;
-  background: #070e16;
-}
-
-/* ===== POLISHED MOBA MINI-GAME + RESPONSIVE FIXES ===== */
-.mini-game-launch {
-  display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
-  width:100%; margin:0 0 20px; padding:14px 18px; border:1px solid #8a6530;
-  border-radius:10px; color:#f5d99a; cursor:pointer; font:800 .95rem 'Manrope',sans-serif;
-  letter-spacing:.08em; text-transform:uppercase;
-  background:linear-gradient(180deg,#34291b,#15130f 55%,#0b0d10);
-  box-shadow:inset 0 1px rgba(255,230,170,.15),0 8px 24px #0008;
-  transition:transform .2s,border-color .2s,box-shadow .2s;
-}
-.mini-game-launch:hover { transform:translateY(-2px); border-color:#e6b75b; box-shadow:0 0 24px #b77c2844; }
-.mini-game-launch:disabled { opacity:.45; cursor:not-allowed; transform:none; }
-.mini-game-launch span { color:#b9a17a; font-size:.78rem; letter-spacing:0; text-transform:none; }
-.shooting-modal { overflow-y:auto; }
-.shooting-panel { max-height:calc(100vh - 28px); overflow-y:auto; }
-.dota-arena-wrap { padding:12px 16px 8px; }
-#shootingCanvas { max-height:min(56vh,560px); aspect-ratio:25/14; background:#101a18; }
-.arena-hint { color:#aab8a0; text-align:center; font-size:.72rem; padding:7px 4px 0; letter-spacing:.04em; }
-.dota-abilities { align-items:center; }
-.dota-ability { cursor:pointer; padding:0; font:inherit; }
-.dota-ability:disabled { opacity:.35; cursor:not-allowed; }
-.dota-ability:not(:disabled):hover { border-color:#d6b36c; box-shadow:0 0 16px #d6b36c44; }
-.ability-description { color:#91a5b8; font-size:.78rem; line-height:1.4; margin-left:8px; flex:1; min-width:150px; }
-.dota-result { color:#d5c69c; }
-.dota-actions button { min-height:40px; }
-#shootingModal button:focus-visible { outline:2px solid #f5d37d; outline-offset:3px; }
-@media (max-width:760px) {
-  #game-container { padding:20px 14px; border-radius:14px; max-height:96vh; }
-  .hud { gap:8px; align-items:flex-start; }
-  .hud h1 { font-size:1.15rem; letter-spacing:1px; }
-  .hud .status { font-size:.68rem; }
-  .stats-panel { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 6px; padding:12px 8px; }
-  .stat-label { font-size:.62rem; }
-  .stat-number { font-size:.8rem; }
-  .story-text { font-size:1rem; line-height:1.65; }
-  .shooting-modal { padding:7px; align-items:start; }
-  .shooting-panel { width:100%; max-height:calc(100dvh - 14px); border-radius:10px; }
-  .dota-topbar { padding:9px 10px; }
-  .dota-topbar .dota-title { font-size:.7rem; letter-spacing:1px; }
-  .dota-close { padding:6px 8px; font-size:.7rem; }
-  .dota-hud { grid-template-columns:1fr 1fr; gap:6px; padding:8px; }
-  .dota-hud .hud-block:first-child { grid-column:1 / -1; }
-  .dota-hud .hud-block { padding:7px; gap:7px; }
-  .dota-hud .hud-icon { width:28px; height:28px; }
-  .dota-hud .hud-value { font-size:.78rem; }
-  .dota-arena-wrap { padding:8px 8px 4px; }
-  #shootingCanvas { max-height:none; }
-  .dota-abilities { padding:8px; gap:6px; flex-wrap:wrap; }
-  .dota-ability { width:42px; height:42px; }
-  .ability-description { flex-basis:100%; margin:2px 0 0; }
-  .dota-actions { padding:8px; }
-  .dota-help { padding:0 10px 10px; font-size:.72rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
-}
-
-
-/* ===== STARTUP VISIBILITY + DOTA-INSPIRED SPLASH ===== */
-html { min-height:100%; background:#111914; }
-body {
-  min-height:100vh;
-  background:
-    radial-gradient(ellipse at 50% 12%, rgba(86,105,66,.42), transparent 42%),
-    linear-gradient(145deg,#17251f 0%,#101a19 48%,#17110f 100%);
-  color:#e8e1cf;
-}
-#game-container {
-  display:block !important;
-  visibility:visible !important;
-  opacity:1 !important;
-  background:linear-gradient(155deg,rgba(24,31,34,.97),rgba(10,15,19,.97));
-  border-color:rgba(193,163,105,.34);
-}
-.bg-scene { z-index:0 !important; }
-#game-container { position:relative !important; z-index:10 !important; display:block !important; visibility:visible !important; opacity:1 !important; }
-.bg-scene { z-index:0 !important; }
-.dota-boot-screen {
-  position:fixed; inset:0; z-index:99999; overflow:hidden;
-  display:flex; align-items:center; justify-content:center;
-  color:#e8d9b8; isolation:isolate;
-  background:
-    radial-gradient(ellipse at 50% 56%,rgba(172,105,45,.28),transparent 30%),
-    radial-gradient(ellipse at 78% 20%,rgba(71,112,89,.35),transparent 35%),
-    linear-gradient(180deg,#101d1c 0%,#1d2925 44%,#100e0d 100%);
-  animation:bootScreenOut .75s ease 3.35s forwards;
-  pointer-events:none;
-}
-.boot-vignette { position:absolute; inset:0; background:radial-gradient(ellipse,transparent 28%,rgba(0,0,0,.78) 100%); }
-.boot-mountains {
-  position:absolute; inset:28% -5% 0;
-  background:
-    linear-gradient(140deg,transparent 0 30%,rgba(5,12,12,.8) 30.2% 48%,transparent 48.2%),
-    linear-gradient(220deg,transparent 0 29%,rgba(9,15,13,.9) 29.2% 52%,transparent 52.2%),
-    linear-gradient(180deg,transparent 0%,rgba(5,9,9,.9) 100%);
-  clip-path:polygon(0 48%,10% 27%,19% 46%,31% 9%,42% 42%,55% 16%,68% 48%,79% 20%,91% 43%,100% 27%,100% 100%,0 100%);
-  opacity:.9;
-}
-.boot-sigil {
-  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-12deg);
-  font:900 clamp(260px,48vw,620px)/1 Georgia,serif;
-  color:rgba(167,52,34,.12); text-shadow:0 0 70px rgba(210,91,49,.15);
-}
-.boot-content { position:relative; z-index:3; width:min(620px,90vw); text-align:center; padding:24px; }
-.boot-kicker { color:#b79c72; font:700 11px/1.5 'Manrope',sans-serif; letter-spacing:.42em; }
-.boot-logo {
-  margin-top:12px; color:#e8dfc9; font:900 clamp(58px,12vw,112px)/.95 Georgia,'Times New Roman',serif;
-  letter-spacing:.05em; text-shadow:0 4px 0 #392a20,0 9px 30px #000;
-}
-.boot-logo span { color:#b94a36; text-shadow:0 3px 0 #4c1c17,0 0 30px #b94a3655; }
-.boot-divider { width:210px; height:1px; background:linear-gradient(90deg,transparent,#a88b5d,transparent); margin:25px auto 17px; }
-.boot-divider i { display:block; margin:auto; width:7px; height:7px; transform:translateY(-3px) rotate(45deg); background:#d4b77c; box-shadow:0 0 12px #d4b77c; }
-.boot-subtitle { font:800 13px 'Manrope',sans-serif; letter-spacing:.34em; color:#e3cda5; }
-.boot-status { margin-top:52px; color:#b9b19f; font:700 10px 'Manrope',sans-serif; letter-spacing:.22em; }
-.boot-dots { display:inline-block; width:18px; text-align:left; animation:bootDots .8s steps(4,end) infinite; overflow:hidden; }
-.boot-progress { width:min(260px,70vw); height:3px; margin:13px auto 0; background:#4a4234; overflow:hidden; }
-.boot-progress i { display:block; height:100%; width:0; background:linear-gradient(90deg,#9c382c,#e2bd78); box-shadow:0 0 14px #d49a5c; animation:bootProgress 3s ease forwards; }
-.boot-footnote { margin-top:26px; color:#877b66; font:600 9px 'Manrope',sans-serif; letter-spacing:.2em; }
-.boot-hero { position:absolute; z-index:2; bottom:-5%; width:30vw; height:68vh; opacity:.34; filter:drop-shadow(0 0 28px #000); }
-.boot-hero-left { left:-3%; background:linear-gradient(115deg,transparent 12%,#111b19 13% 48%,#334137 49% 53%,#101615 54%); clip-path:polygon(0 12%,34% 0,58% 17%,82% 45%,100% 100%,0 100%); }
-.boot-hero-right { right:-3%; background:linear-gradient(245deg,transparent 12%,#1a1715 13% 48%,#58362a 49% 53%,#111514 54%); clip-path:polygon(100% 12%,66% 0,42% 17%,18% 45%,0 100%,100% 100%); }
-@keyframes bootProgress { to { width:100%; } }
-@keyframes bootDots { from { width:0; } to { width:18px; } }
-@keyframes bootScreenOut { to { opacity:0; visibility:hidden; } }
-@media(max-width:600px) {
-  .boot-content { padding:18px; }
-  .boot-status { margin-top:38px; }
-  .boot-hero { width:42vw; height:52vh; opacity:.24; }
-}
-@media(prefers-reduced-motion:reduce) {
-  .dota-boot-screen { animation:none; opacity:0; visibility:hidden; }
-  .boot-progress i { animation:none; width:100%; }
-}
-
+:root{color-scheme:dark;--gold:#e7b64b;--panel:rgba(9,14,18,.88);--muted:#aab4bc}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111a20;font-family:Inter,Segoe UI,Arial,sans-serif;color:#f4f6f7}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 4px #000}
+.top{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:22px;padding:9px 20px;background:var(--panel);border:1px solid #ffffff20;border-radius:8px;backdrop-filter:blur(8px)}
+.team{font-size:11px;letter-spacing:1.5px;color:var(--muted)}.score{font-size:24px;font-weight:800}.timer{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:800;font-size:19px}
+#crosshair{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%)}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:#fff;box-shadow:0 0 3px #000}
+#crosshair:before{width:2px;height:18px;left:8px}#crosshair:after{height:2px;width:18px;top:8px}
+.bottom-left{position:absolute;left:22px;bottom:20px;display:flex;gap:10px;align-items:end}
+.stat,.bottom-right{background:var(--panel);border:1px solid #ffffff20;border-radius:7px;padding:9px 13px}.stat{min-width:84px}.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.2px}.stat strong{font-size:23px}
+.bottom-right{position:absolute;right:22px;bottom:20px;text-align:right}.weapon{font-weight:800;letter-spacing:1px}.weapon-sub{font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:2px}.scope{position:fixed;inset:0;display:none;pointer-events:none;background:radial-gradient(circle,transparent 0 17%,#050607 17.4%);z-index:3}.scope:before,.scope:after{content:"";position:absolute;background:#111;width:1px;height:100%;left:50%;top:0}.scope:after{width:100%;height:1px;left:0;top:50%}.scope-dot{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #111;border-radius:50%;transform:translate(-50%,-50%)}.ammo{font-size:24px;font-weight:800}.ammo span{font-size:14px;color:var(--muted)}
+#hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);color:#e8edf0;font-size:11px;background:#0009;padding:7px 12px;border-radius:5px;white-space:nowrap}
+#message{position:absolute;top:25%;left:50%;transform:translateX(-50%);font-size:15px;font-weight:800;letter-spacing:2px;color:var(--gold);opacity:0;transition:opacity .2s}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(120deg,rgba(5,9,13,.94),rgba(12,21,28,.9));z-index:5}
+.menu{width:min(540px,calc(100vw - 32px));padding:32px;background:linear-gradient(145deg,#18232b,#0c1218);border:1px solid #ffffff24;border-radius:14px;box-shadow:0 25px 90px #0009}
+.brand{font-size:12px;letter-spacing:4px;color:var(--gold);font-weight:800}.menu h1{font-size:40px;line-height:1;margin:12px 0}.menu p{color:#b6c0c8;line-height:1.55;font-size:14px}.menu button{border:0;background:var(--gold);color:#171717;padding:14px 22px;font-weight:900;letter-spacing:1px;border-radius:5px;cursor:pointer;margin-top:12px;width:100%}.menu button:hover{filter:brightness(1.1)}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;color:#aab3bb;font-size:12px}.keys b{color:#fff}
+#toast{position:fixed;top:16px;right:16px;background:#101820ef;padding:10px 14px;border:1px solid #ffffff22;border-radius:6px;color:#dce4e9;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:8}
+@media(max-width:600px){.top{gap:10px;padding:8px 12px}.team{font-size:9px}.score{font-size:18px}.bottom-left{left:8px;bottom:10px;gap:5px}.stat{min-width:65px;padding:7px}.stat strong{font-size:19px}.bottom-right{right:8px;bottom:10px;padding:7px}.ammo{font-size:19px}#hint{display:none}.menu h1{font-size:32px}}
 </style>
-
-
-<div id="dotaBootScreen" class="dota-boot-screen" aria-label="Загрузка игры">
-  <div class="boot-vignette"></div>
-  <div class="boot-mountains"></div>
-  <div class="boot-sigil">Ⅱ</div>
-  <div class="boot-content">
-    <div class="boot-kicker">A FANTASY BATTLE BEGINS</div>
-    <div class="boot-logo">DOTA <span>II</span></div>
-    <div class="boot-divider"><i></i></div>
-    <div class="boot-subtitle">ХРОНИКИ СУДЬБЫ</div>
-    <div class="boot-status">ПОДГОТОВКА К ИГРЕ<span class="boot-dots">...</span></div>
-    <div class="boot-progress"><i></i></div>
-    <div class="boot-footnote">ДРЕВНИЙ ЖДЁТ СВОЕГО ЗАЩИТНИКА</div>
-  </div>
-  <div class="boot-hero boot-hero-left"></div>
-  <div class="boot-hero boot-hero-right"></div>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div class="top">
+  <div><div class="team">СПЕЦНАЗ</div><div class="score" id="ctScore">0</div></div>
+  <div class="timer" id="timer">02:00</div>
+  <div><div class="team">ТЕРРОРИСТЫ</div><div class="score" id="tScore">0</div></div>
+ </div>
+ <div id="crosshair"></div><div id="message">ПРОТИВНИК УСТРАНЁН</div>
+ <div class="bottom-left">
+  <div class="stat"><small>ЗДОРОВЬЕ</small><strong id="health">100</strong></div>
+  <div class="stat"><small>БРОНЯ</small><strong id="armor">100</strong></div>
+ </div>
+ <div class="bottom-right"><div class="weapon" id="weaponName">AK-47</div><div class="weapon-sub" id="weaponType">ШТУРМОВАЯ ВИНТОВКА</div><div class="ammo"><span id="ammo">30</span> <span>/ <span id="reserve">90</span></span></div></div>
+ <div id="hint">WASD — движение · Мышь — обзор · ЛКМ — огонь · 1–5 — оружие · R — перезарядка · Ctrl — присесть · ПКМ — прицел</div>
 </div>
+<div id="toast"></div><div class="scope" id="scope"><div class="scope-dot"></div></div>
+<div id="overlay"><div class="menu">
+ <div class="brand">STRIKE ARENA / TRAINING BUILD</div>
+ <h1>ПОЛИГОН<br>ОТКРЫТ</h1>
+ <p>Первый браузерный FPS-прототип: вид от первого лица, тренировочная карта, боты, стрельба и перезарядка. Нажми «Начать», затем кликни по игровому окну, чтобы захватить мышь.</p>
+ <button id="start">НАЧАТЬ ТРЕНИРОВКУ</button>
+ <div class="keys">
+  <div><b>W A S D</b> — движение</div><div><b>Мышь</b> — прицеливание</div>
+  <div><b>ЛКМ</b> — стрельба</div><div><b>R</b> — перезарядка</div>
+  <div><b>Shift / Ctrl</b> — бег / присесть</div><div><b>ПКМ</b> — прицел AWP</div><div><b>1–5</b> — смена оружия</div><div><b>Space</b> — прыжок</div>
+ </div>
+</div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-<div class="bg-scene" id="bg-scene">
-  <div class="school-bg" id="school-bg">
-    <div class="sun"></div>
-    <div class="cloud cloud-1"></div>
-    <div class="cloud cloud-2"></div>
-    <div class="cloud cloud-3"></div>
-    <div class="school-building">
-      <div class="school-roof"></div>
-      <div class="school-windows">
-        <div class="window"></div><div class="window"></div><div class="window"></div><div class="window"></div>
-        <div class="window"></div><div class="window"></div><div class="window"></div><div class="window"></div>
-      </div>
-      <div class="school-door"></div>
-    </div>
-  </div>
-  <div class="city-bg" id="city-bg">
-    <div class="city-buildings">
-      <div class="building building-1"><div class="lights"><span></span><span></span><span></span><span></span></div></div>
-      <div class="building building-2"><div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
-      <div class="building building-3"><div class="lights"><span></span><span></span><span></span><span></span></div></div>
-      <div class="building building-4"><div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
-      <div class="building building-5"><div class="lights"><span></span><span></span></div></div>
-    </div>
-  </div>
-  <div class="bg-overlay" id="bg-overlay"></div>
-</div>
-<div id="game-container">
-  <div class="hud">
-    <h1>Марк Соколов</h1>
-    <div class="status" id="chapterStatus" aria-live="polite">15 ЛЕТ | ГЛАВА 1</div>
-  </div>
+const $ = id => document.getElementById(id);
+const root = $('game');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9ba9ad);
+scene.fog = new THREE.Fog(0x9ba9ad, 30, 82);
 
-  <button class="mini-game-launch" id="shootingGameBtn" type="button" onclick="openShootingGame()">🎯 Мини-игра: тир <span id="shootingRewardLabel">· награда 10 000 ₽</span></button>
+const camera = new THREE.PerspectiveCamera(76, innerWidth/innerHeight, .1, 120);
+camera.position.set(0, 1.7, 10);
 
-  <div class="stats-panel">
-    <div class="stat-item stat-study">
-      <div class="stat-label">Учеба <span class="stat-number" id="num-study">0</span></div>
-      <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-study"></div></div>
-    </div>
-    <div class="stat-item stat-gaming">
-      <div class="stat-label">Киберспорт <span class="stat-number" id="num-gaming">0</span></div>
-      <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-gaming"></div></div>
-    </div>
-    <div class="stat-item stat-love">
-      <div class="stat-label">Отношения <span class="stat-number" id="num-love">0</span></div>
-      <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-love"></div></div>
-    </div>
-    <div class="stat-item stat-rep">
-      <div class="stat-label">Репутация <span class="stat-number" id="num-rep">0</span></div>
-      <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-rep"></div></div>
-    </div>
-    <div class="stat-item stat-money">
-      <div class="stat-label">Деньги (₽) <span class="stat-number" id="num-money">5000</span></div>
-      <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-money"></div></div>
-    </div>
-    <div class="stat-item stat-energy">
-      <div class="stat-label">Энергия <span class="stat-number" id="num-energy">100</span></div>
-      <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-energy"></div></div>
-    </div>
-    <div class="stat-item stat-stress">
-      <div class="stat-label">Стресс <span class="stat-number" id="num-stress">0</span></div>
-      <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-stress"></div></div>
-    </div>
-  </div>
+const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+root.appendChild(renderer.domElement);
 
-  <div id="eventCardContainer"></div>
+scene.add(new THREE.HemisphereLight(0xe4edf2, 0x5c604f, 1.9));
+const sun = new THREE.DirectionalLight(0xffe2b9, 2.0);
+sun.position.set(-12, 24, 10);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left = -34; sun.shadow.camera.right = 34;
+sun.shadow.camera.top = 34; sun.shadow.camera.bottom = -34;
+scene.add(sun);
 
-  <div class="story-text" id="storyText" aria-live="polite" aria-atomic="true"><p><strong>Глава 1: Новенький.</strong> Марк Соколов переводится в новую школу. У него есть 5000 ₽. Что он выберет дальше?</p><p style="color:#aab3c2;font-size:.9rem">Если история не загрузилась автоматически, обнови страницу. Если проблема повторится — проверь, что этот файл загружен в корень сайта под именем <b>index.html</b>.</p></div>
-  <div class="choices" id="choicesContainer" aria-label="Варианты действий"></div>
+const material = (color, roughness=.86) => new THREE.MeshStandardMaterial({color, roughness});
+const sand=material(0xb5a17e), wall=material(0x99988a), dark=material(0x424b4d), wood=material(0x796447), metal=material(0x30383d,.48);
+const obstacles=[];
+function block(x,y,z,sx,sy,sz,m,solid=true){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);
+ mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh);
+ if(solid) obstacles.push({x,z,hx:sx/2,hz:sz/2});
+ return mesh;
+}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),sand);
+ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
 
-  <div class="log-panel" id="logPanel">
-    <h3>Журнал событий</h3>
-    <div id="logItems"></div>
-  </div>
+// Закрытая тренировочная площадка
+block(0,3,-25,54,6,1,wall); block(0,3,25,54,6,1,wall);
+block(-27,3,0,1,6,50,wall); block(27,3,0,1,6,50,wall);
+// Внутренние стены и укрытия
+block(-9,1.3,-4,8,2.6,2,wall); block(10,1.1,5,7,2.2,2,wall);
+block(0,.85,-12,4,1.7,3,wood); block(15,.85,-8,3,1.7,3,wood);
+block(-16,.85,9,4,1.7,3,wood); block(-19,2,-1,1.4,4,8,dark); block(19,2,0,1.4,4,8,dark);
+for(const [x,z] of [[-19,-17],[19,-17],[-19,17],[19,17]]) block(x,3.8,z,6,7.6,5,dark);
+// Декоративные полосы на полу
+for(let i=-20;i<=20;i+=5){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.045,.012,42),metal);stripe.position.set(i,.008,0);scene.add(stripe)}
 
-  <button class="restart-btn" id="restartBtn" onclick="resetGame()">Прожить заново ↻</button>
-</div>
+// Арсенал: характеристики отличаются скорострельностью, уроном, магазином и точностью.
+const weaponDefs=[
+ {name:'AK-47',type:'ШТУРМОВАЯ ВИНТОВКА',mag:30,reserve:90,damage:34,rate:105,reload:1900,spread:.0045,recoil:.055,auto:true,color:0x30383d,wood:0x796447},
+ {name:'M4A1-S',type:'ШТУРМОВАЯ ВИНТОВКА',mag:20,reserve:80,damage:29,rate:92,reload:1750,spread:.0035,recoil:.038,auto:true,color:0x28383a,wood:0x343b37},
+ {name:'AWP',type:'СНАЙПЕРСКАЯ ВИНТОВКА',mag:5,reserve:30,damage:115,rate:900,reload:2600,spread:.0004,recoil:.15,auto:false,color:0x343c40,wood:0x6a705e},
+ {name:'DESERT EAGLE',type:'ПИСТОЛЕТ',mag:7,reserve:35,damage:65,rate:340,reload:1700,spread:.009,recoil:.11,auto:false,color:0x8c9699,wood:0x292d30},
+ {name:'GLOCK-18',type:'ПИСТОЛЕТ',mag:20,reserve:80,damage:22,rate:125,reload:1500,spread:.008,recoil:.035,auto:true,color:0x252a2d,wood:0x34383a}
+];
+let weaponIndex=0,ammo=weaponDefs[0].mag,reserve=weaponDefs[0].reserve,scoped=false;
+const ammoState=weaponDefs.map(w=>({ammo:w.mag,reserve:w.reserve}));
+const gun=new THREE.Group(); camera.add(gun); scene.add(camera);
+function buildWeaponModel(){
+ while(gun.children.length)gun.remove(gun.children[0]);
+ const d=weaponDefs[weaponIndex],bodyMat=material(d.color,.42),gripMat=material(d.wood,.78),black=material(0x171b1e,.38);
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.22,.18,weaponIndex===2?1.05:.72),bodyMat);gun.add(body);
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.032,.038,weaponIndex===2?.9:.62,9),black);barrel.rotation.x=Math.PI/2;barrel.position.set(0,.015,weaponIndex===2?-.77:-.55);gun.add(barrel);
+ const stock=new THREE.Mesh(new THREE.BoxGeometry(.18,.16,weaponIndex===3?.18:.32),gripMat);stock.position.z=weaponIndex===2?.62:.42;gun.add(stock);
+ const mag=new THREE.Mesh(new THREE.BoxGeometry(.12,weaponIndex===3?.15:.28,.16),black);mag.position.set(0,-.19,-.05);mag.rotation.x=-.18;gun.add(mag);
+ if(weaponIndex===2){const scope=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.28,12),black);scope.rotation.x=Math.PI/2;scope.position.set(0,.15,-.08);gun.add(scope)}
+ gun.position.set(.38,-.3,-.65);gun.rotation.set(0,0,0);
+ $('weaponName').textContent=d.name;$('weaponType').textContent=d.type;
+}
+buildWeaponModel();
+function switchWeapon(index){
+ if(index<0||index>=weaponDefs.length||index===weaponIndex||reloading)return;
+ ammoState[weaponIndex]={ammo,reserve};weaponIndex=index;ammo=ammoState[index].ammo;reserve=ammoState[index].reserve;scoped=false;$('scope').style.display='none';camera.fov=76;camera.updateProjectionMatrix();
+ buildWeaponModel();updateAmmo();showToast('ВЫБРАНО: '+weaponDefs[index].name);
+}
 
-<div class="shooting-modal" id="shootingModal" role="dialog" aria-modal="true" aria-labelledby="shootingTitle">
-  <div class="shooting-panel">
-    <div class="dota-topbar">
-      <div class="dota-title"><span class="dota-logo"></span><span id="shootingTitle">ДРЕВНИЙ ЛЕС — ЗАЩИТА ЛИНИИ</span></div>
-      <button class="dota-close" type="button" onclick="closeShootingGame()" aria-label="Закрыть мини-игру">✕ ВЫХОД</button>
-    </div>
-    <div class="dota-hud">
-      <div class="hud-block">
-        <div class="hud-icon gold">◆</div><div class="hud-info"><div class="hud-label">Золото за победу</div><div class="hud-value">10 000 ₽</div></div>
-      </div>
-      <div class="hud-block">
-        <div class="hud-icon hp">♥</div><div class="hud-info"><div class="hud-label">Здоровье героя</div><div class="hud-value" id="shootHpText">100 / 100</div><div class="hud-bar hp"><i id="shootHpBar"></i></div></div>
-      </div>
-      <div class="hud-block">
-        <div class="hud-icon mp">✦</div><div class="hud-info"><div class="hud-label">Мана / время</div><div class="hud-value"><span id="shootManaText">100</span> MP · <span id="shootTime">60</span> сек</div><div class="hud-bar mp"><i id="shootManaBar"></i></div></div>
-      </div>
-    </div>
-    <div class="dota-arena-wrap">
-      <canvas id="shootingCanvas" width="1000" height="560" aria-label="Арена в стиле MOBA: уничтожай вражеских крипов, защищай древний"></canvas>
-      <div class="arena-hint">ЛКМ — атака · Q — огненный шар · W — ледяной взрыв · E — восстановить здоровье</div>
-    </div>
-    <div class="dota-abilities">
-      <button class="dota-ability" id="abilityQ" type="button" aria-label="Огненный шар, клавиша Q">🔥<span class="key">Q</span><span class="cd" id="cdQ"></span></button>
-      <button class="dota-ability" id="abilityW" type="button" aria-label="Ледяной взрыв, клавиша W">❄️<span class="key">W</span><span class="cd" id="cdW"></span></button>
-      <button class="dota-ability" id="abilityE" type="button" aria-label="Лечение, клавиша E">✚<span class="key">E</span><span class="cd" id="cdE"></span></button>
-      <div class="ability-description" id="abilityDescription">Уничтожь 15 вражеских крипов, пока они не разрушили Древний.</div>
-    </div>
-    <div class="dota-result" id="shootingResult" aria-live="polite">Нажми «В бой», чтобы начать защиту линии.</div>
-    <div class="dota-actions">
-      <button class="primary" id="shootStartBtn" type="button" onclick="startShootingGame()">⚔ В бой</button>
-      <button type="button" onclick="reloadShootingGame()">↻ Заново</button>
-    </div>
-    <div class="dota-help">Цель: уничтожить 15 крипов и сохранить здоровье героя. Крипы идут к твоему Древнему. Способности расходуют ману; она постепенно восстанавливается. Победа один раз за прохождение приносит 10 000 ₽.</div>
-  </div>
-</div>
+const bots=[];
+const botBody=material(0x85513d), botHead=material(0xc18d6c), botVest=material(0x3e4a4b);
+const spawnPoints=[[-14,-8],[13,-13],[17,11],[-13,14],[2,-19],[4,9]];
+function spawnBot(x,z){
+ const group=new THREE.Group();
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.68,4,8),botBody); torso.position.y=1.05; torso.castShadow=true; group.add(torso);
+ const vest=new THREE.Mesh(new THREE.BoxGeometry(.56,.56,.3),botVest); vest.position.set(0,1.08,.02); group.add(vest);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.21,12,10),botHead); head.position.y=1.65; head.castShadow=true; group.add(head);
+ const legs=new THREE.Mesh(new THREE.BoxGeometry(.46,.52,.29),dark); legs.position.y=.36; group.add(legs);
+ group.position.set(x,0,z); group.userData={hp:100,alive:true,phase:Math.random()*6,homeX:x,homeZ:z};
+ scene.add(group); bots.push(group);
+}
+spawnPoints.forEach(p=>spawnBot(...p));
 
-<script>
-(function () {
-  function revealGame() {
-    var splash = document.getElementById('dotaBootScreen');
-    var game = document.getElementById('game-container');
-    if (splash) { splash.style.opacity = '0'; splash.style.visibility = 'hidden'; }
-    if (game) { game.style.display = 'block'; game.style.visibility = 'visible'; game.style.opacity = '1'; }
-  }
-  window.setTimeout(revealGame, 4500);
-  window.addEventListener('error', function () { revealGame(); });
-})();
-</script>
+const keys={};
+let yaw=0,pitch=0,locked=false,playing=false,reloading=false;
+let health=100,armor=100,roundTime=120,kills=0,lastShot=0,shotKick=0,moveBob=0,verticalVelocity=0,onGround=true,isCrouched=false,triggerHeld=false;
+const raycaster=new THREE.Raycaster();
+const clock=new THREE.Clock();
+const playerRadius=.42;
 
-<script>
-  let stats = { study: 0, gaming: 0, love: 0, rep: 0, money: 5000, energy: 100, stress: 0 };
-  let flags = {
-    gf: 'balzhin', esports: false, married: false, kid: false,
-    brokeUp: false, criminal: false, friends: 0, dashaFriend: false,
-    baikalLove: false, addicted: false, soldSoul: false, blogger: false,
-    university: false, valeraFun: false, akimStrong: false,
-    altanaSecret: false, savedAltana: false, majorWin: false,
-    teamManager: false, csLegend: false, vanyaFriend: false, abasheevaFriend: false,
-    isBankrupt: false, studyProject: false, doorFixed: false, ruslanHelped: false,
-    tournamentWon: false, shootingRewardClaimed: false,
-    gameEnded: false
-  };
-  let eventLog = [];
-  let achievements = new Set();
-  let currentSceneKey = 'start';
-  let sceneTransitionPending = false;
-  let sceneToken = 0;
+function showToast(message){
+ $('toast').textContent=message; $('toast').style.opacity=1;
+ clearTimeout(showToast.timeout); showToast.timeout=setTimeout(()=>$('toast').style.opacity=0,1500);
+}
+function updateAmmo(){ $('ammo').textContent=ammo; $('reserve').textContent=reserve; }
+function updateVitals(){ $('health').textContent=health; $('armor').textContent=armor; }
+function showMessage(message){
+ $('message').textContent=message; $('message').style.opacity=1;
+ clearTimeout(showMessage.timeout); showMessage.timeout=setTimeout(()=>$('message').style.opacity=0,850);
+}
+function startGame(){
+ $('overlay').style.display='none'; playing=true;
+ renderer.domElement.requestPointerLock();
+}
+$('start').addEventListener('click',startGame);
+document.addEventListener('pointerlockchange',()=>{
+ locked=document.pointerLockElement===renderer.domElement;
+ if(playing&&!locked) $('overlay').style.display='grid';
+});
+document.addEventListener('mousemove',e=>{
+ if(!locked)return;
+ yaw-=e.movementX*.0022; pitch-=e.movementY*.0022;
+ pitch=Math.max(-1.35,Math.min(1.35,pitch));
+ camera.rotation.set(pitch,yaw,0,'YXZ');
+});
+document.addEventListener('keydown',e=>{
+ keys[e.code]=true;
+ if(e.code==='KeyR') reload();
+ if(e.code.startsWith('Digit'))switchWeapon(Number(e.code.slice(5))-1);
+ if(e.code==='Space'&&onGround&&locked){verticalVelocity=5.1;onGround=false;}
+ if(e.code==='ControlLeft'||e.code==='ControlRight')isCrouched=true;
+});
+document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ControlLeft'||e.code==='ControlRight')isCrouched=false;if(e.code==='Mouse0')triggerHeld=false;});
+document.addEventListener('mousedown',e=>{if(e.button===0){triggerHeld=true;shoot()}if(e.button===2){if(weaponIndex===2){scoped=!scoped;$('scope').style.display=scoped?'block':'none';camera.fov=scoped?22:76;camera.updateProjectionMatrix();}}});
+document.addEventListener('mouseup',e=>{if(e.button===0)triggerHeld=false});
+document.addEventListener('contextmenu',e=>e.preventDefault());
 
-  const storyText = document.getElementById('storyText');
-  const choicesContainer = document.getElementById('choicesContainer');
-  const restartBtn = document.getElementById('restartBtn');
-  const chapterStatus = document.getElementById('chapterStatus');
-  const gameContainer = document.getElementById('game-container');
-  const eventCardContainer = document.getElementById('eventCardContainer');
-  const logItems = document.getElementById('logItems');
-  const schoolBg = document.getElementById('school-bg');
-  const cityBg = document.getElementById('city-bg');
-  const bgOverlay = document.getElementById('bg-overlay');
+function reload(){
+ const d=weaponDefs[weaponIndex];if(reloading||ammo===d.mag||reserve<=0||!playing)return;
+ reloading=true; showToast('ПЕРЕЗАРЯДКА...');
+ setTimeout(()=>{
+  const amount=Math.min(d.mag-ammo,reserve); ammo+=amount; reserve-=amount;
+  ammoState[weaponIndex]={ammo,reserve};reloading=false; updateAmmo();
+ },d.reload);
+}
+function shoot(){
+ const d=weaponDefs[weaponIndex];
+ if(!playing||!locked||reloading||performance.now()-lastShot<d.rate)return;
+ lastShot=performance.now();
+ if(ammo<=0){showToast('НЕТ ПАТРОНОВ — НАЖМИ R');return}
+ ammo--;ammoState[weaponIndex]={ammo,reserve};updateAmmo();shotKick=d.recoil;
+ const moving=keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD;
+ const crouchBonus=isCrouched?.55:1;
+ const scopeBonus=scoped?.12:1;
+ const spread=d.spread*(moving?2.8:1)*crouchBonus*scopeBonus;
+ raycaster.setFromCamera(new THREE.Vector2((Math.random()-.5)*spread,(Math.random()-.5)*spread),camera);
+ const targets=bots.filter(b=>b.userData.alive);
+ const hits=raycaster.intersectObjects(targets,true);
+ if(!hits.length)return;
+ let hitObject=hits[0].object,target=hitObject;
+ while(target.parent&&!target.userData.hp)target=target.parent;
+ if(!target.userData.hp)return;
+ const headshot=hitObject.geometry&&hitObject.geometry.type==='SphereGeometry';
+ target.userData.hp-=headshot?d.damage*2.5:d.damage;
+ if(headshot)showToast('В ГОЛОВУ!');
+ if(target.userData.hp<=0){
+  target.userData.alive=false;scene.remove(target);kills++;
+  $('ctScore').textContent=kills;showMessage(headshot?'УБИЙСТВО В ГОЛОВУ':'ПРОТИВНИК УСТРАНЁН');
+  if(kills%3===0){reserve+=d.mag;ammoState[weaponIndex]={ammo,reserve};updateAmmo();showToast('+'+d.mag+' ПАТРОНОВ');}
+  if(bots.every(b=>!b.userData.alive))setTimeout(()=>{spawnPoints.forEach(p=>spawnBot(...p));showToast('НОВАЯ ВОЛНА ПРОТИВНИКОВ')},1100);
+ }
+}
 
-  const BANKRUPT_THRESHOLD = 200;
+// Проверка столкновения игрока с укрытиями и стенами
+function blocked(x,z){
+ if(Math.abs(x)>25.8||Math.abs(z)>23.8)return true;
+ return obstacles.some(o=>Math.abs(x-o.x)<o.hx+playerRadius&&Math.abs(z-o.z)<o.hz+playerRadius);
+}
+function movePlayer(dt){
+ if(!locked)return;
+ const running=keys.ShiftLeft||keys.ShiftRight;
+ const speed=isCrouched?2.45:(running?7.4:5.0);
+ const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ const dir=new THREE.Vector3();
+ if(keys.KeyW)dir.add(forward);if(keys.KeyS)dir.sub(forward);if(keys.KeyD)dir.add(right);if(keys.KeyA)dir.sub(right);
+ if(dir.lengthSq()>0){dir.normalize().multiplyScalar(speed*dt);const nx=camera.position.x+dir.x,nz=camera.position.z+dir.z;if(!blocked(nx,camera.position.z))camera.position.x=nx;if(!blocked(camera.position.x,nz))camera.position.z=nz;moveBob+=dt*(running?15:10)}else moveBob*=.86;
+ verticalVelocity-=13.5*dt;camera.position.y+=verticalVelocity*dt;
+ const baseY=isCrouched?1.12:1.7;if(camera.position.y<=baseY){camera.position.y=baseY;verticalVelocity=0;onGround=true}else onGround=false;
+ const bob=isCrouched?.008:.022;camera.position.y+=Math.sin(moveBob)*bob*Math.min(1,dir.length()*10);
+}
+function updateBots(dt,time){
+ for(const bot of bots){
+  if(!bot.userData.alive)continue;
+  const u=bot.userData;
+  bot.position.x=u.homeX+Math.sin(time*.8+u.phase)*.45;
+  bot.position.z=u.homeZ+Math.cos(time*.65+u.phase)*.35;
+  bot.rotation.y=Math.atan2(camera.position.x-bot.position.x,camera.position.z-bot.position.z);
+ }
+}
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
+ if(playing){
+  movePlayer(dt); updateBots(dt,time);if(triggerHeld&&weaponDefs[weaponIndex].auto)shoot();
+  roundTime=Math.max(0,roundTime-dt);
+  const mins=Math.floor(roundTime/60),secs=Math.floor(roundTime%60);
+  $('timer').textContent=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
+  if(roundTime===0){playing=false;document.exitPointerLock();showToast('ВРЕМЯ ВЫШЛО')}
+ }
+ shotKick=Math.max(0,shotKick-dt*.34);
+ gun.position.z=(weaponIndex===2?-.9:-.65)+shotKick;
+ gun.rotation.x=-shotKick*.8;
+ gun.position.y=-.3+(isCrouched?-.03:0)+Math.sin(moveBob)*.008;
+ renderer.render(scene,camera);
+}
+animate();
 
-  function checkBankruptcy() {
-    if (flags.gameEnded) return true;
-    if (stats.money < BANKRUPT_THRESHOLD) {
-      flags.isBankrupt = true;
-      flags.gameEnded = true;
-      endGameBankrupt();
-      return true;
-    }
-    return false;
-  }
-
-  function endGameBankrupt() {
-    sceneToken++;
-    sceneTransitionPending = false;
-    try { closeShootingGame(); } catch (e) {}
-    eventCardContainer.innerHTML = '';
-    eventCardContainer.style.display = 'none';
-    choicesContainer.innerHTML = '';
-    choicesContainer.style.opacity = '0';
-    chapterStatus.innerText = 'БАНКРОТ | ДОСРОЧНЫЙ ФИНАЛ';
-    setMood('danger');
-    updateBackgroundByAge(30);
-
-    storyText.innerHTML = `
-      <div class="ending-screen">
-        <div class="ending-tag ending-bankrupt">ФИНАЛ: Марк в нынешнее время</div>
-        <h2>Досрочное завершение</h2>
-        <p>Баланс Марка упал ниже <span class="money">200 ₽</span>. Он не смог оплатить жильё, еду и счета. Друзья отвернулись, работа потеряна, а кредиторы стучат в дверь.</p>
-        <p>В нынешнее время Марк Соколов стоит на обочине жизни: без денег, без планов, без будущего. Всё, что было раньше — школа, команда, мечты — осталось позади.</p>
-        <p style="font-size:1rem;color:#fca5a5;font-weight:700;">Игра завершена досрочно. Баланс: ${stats.money}₽</p>
-        <br>
-        <p style="font-size:.9rem;color:#6b7280;">Статы: Учеба (${stats.study}) | Киберспорт (${stats.gaming}) | Любовь (${stats.love}) | Репутация (${stats.rep}) | Энергия (${stats.energy}) | Стресс (${stats.stress})</p>
-      </div>
-    `;
-    restartBtn.style.display = 'block';
-    sceneTransitionPending = false;
-    updateStatsUI();
-    triggerFlash();
-    log('💀 Баланс ниже 200₽ — досрочный финал «Марк в нынешнее время».');
-  }
-
-  const randomEvents = [
-    {
-      id: 'found_money', title: 'Находка', weight: 8,
-      text: 'Марк находит на улице кошелёк с 3000₽. Внутри — визитка владельца.',
-      choices: [
-        { text: 'Оставить себе (+3000₽, -5 репутации)', apply: () => { stats.money += 3000; stats.rep -= 5; log('Нашёл кошелёк и оставил деньги.'); } },
-        { text: 'Вернуть владельцу (+10 репутации)', apply: () => { stats.rep += 10; log('Вернул кошелёк владельцу.'); } }
-      ]
-    },
-    {
-      id: 'street_fight', title: 'Драка', weight: 7,
-      text: 'На Марка нападают хулиганы. Они требуют деньги.',
-      choices: [
-        { text: 'Драться (-15 энергии, +5 репутации)', apply: () => { stats.energy -= 15; stats.rep += 5; stats.stress += 10; log('Отбился от хулиганов.'); } },
-        { text: 'Отдать 1000₽ (-1000₽, +5 стресса)', apply: () => { stats.money = Math.max(0, stats.money - 1000); stats.stress += 5; log('Откупился от хулиганов.'); } },
-        { text: 'Убежать (-10 энергии)', apply: () => { stats.energy -= 10; log('Убежал от хулиганов.'); } }
-      ]
-    },
-    {
-      id: 'part_time', title: 'Подработка', weight: 9,
-      text: 'Знакомый предлагает подработать курьером сегодня вечером.',
-      choices: [
-        { text: 'Согласиться (+2500₽, -20 энергии, +10 стресса)', apply: () => { stats.money += 2500; stats.energy -= 20; stats.stress += 10; log('Подработал курьером.'); } },
-        { text: 'Отказаться (+5 энергии)', apply: () => { stats.energy += 5; } }
-      ]
-    },
-    {
-      id: 'sick', title: 'Болезнь', weight: 6,
-      text: 'Марк проснулся с температурой. Нужно решить, что делать.',
-      choices: [
-        { text: 'Лечиться дома (+15 энергии, -5 учебы)', apply: () => { stats.energy += 15; stats.study -= 5; log('Переболел дома.'); } },
-        { text: 'Идти на учёбу через силу (-20 энергии, +10 стресса)', apply: () => { stats.energy -= 20; stats.stress += 10; log('Ходил на учёбу больным.'); } }
-      ]
-    },
-    {
-      id: 'meet_girl', title: 'Знакомство', weight: 7,
-      text: 'На улице Марк знакомится с симпатичной девушкой. Она предлагает погулять.',
-      choices: [
-        { text: 'Погулять (-5 энергии, +8 отношений)', apply: () => { stats.energy -= 5; stats.love += 8; log('Погулял с новой знакомой.'); } },
-        { text: 'Отказаться (+5 учебы)', apply: () => { stats.study += 5; } }
-      ]
-    },
-    {
-      id: 'lottery', title: 'Лотерея', weight: 5,
-      text: 'Марк покупает лотерейный билет за 500₽.',
-      choices: [
-        { text: 'Купить билет (-500₽, шанс выиграть 5000₽)', apply: () => {
-          stats.money -= 500;
-          if (Math.random() < 0.25) { stats.money += 5000; log('🎉 Выиграл в лотерею 5000₽!'); }
-          else { log('Лотерейный билет оказался пустым.'); }
-        } },
-        { text: 'Не покупать', apply: () => {} }
-      ]
-    },
-    {
-      id: 'old_friend', title: 'Старый друг', weight: 6,
-      text: 'Марк встречает старого друга. Тот предлагает вспомнить старое и сходить в кафе.',
-      choices: [
-        { text: 'Пойти (-1000₽, +10 друзей, +5 отношений)', apply: () => { stats.money = Math.max(0, stats.money - 1000); flags.friends += 10; stats.love += 5; log('Встретился со старым другом.'); } },
-        { text: 'Отказаться (-5 друзей)', apply: () => { flags.friends -= 5; } }
-      ]
-    },
-    {
-      id: 'scam', title: 'Скам', weight: 4,
-      text: 'Марку пишут в мессенджере: "Вложи 2000₽ и получи 8000₽ через день".',
-      choices: [
-        { text: 'Вложить (-2000₽)', apply: () => {
-          stats.money = Math.max(0, stats.money - 2000);
-          if (Math.random() < 0.15) { stats.money += 8000; log('🎉 Схема сработала! +8000₽'); }
-          else { log('Попал на скам. -2000₽'); }
-        } },
-        { text: 'Проигнорировать', apply: () => {} }
-      ]
-    },
-    {
-      id: 'free_coffee', title: 'Бонус', weight: 8,
-      text: 'В кофейне Марку дарят бесплатный кофе за счёт заведения.',
-      choices: [
-        { text: 'Взять (+5 энергии)', apply: () => { stats.energy += 5; } }
-      ]
-    },
-    {
-      id: 'random_meeting', title: 'Случайная встреча', weight: 7,
-      text: 'Марк сталкивается с Бальжин. Она выглядит расстроенной.',
-      choices: [
-        { text: 'Спросить, что случилось (+10 отношений, -5 стресса)', apply: () => { stats.love += 10; stats.stress -= 5; log('Поговорил с Бальжин.'); } },
-        { text: 'Пройти мимо (-5 отношений)', apply: () => { stats.love -= 5; } }
-      ]
-    }
-  ];
-
-  function showRandomEvent(event, callback = () => {}) {
-    if (!event || flags.gameEnded) return;
-    sceneTransitionPending = true;
-    const myToken = ++sceneToken;
-    choicesContainer.innerHTML = '';
-    choicesContainer.style.opacity = '1';
-    eventCardContainer.innerHTML = `
-      <div class="event-card">
-        <div class="event-title">Случайное событие: ${event.title}</div>
-        <div class="event-text">${event.text}</div>
-      </div>`;
-    eventCardContainer.style.display = 'block';
-    storyText.innerHTML = `<p style="color:#34d399;font-weight:700;margin-bottom:12px;font-size:1.1rem;">${event.title}</p><p>${event.text}</p>`;
-
-    const revealTimer = window.setTimeout(() => {
-      if (myToken !== sceneToken || flags.gameEnded) return;
-      (event.choices || []).forEach((choice, index) => {
-        const btn = document.createElement('button');
-        btn.className = 'choice-btn';
-        btn.innerText = choice.text;
-        btn.style.opacity = '0';
-        btn.style.transform = 'translateY(10px)';
-        btn.style.transition = 'all .3s ease';
-        btn.addEventListener('click', () => {
-          if (myToken !== sceneToken || btn.disabled || flags.gameEnded) return;
-          choicesContainer.querySelectorAll('button').forEach(b => { b.disabled = true; });
-          try {
-            if (typeof choice.apply === 'function') choice.apply();
-            updateStatsUI();
-            if (checkBankruptcy() || flags.gameEnded) return;
-            eventCardContainer.innerHTML = '';
-            eventCardContainer.style.display = 'none';
-            choicesContainer.innerHTML = '';
-            // После случайного события возвращаем игрока к выбору основной сцены.
-            const returnSceneKey = currentSceneKey;
-            loadScene(returnSceneKey);
-            callback();
-          } catch (error) {
-            console.error('Ошибка случайного события:', error);
-            sceneTransitionPending = false;
-            choicesContainer.querySelectorAll('button').forEach(b => { b.disabled = false; });
-          }
-        }, { once: true });
-        choicesContainer.appendChild(btn);
-        window.setTimeout(() => {
-          if (myToken === sceneToken) { btn.style.opacity = '1'; btn.style.transform = 'translateY(0)'; }
-        }, index * 80);
-      });
-      choicesContainer.style.opacity = '1';
-    }, 100);
-    // Токен проверяется и в обработчиках, поэтому устаревшее событие не сможет перерисовать новую сцену.
-    return revealTimer;
-  }
-
-  function log(message) {
-    eventLog.unshift(message);
-    if (eventLog.length > 8) eventLog.pop();
-    renderLog();
-  }
-  function renderLog() {
-    logItems.innerHTML = eventLog.map(m => `<div class="log-item">${m}</div>`).join('') || '<div class="log-item" style="color:#64748b">Пока ничего не произошло...</div>';
-  }
-
-  function checkAchievements() {
-    if (flags.gameEnded) return;
-    if (stats.money >= 500000 && !achievements.has('rich')) { achievements.add('rich'); log('🏆 Достижение: Богач!'); }
-    if (stats.study >= 80 && !achievements.has('genius')) { achievements.add('genius'); log('🏆 Достижение: Гений!'); }
-    if (stats.gaming >= 80 && !achievements.has('gamer')) { achievements.add('gamer'); log('🏆 Достижение: Киберспортсмен!'); }
-    if (stats.love >= 80 && !achievements.has('lover')) { achievements.add('lover'); log('🏆 Достижение: Любимец!'); }
-    if (flags.friends >= 50 && !achievements.has('friend')) { achievements.add('friend'); log('🏆 Достижение: Верный друг!'); }
-    if (stats.stress >= 80 && !achievements.has('burnout')) { achievements.add('burnout'); log('🏆 Достижение: Выгорание...'); }
-  }
-
-  function updateStatsUI() {
-    ['study','gaming','love','rep'].forEach(k => { stats[k] = Math.max(0, Math.min(100, Math.round(stats[k]))); });
-    stats.money = Math.max(0, Math.round(stats.money));
-    stats.energy = Math.max(0, Math.min(100, Math.round(stats.energy)));
-    stats.stress = Math.max(0, Math.min(100, Math.round(stats.stress)));
-
-    const map = [
-      { id: 'num-study', bar: 'bar-study', val: stats.study },
-      { id: 'num-gaming', bar: 'bar-gaming', val: stats.gaming },
-      { id: 'num-love', bar: 'bar-love', val: stats.love },
-      { id: 'num-rep', bar: 'bar-rep', val: stats.rep },
-      { id: 'num-money', bar: 'bar-money', val: stats.money },
-      { id: 'num-energy', bar: 'bar-energy', val: stats.energy },
-      { id: 'num-stress', bar: 'bar-stress', val: stats.stress }
-    ];
-    map.forEach(s => {
-      const el = document.getElementById(s.id);
-      if (el.innerText != s.val) {
-        el.innerText = s.val;
-        el.classList.add('bump');
-        setTimeout(() => el.classList.remove('bump'), 300);
-      }
-      const bar = document.getElementById(s.bar);
-      if (s.bar === 'bar-money') bar.style.width = Math.min((s.val / 1000000) * 100, 100) + '%';
-      else bar.style.width = Math.min(s.val, 100) + '%';
-    });
-    if (!flags.gameEnded) checkAchievements();
-  }
-
-  function updateBackgroundByAge(age) {
-    if (age >= 19) {
-      schoolBg.style.opacity = '0';
-      cityBg.style.opacity = '1';
-      bgOverlay.className = 'bg-overlay work';
-      gameContainer.style.background = 'rgba(10, 15, 25, 0.95)';
-    } else {
-      schoolBg.style.opacity = '1';
-      cityBg.style.opacity = '0';
-      bgOverlay.className = 'bg-overlay';
-      gameContainer.style.background = 'rgba(15, 10, 10, 0.9)';
-    }
-  }
-  function setMood(mood) {
-    if (mood === 'danger') bgOverlay.className = 'bg-overlay danger';
-    else if (mood === 'love') bgOverlay.className = 'bg-overlay love';
-    else if (mood === 'work') bgOverlay.className = 'bg-overlay work';
-    else bgOverlay.className = 'bg-overlay';
-  }
-
-  function triggerFlash() {
-    gameContainer.classList.add('flash');
-    setTimeout(() => gameContainer.classList.remove('flash'), 300);
-  }
-  function checkMoney(amount) { return Number.isFinite(amount) && amount >= 0 && stats.money >= amount; }
-
-  const scenes = {
-    start: {
-      chapter: 1, age: 15, title: "Глава 1: Новенький",
-      text: `<p>Марк Соколов переводится в школу №35. У него есть <span class="money">5000 ₽</span>. Он знакомится с местной элитой: <span class="friend">Валерой</span>, <span class="friend">Акимом</span>, <span class="friend">Русланом</span> и <span class="friend">Нюшофарином</span>.</p>`,
-      choices: [
-        { text: "Пойти с пацанами в кальянную (1000₽).", action: () => { stats.money -= 1000; flags.friends += 10; stats.rep -= 5; triggerFlash(); loadScene('ch1_2'); } },
-        { text: "Помочь Бальжин с алгеброй.", action: () => { stats.study += 10; stats.love += 10; triggerFlash(); loadScene('ch1_2'); } }
-      ]
-    },
-    ch1_2: {
-      chapter: 1, age: 15,
-      text: `<p>Валера и Аким задолжали хулиганам. Просят Марка помочь деньгами (2000₽).</p>`,
-      choices: [
-        { text: "Дать им 2000₽.", disabled: () => (!checkMoney(2000)), action: () => { stats.money -= 2000; flags.friends += 20; stats.rep -= 10; triggerFlash(); loadScene('ch2_1'); } },
-        { text: "Отказать и решить силой с Акимом.", action: () => { flags.akimStrong = true; flags.friends += 10; triggerFlash(); loadScene('ch2_1'); } }
-      ]
-    },
-    ch2_1: {
-      chapter: 2, age: 15, title: "Глава 2: Команда",
-      text: `<p>Объявляется турнир по CS. Нюшофарин говорит, что у него есть связи. Нужно купить форму для команды (3000₽).</p>`,
-      choices: [
-        { text: "Купить форму (3000₽).", disabled: () => (!checkMoney(3000)), action: () => { stats.money -= 3000; flags.esports = true; stats.gaming += 20; flags.friends += 10; triggerFlash(); loadScene('ch2_2'); } },
-        { text: "Играть в обычной одежде (без формы).", action: () => { stats.gaming += 10; triggerFlash(); loadScene('ch2_2'); } }
-      ]
-    },
-    ch2_2: {
-      chapter: 2, age: 15,
-      text: `<p>Первая тренировка. <span class="friend">Даша</span> просит помочь ей с парнем, обещая заплатить (1000₽).</p>`,
-      choices: [
-        { text: "Помочь Даше (1000₽).", action: () => { stats.money += 1000; flags.dashaFriend = true; stats.love += 5; stats.rep += 5; triggerFlash(); loadScene('ch2_3'); } },
-        { text: "Отказаться.", action: () => { stats.rep -= 5; triggerFlash(); loadScene('ch2_3'); } }
-      ]
-    },
-    ch2_3: {
-      chapter: 2, age: 15,
-      text: `<p>Первый матч. Марк злится и орет на команду. В коридоре его крик эхом разносится по всей школе. <span class="teacher">Людмила Викторовна</span> выходит из кабинета и строго смотрит на него.</p>`,
-      choices: [
-        { text: "Извиниться перед учительницей за шум.", action: () => { stats.rep += 10; stats.gaming += 5; triggerFlash(); loadScene('ch3_1'); } },
-        { text: "Наорать и на неё тоже.", action: () => { stats.rep -= 15; stats.gaming -= 5; triggerFlash(); setMood('danger'); loadScene('ch3_1'); } }
-      ]
-    },
-    ch3_1: {
-      chapter: 3, age: 16, title: "Глава 3: Секрет Алтаны",
-      text: `<p>Марк встречает Алтану, которая ушла из школы из-за травли Олега. Марк может помочь ей финансово.</p>`,
-      choices: [
-        { text: "Заступиться и дать 1000₽.", disabled: () => (!checkMoney(1000)), action: () => { stats.money -= 1000; stats.rep += 15; flags.altanaSecret = true; triggerFlash(); loadScene('ch3_2'); } },
-        { text: "Пройти мимо.", action: () => { stats.rep -= 10; triggerFlash(); loadScene('ch3_2'); } }
-      ]
-    },
-    ch3_2: {
-      chapter: 3, age: 16,
-      text: `<p><span class="enemy">Олег</span> и его компания начинают травить <span class="love-highlight">Бальжин</span> в соцсетях.</p>`,
-      choices: [
-        { text: "Заступиться вместе с пацанами (жестко).", action: () => { stats.love += 20; stats.rep += 15; triggerFlash(); setMood('love'); loadScene('ch3_3'); } },
-        { text: "Сдать Олега директору.", action: () => { stats.rep += 20; stats.study += 10; triggerFlash(); loadScene('ch3_3'); } }
-      ]
-    },
-    ch3_3: {
-      chapter: 3, age: 16,
-      text: `<p>Разборки закончились. <span class="friend">Алтана</span> дарит Марку амулет на удачу.</p>`,
-      choices: [
-        { text: "Принять амулет.", action: () => { stats.love += 5; stats.gaming += 5; triggerFlash(); loadScene('ch4_1'); } },
-        { text: "Отказаться.", action: () => { stats.rep += 5; triggerFlash(); loadScene('ch4_1'); } }
-      ]
-    },
-    ch4_1: {
-      chapter: 4, age: 16, title: "Глава 4: Экзамены",
-      text: `<p>Приближаются важные экзамены. <span class="teacher">Людмила Викторовна</span> говорит, что от них зависит твое будущее.</p>`,
-      choices: [
-        { text: "Усердно готовиться.", action: () => { stats.study += 20; triggerFlash(); loadScene('ch4_2'); } },
-        { text: "Купить ответы у Нюшофарина (3000₽).", disabled: () => (!checkMoney(3000)), action: () => { stats.money -= 3000; stats.study += 30; stats.rep -= 10; triggerFlash(); loadScene('ch4_2'); } }
-      ]
-    },
-    ch4_2: {
-      chapter: 4, age: 16,
-      text: `<p><span class="teacher">Абашеева</span> устраивает внеплановую контрольную по химии. Все в панике.</p>`,
-      choices: [
-        { text: "Помочь Валере списать (риск).", action: () => { flags.friends += 15; stats.rep -= 10; triggerFlash(); loadScene('ch4_3'); } },
-        { text: "Сказать, чтобы сам учил.", action: () => { stats.study += 10; stats.rep += 5; triggerFlash(); loadScene('ch4_3'); } }
-      ]
-    },
-    ch4_3: {
-      chapter: 4, age: 16,
-      text: `<p>В классе объявляют конкурс на лучший научный проект. Победитель получит 10 000₽.</p>`,
-      choices: [
-        { text: "Сделать проект самому.", disabled: () => (stats.study < 20), action: () => { stats.money += 10000; stats.rep += 20; flags.studyProject = true; triggerFlash(); loadScene('ch5_1'); } },
-        { text: "Заплатить однокласснику за проект (5000₽).", disabled: () => (!checkMoney(5000)), action: () => { stats.money -= 5000; stats.rep += 10; triggerFlash(); loadScene('ch5_1'); } },
-        { text: "Пропустить конкурс.", action: () => { triggerFlash(); loadScene('ch5_1'); } }
-      ]
-    },
-    ch5_1: {
-      chapter: 5, age: 16, title: "Глава 5: Уборка",
-      text: `<p>Осенняя уборка. <span class="friend">Руслан</span> прыгает на мешок с листьями, лопает его. <span class="teacher">Людмила Викторовна</span> грозит штрафом (2000₽).</p>`,
-      choices: [
-        { text: "Заплатить за Руслана (2000₽).", disabled: () => (!checkMoney(2000)), action: () => { stats.money -= 2000; stats.rep += 10; flags.friends += 10; flags.ruslanHelped = true; triggerFlash(); loadScene('ch5_2'); } },
-        { text: "Заснять это на видео и поржать.", action: () => { stats.rep -= 5; flags.friends += 5; triggerFlash(); loadScene('ch5_2'); } }
-      ]
-    },
-    ch5_2: {
-      chapter: 5, age: 16,
-      text: `<p>На перемене <span class="friend">Валера</span> поспорил с <span class="friend">Акимом</span> на 5000₽.</p>`,
-      choices: [
-        { text: "Скинуться на приз (1000₽).", disabled: () => (!checkMoney(1000)), action: () => { stats.money -= 1000; flags.friends += 15; stats.rep += 5; triggerFlash(); loadScene('ch5_3'); } },
-        { text: "Остановить Валеру.", action: () => { stats.rep += 10; stats.study += 5; triggerFlash(); loadScene('ch5_3'); } }
-      ]
-    },
-    ch5_3: {
-      chapter: 5, age: 16,
-      text: `<p><span class="friend">Аким</span> и <span class="friend">Руслан</span> сломали дверь в кабинете химии. Директор требует оплатить ремонт — 10 000₽ на всех.</p>`,
-      choices: [
-        { text: "Скинуться на ремонт (3000₽).", disabled: () => (!checkMoney(3000)), action: () => { stats.money -= 3000; stats.rep += 15; flags.friends += 10; flags.doorFixed = true; triggerFlash(); loadScene('ch6_1'); } },
-        { text: "Сказать, что это не твои проблемы.", action: () => { stats.rep -= 15; flags.friends -= 10; triggerFlash(); loadScene('ch6_1'); } }
-      ]
-    },
-    ch6_1: {
-      chapter: 6, age: 16, title: "Глава 6: Спонсор",
-      text: `<p>Команда тренируется. <span class="friend">Нюшофарин</span> находит спонсора. Нужны взносы (2500₽).</p>`,
-      choices: [
-        { text: "Заплатить взносы (2500₽).", disabled: () => (!checkMoney(2500)), action: () => { stats.money -= 2500; stats.gaming += 25; stats.rep += 5; triggerFlash(); loadScene('ch6_2'); } },
-        { text: "Тренироваться дома.", action: () => { stats.gaming += 10; triggerFlash(); loadScene('ch6_2'); } }
-      ]
-    },
-    ch6_2: {
-      chapter: 6, age: 16,
-      text: `<p>Региональный турнир. Призовой фонд: 50 000₽. Марк выигрывает!</p>`,
-      choices: [
-        { text: "Забрать призовые 50 000₽ себе.", action: () => { stats.money += 50000; flags.tournamentWon = true; stats.rep += 20; stats.gaming += 10; triggerFlash(); loadScene('ch6_3'); } },
-        { text: "Сыграть грязно и заработать больше (риск).", action: () => { stats.rep -= 15; stats.gaming += 10; triggerFlash(); loadScene('ch6_3'); } }
-      ]
-    },
-    ch6_3: {
-      chapter: 6, age: 16,
-      text: `<p>Отец говорит, что у них финансовые проблемы. Он просит отдать ему деньги, которые Марк заработал на турнирах. <br><br>(Если вы выиграли турнир, у вас на счету 50 000₽).</p>`,
-      choices: [
-        { text: "Отдать отцу 50 000₽.", disabled: () => (!flags.tournamentWon) || !checkMoney(50000), action: () => { stats.money -= 50000; stats.rep += 20; triggerFlash(); loadScene('ch7_1'); } },
-        { text: "Оставить деньги себе.", action: () => { stats.rep -= 10; triggerFlash(); loadScene('ch7_1'); } }
-      ]
-    },
-    ch7_1: {
-      chapter: 7, age: 17, title: "Глава 7: Подстава",
-      text: `<p>Кто-то подкладывает в рюкзак Марка чужой телефон. Грозит штраф (15 000₽) или отчисление.</p>`,
-      choices: [
-        { text: "Доказать свою невиновность.", action: () => { if (stats.rep > 20) { stats.rep += 15; } else { stats.money = Math.max(0, stats.money - 5000); flags.criminal = true; } triggerFlash(); loadScene('ch7_2'); } },
-        { text: "Заплатить завучу (10 000₽).", disabled: () => (!checkMoney(10000)), action: () => { stats.money -= 10000; stats.rep -= 15; triggerFlash(); setMood('danger'); loadScene('ch7_2'); } }
-      ]
-    },
-    ch7_2: {
-      chapter: 7, age: 17,
-      text: `<p>Подготовка к ОГЭ. <span class="love-highlight">Бальжин</span> хочет пойти в кино.</p>`,
-      choices: [
-        { text: "Пойти в кино (2000₽).", disabled: () => (!checkMoney(2000)), action: () => { stats.money -= 2000; stats.love += 20; stats.study -= 5; triggerFlash(); setMood('love'); loadScene('ch7_3'); } },
-        { text: "Сказать, что экзамены важнее.", action: () => { stats.study += 15; stats.love -= 10; triggerFlash(); loadScene('ch7_3'); } }
-      ]
-    },
-    ch7_3: {
-      chapter: 7, age: 17,
-      text: `<p>Зимний лагерь. Нужно сдать 1000₽ на развлечения.</p>`,
-      choices: [
-        { text: "Сдать деньги (1000₽).", disabled: () => (!checkMoney(1000)), action: () => { stats.money -= 1000; stats.rep += 10; flags.friends += 15; triggerFlash(); loadScene('ch8_1'); } },
-        { text: "Сказать, что забыл деньги.", action: () => { stats.gaming += 15; stats.rep -= 5; triggerFlash(); loadScene('ch8_1'); } }
-      ]
-    },
-    ch8_1: {
-      chapter: 8, age: 17, title: "Глава 8: Химия Абашеевой",
-      text: `<p><span class="teacher">Абашеева</span> орет на Илью из-за забытой тетради. (Если в 5 главе вы не скинулись на дверь, она ведет себя еще более агрессивно).</p>`,
-      choices: [
-        { text: "Заступиться за Илью.", action: () => { if (stats.rep > 20 && flags.doorFixed) { flags.friends += 20; stats.rep += 10; } else { stats.rep -= 15; } triggerFlash(); loadScene('ch8_2'); } },
-        { text: "Промолчать.", action: () => { flags.friends -= 5; triggerFlash(); loadScene('ch8_2'); } }
-      ]
-    },
-    ch8_2: {
-      chapter: 8, age: 17,
-      text: `<p>Абашеева устраивает контрольную. Кто-то подкидывает шпоры Илье.</p>`,
-      choices: [
-        { text: "Помочь Илье скрыть шпоры.", action: () => { flags.friends += 15; stats.rep += 5; triggerFlash(); loadScene('ch8_3'); } },
-        { text: "Сдать виновника.", action: () => { stats.rep -= 10; triggerFlash(); loadScene('ch8_3'); } }
-      ]
-    },
-    ch8_3: {
-      chapter: 8, age: 17,
-      text: `<p>Выпускной. Валера устраивает вечеринку. Нужно скинуться по 3000₽.</p>`,
-      choices: [
-        { text: "Скинуться (3000₽).", disabled: () => (!checkMoney(3000)), action: () => { stats.money -= 3000; flags.friends += 10; stats.rep += 5; triggerFlash(); loadScene('ch9_1'); } },
-        { text: "Пропустить.", action: () => { stats.study += 10; triggerFlash(); loadScene('ch9_1'); } }
-      ]
-    },
-    ch9_1: {
-      chapter: 9, age: 17, title: "Глава 9: Китай",
-      text: `<p>Класс летит в Китай. Нужно сдать 30 000₽ на путевку.</p>`,
-      choices: [
-        { text: "Оплатить путевку.", disabled: () => (!checkMoney(30000)), action: () => { stats.money -= 30000; stats.love += 20; triggerFlash(); loadScene('ch9_2'); } },
-        { text: "Остаться дома.", action: () => { stats.study += 10; triggerFlash(); loadScene('ch9_2'); } }
-      ]
-    },
-    ch9_2: {
-      chapter: 9, age: 17,
-      text: `<p>В Китае <span class="friend">Илья</span> теряет паспорт. Нужно 10 000₽.</p>`,
-      choices: [
-        { text: "Заплатить за друга (10 000₽).", disabled: () => (!checkMoney(10000)), action: () => { stats.money -= 10000; flags.friends += 20; stats.rep += 5; triggerFlash(); loadScene('ch9_3'); } },
-        { text: "Пусть сам выкручивается.", action: () => { stats.rep -= 10; flags.friends -= 10; triggerFlash(); loadScene('ch9_3'); } }
-      ]
-    },
-    ch9_3: {
-      chapter: 9, age: 17,
-      text: `<p>Возвращение из Китая. Кто-то пишет жалобу на Марка директору.</p>`,
-      choices: [
-        { text: "Опередить его.", action: () => { stats.rep += 15; triggerFlash(); loadScene('ch10_1'); } },
-        { text: "Заплатить за молчание (5000₽).", disabled: () => (!checkMoney(5000)), action: () => { stats.money -= 5000; stats.rep -= 10; triggerFlash(); loadScene('ch10_1'); } }
-      ]
-    },
-    ch10_1: {
-      chapter: 10, age: 18, title: "Глава 10: Универ",
-      text: `<p>Университет. Лера предлагает встречаться.</p>`,
-      choices: [
-        { text: "Начать отношения с Лерой (5000₽).", disabled: () => (!checkMoney(5000)), action: () => { stats.money -= 5000; stats.love -= 30; flags.brokeUp = true; triggerFlash(); setMood('danger'); loadScene('ch10_2'); } },
-        { text: "Отказать Лере.", action: () => { stats.love += 20; triggerFlash(); loadScene('ch10_2'); } }
-      ]
-    },
-    ch10_2: {
-      chapter: 10, age: 18,
-      text: `<p><span class="friend">Даша</span> просит вложить в бизнес 15 000₽.</p>`,
-      choices: [
-        { text: "Согласиться на бизнес (15 000₽).", disabled: () => (!checkMoney(15000)), action: () => { stats.money -= 15000; flags.dashaFriend = true; stats.rep += 10; stats.study += 10; triggerFlash(); loadScene('ch10_3'); } },
-        { text: "Отказаться.", action: () => { stats.rep -= 5; triggerFlash(); loadScene('ch10_3'); } }
-      ]
-    },
-    ch10_3: {
-      chapter: 10, age: 18,
-      text: `<p>Отец в больнице. Нужны деньги на операцию (50 000₽).</p>`,
-      choices: [
-        { text: "Согласиться на криминал (50 000₽).", action: () => { stats.money += 50000; stats.rep -= 20; flags.criminal = true; triggerFlash(); setMood('danger'); loadScene('ch11_1'); } },
-        { text: "Взять кредит на операцию (50 000₽).", action: () => { stats.money += 50000; stats.study += 10; stats.rep += 5; triggerFlash(); loadScene('ch11_1'); } }
-      ]
-    },
-    ch11_1: {
-      chapter: 11, age: 19, title: "Глава 11: Буткемп",
-      text: `<p>Марка зовут на буткемп. <span class="love-highlight">Бальжин</span> против.</p>`,
-      choices: [
-        { text: "Согласиться на буткемп.", action: () => { stats.gaming += 30; stats.study -= 20; stats.money += 20000; flags.esports = true; triggerFlash(); setMood('work'); loadScene('ch11_2'); } },
-        { text: "Отказаться.", action: () => { stats.study += 20; triggerFlash(); loadScene('ch11_2'); } }
-      ]
-    },
-    ch11_2: {
-      chapter: 11, age: 19,
-      text: `<p>Марка подставляют, нужен адвокат (25 000₽). Ваня Кондаков помнит старые обиды, но готов выслушать Марка и дать ему шанс всё исправить.</p>`,
-      choices: [
-        { text: "Принять помощь Кондакова.", disabled: () => (!flags.vanyaFriend), action: () => { stats.rep += 20; stats.money += 10000; triggerFlash(); loadScene('ch11_3'); } },
-        { text: "Нанять адвоката (25 000₽).", disabled: () => (!checkMoney(25000)), action: () => { stats.money -= 25000; stats.rep += 20; triggerFlash(); loadScene('ch11_3'); } },
-        { text: "Попробовать помириться с Ваней (5000₽).", disabled: () => (!checkMoney(5000)), action: () => { stats.money -= 5000; flags.vanyaFriend = true; stats.rep += 5; triggerFlash(); loadScene('ch11_3'); } },
-        { text: "Смириться с обвинением (тюрьма).", action: () => { flags.criminal = true; stats.rep -= 20; triggerFlash(); setMood('danger'); loadScene('ch11_3'); } }
-      ]
-    },
-    ch11_3: {
-      chapter: 11, age: 19,
-      text: `<p><span class="friend">Даша</span> ссорится с <span class="love-highlight">Бальжин</span>.</p>`,
-      choices: [
-        { text: "Успокоить Бальжин (3000₽).", disabled: () => (!checkMoney(3000)), action: () => { stats.money -= 3000; stats.love += 15; triggerFlash(); setMood('love'); loadScene('ch12_1'); } },
-        { text: "Сказать, что она параноик.", action: () => { stats.love -= 15; triggerFlash(); loadScene('ch12_1'); } }
-      ]
-    },
-    ch12_1: {
-      chapter: 12, age: 20, title: "Глава 12: Мажор",
-      text: `<p>Юношеский Мажор. Призовой фонд 100 000₽.</p>`,
-      choices: [
-        { text: "Рискнуть.", action: () => { if (stats.gaming > 40) { flags.majorWin = true; stats.money += 100000; stats.rep += 30; } triggerFlash(); loadScene('ch12_2'); } },
-        { text: "Играть по тактике.", action: () => { if (stats.gaming > 25) { flags.majorWin = true; stats.money += 50000; stats.rep += 20; } triggerFlash(); loadScene('ch12_2'); } }
-      ]
-    },
-    ch12_2: {
-      chapter: 12, age: 20,
-      text: `<p>После Мажора Марка зовут в клуб. Проблемы с запястьем.</p>`,
-      choices: [
-        { text: "Согласиться на укол.", action: () => { stats.gaming += 15; stats.rep -= 10; flags.addicted = true; triggerFlash(); loadScene('ch12_3'); } },
-        { text: "Уйти в менеджмент.", action: () => { flags.teamManager = true; stats.gaming += 10; stats.rep += 10; triggerFlash(); loadScene('ch12_3'); } }
-      ]
-    },
-    ch12_3: {
-      chapter: 12, age: 20,
-      text: `<p><span class="friend">Руслан</span> устраивает вечеринку.</p>`,
-      choices: [
-        { text: "Уйти ради Бальжин.", action: () => { stats.love += 20; triggerFlash(); setMood('love'); loadScene('ch13_1'); } },
-        { text: "Остаться тусить (5000₽).", disabled: () => (!checkMoney(5000)), action: () => { stats.money -= 5000; flags.friends += 10; stats.love -= 10; triggerFlash(); loadScene('ch13_1'); } }
-      ]
-    },
-    ch13_1: {
-      chapter: 13, age: 21, title: "Глава 13: Зависимость",
-      text: `<p>Марк подсел на обезболивающие. Реабилитация (40 000₽).</p>`,
-      choices: [
-        { text: "Принять помощь Бальжин (40 000₽).", disabled: () => (!checkMoney(40000)), action: () => { stats.money -= 40000; flags.addicted = false; stats.rep += 10; stats.love += 10; triggerFlash(); loadScene('ch13_2'); } },
-        { text: "Скрывать.", action: () => { flags.addicted = true; stats.rep -= 20; triggerFlash(); setMood('danger'); loadScene('ch13_2'); } }
-      ]
-    },
-    ch13_2: {
-      chapter: 13, age: 21,
-      text: `<p>Из-за старых дел Марка подставляют.</p>`,
-      choices: [
-        { text: "Бороться (суд).", action: () => { if (stats.rep > 20) { stats.rep += 10; triggerFlash(); loadScene('ch13_3'); } else { flags.criminal = true; triggerFlash(); loadScene('ch13_3'); } } },
-        { text: "Сбежать (20 000₽).", disabled: () => (!checkMoney(20000)), action: () => { stats.money -= 20000; flags.criminal = true; triggerFlash(); loadScene('ch13_3'); } }
-      ]
-    },
-    ch13_3: {
-      chapter: 13, age: 21,
-      text: `<p>Новая жизнь. <span class="friend">Даша</span> звонит, что <span class="love-highlight">Бальжин</span> ждет ребенка.</p>`,
-      choices: [
-        { text: "Вернуться к Бальжин.", action: () => { stats.love += 20; flags.kid = true; triggerFlash(); setMood('love'); loadScene('ch14_1'); } },
-        { text: "Уехать.", action: () => { stats.rep += 5; triggerFlash(); loadScene('ch14_1'); } }
-      ]
-    },
-    ch14_1: {
-      chapter: 14, age: 22, title: "Глава 14: Новая жизнь",
-      text: `<p>Марк работает в школе. Встречает <span class="teacher">Людмилу Викторовну</span>.</p>`,
-      choices: [
-        { text: "Попросить прощения.", action: () => { stats.rep += 10; triggerFlash(); loadScene('ch14_2'); } },
-        { text: "Пройти мимо.", action: () => { stats.rep -= 10; triggerFlash(); loadScene('ch14_2'); } }
-      ]
-    },
-    ch14_2: {
-      chapter: 14, age: 22,
-      text: `<p>Начальник предлагает взятку за хорошее место.</p>`,
-      choices: [
-        { text: "Отказаться.", action: () => { stats.rep += 15; triggerFlash(); loadScene('ch14_3'); } },
-        { text: "Согласиться (100 000₽).", action: () => { stats.money += 100000; stats.rep -= 20; triggerFlash(); setMood('danger'); loadScene('ch14_3'); } }
-      ]
-    },
-    ch14_3: {
-      chapter: 14, age: 22,
-      text: `<p>Встреча с <span class="love-highlight">Бальжин</span>. Второй шанс.</p>`,
-      choices: [
-        { text: "Начать заново.", action: () => { stats.love += 20; flags.brokeUp = false; triggerFlash(); setMood('love'); loadScene('ch15_1'); } },
-        { text: "Отказаться.", action: () => { stats.love -= 10; triggerFlash(); loadScene('ch15_1'); } }
-      ]
-    },
-    ch15_1: {
-      chapter: 15, age: 23, title: "Глава 15: Свадьба",
-      text: `<p>Свадьба. Нужно 50 000₽.</p>`,
-      choices: [
-        { text: "Оплатить свадьбу (50 000₽).", disabled: () => (!checkMoney(50000)), action: () => { stats.money -= 50000; stats.rep += 10; flags.friends += 10; flags.married = true; flags.baikalLove = true; flags.brokeUp = false; triggerFlash(); setMood('love'); loadScene('ch15_2'); } },
-        { text: "Скромная свадьба.", action: () => { stats.love += 15; flags.married = true; flags.baikalLove = true; flags.brokeUp = false; triggerFlash(); setMood('love'); loadScene('ch15_2'); } }
-      ]
-    },
-    ch15_2: {
-      chapter: 15, age: 23,
-      text: `<p>Бальжин беременна.</p>`,
-      choices: [
-        { text: "Обрадоваться.", action: () => { flags.kid = true; stats.love += 20; triggerFlash(); loadScene('ch15_3'); } },
-        { text: "Испугаться, но взять ответственность.", action: () => { flags.kid = true; stats.love -= 10; triggerFlash(); loadScene('ch15_3'); } }
-      ]
-    },
-    ch15_3: {
-      chapter: 15, age: 23,
-      text: `<p>Родился сын. <span class="friend">Нюшофарин</span> предлагает бизнес (200 000₽).</p>`,
-      choices: [
-        { text: "Вложиться в бизнес (200 000₽).", disabled: () => (!checkMoney(200000)), action: () => { stats.money -= 200000; stats.rep += 10; triggerFlash(); loadScene('ch16_1'); } },
-        { text: "Отказаться.", action: () => { stats.love += 20; triggerFlash(); loadScene('ch16_1'); } }
-      ]
-    },
-    ch16_1: {
-      chapter: 16, age: 24, title: "Глава 16: Кризис",
-      text: `<p>Ссора с <span class="love-highlight">Бальжин</span>.</p>`,
-      choices: [
-        { text: "Просить прощения.", action: () => { stats.love += 20; triggerFlash(); loadScene('ch16_2'); } },
-        { text: "Развод.", action: () => { flags.brokeUp = true; flags.married = false; stats.love -= 30; triggerFlash(); setMood('danger'); loadScene('ch16_2'); } }
-      ]
-    },
-    ch16_2: {
-      chapter: 16, age: 24,
-      text: `<p>Одиночество. <span class="friend">Алтана</span> предлагает работу.</p>`,
-      choices: [
-        { text: "Стать блогером.", action: () => { flags.blogger = true; stats.rep += 10; triggerFlash(); loadScene('ch16_3'); } },
-        { text: "Работать у Алтаны (30 000₽).", action: () => { stats.money += 30000; stats.rep += 10; triggerFlash(); loadScene('ch16_3'); } }
-      ]
-    },
-    ch16_3: {
-      chapter: 16, age: 24,
-      text: `<p>Дубай. Деньги есть, но он один. Если остаться — можно спустить почти всё и оказаться на грани.</p>`,
-      choices: [
-        { text: "Вернуться (50 000₽).", disabled: () => (!checkMoney(50000)), action: () => { stats.money -= 50000; stats.love += 20; triggerFlash(); loadScene('ch17_1'); } },
-        { text: "Остаться (спустить почти всё, останется 150₽ — риск финала).", action: () => { stats.money = 150; stats.rep -= 10; triggerFlash(); setMood('danger'); loadScene('ch17_1'); } }
-      ]
-    },
-    ch17_1: {
-      chapter: 17, age: 25, title: "Глава 17: Возвращение",
-      text: `<p><span class="friend">Аким</span> и <span class="friend">Руслан</span> предлагают автосервис (100 000₽). Руслан помнит, что вы помогли ему с листьями.</p>`,
-      choices: [
-        { text: "Согласиться (100 000₽).", disabled: () => (!checkMoney(100000) || !flags.ruslanHelped), action: () => { stats.money -= 100000; flags.friends += 20; stats.rep += 10; triggerFlash(); loadScene('ch17_2'); } },
-        { text: "Отказаться.", action: () => { stats.rep -= 5; triggerFlash(); loadScene('ch17_2'); } }
-      ]
-    },
-    ch17_2: {
-      chapter: 17, age: 25,
-      text: `<p>Ультиматум Бальжин.</p>`,
-      choices: [
-        { text: "Выбрать семью.", action: () => { stats.love += 20; stats.rep -= 10; triggerFlash(); loadScene('ch17_3'); } },
-        { text: "Выбрать бизнес (50 000₽).", action: () => { stats.money += 50000; stats.rep += 20; stats.love -= 20; triggerFlash(); loadScene('ch17_3'); } }
-      ]
-    },
-    ch17_3: {
-      chapter: 17, age: 25,
-      text: `<p>Марку угрожают бандиты. На пороге появляется <span class="friend">Ваня Кондаков</span>.</p>`,
-      choices: [
-        { text: "Довериться Кондакову.", disabled: () => (!flags.vanyaFriend), action: () => { stats.rep += 30; stats.money += 200000; triggerFlash(); loadScene('ch18_1'); } },
-        { text: "Взять деньги у бандитов (500 000₽).", action: () => { stats.money += 500000; stats.rep -= 20; triggerFlash(); loadScene('ch18_1'); } }
-      ]
-    },
-    ch18_1: {
-      chapter: 18, age: 26, title: "Глава 18: Конец",
-      text: `<p>Прошло ещё четыре года. Марку исполнилось 30 лет. Пора подвести итоги этой жизни.</p>`,
-      choices: [
-        { text: "Подвести итоги.", action: () => { triggerFlash(); loadScene('final_calc'); } }
-      ]
-    },
-    final_calc: { chapter: 30, age: 30, text: "..." }
-  };
-
-  function loadScene(sceneKey) {
-    if (checkBankruptcy() || flags.gameEnded) return;
-    const scene = scenes[sceneKey];
-    if (!scene && sceneKey !== 'final_calc') {
-      sceneTransitionPending = false;
-      console.error('Не найдена сцена:', sceneKey);
-      storyText.textContent = 'Не удалось загрузить событие. Попробуйте перезапустить игру.';
-      choicesContainer.innerHTML = '';
-      return;
-    }
-
-    sceneTransitionPending = true;
-    currentSceneKey = sceneKey;
-    const myToken = ++sceneToken;
-    choicesContainer.innerHTML = '';
-    choicesContainer.style.opacity = '0';
-    restartBtn.style.display = 'none';
-    eventCardContainer.innerHTML = '';
-    eventCardContainer.style.display = 'none';
-
-    window.setTimeout(() => {
-      if (myToken !== sceneToken || flags.gameEnded) return;
-      if (sceneKey === 'final_calc') {
-        chapterStatus.innerText = '30 ЛЕТ | ИТОГИ ЖИЗНИ';
-        generateEnding('normal');
-        sceneTransitionPending = false;
-        return;
-      }
-
-      updateBackgroundByAge(scene.age);
-      chapterStatus.innerText = `${scene.age} ЛЕТ | ${scene.title || 'ГЛАВА ' + scene.chapter}`;
-      storyText.innerHTML = scene.text || '<p>Событие пока не содержит описания.</p>';
-      updateStatsUI();
-      if (flags.gameEnded || myToken !== sceneToken) return;
-
-      (scene.choices || []).forEach((choice, index) => {
-        const btn = document.createElement('button');
-        btn.className = 'choice-btn';
-        btn.innerText = choice.text || 'Продолжить';
-        const unavailable = typeof choice.disabled === 'function' ? choice.disabled() : Boolean(choice.disabled);
-        if (unavailable || typeof choice.action !== 'function') {
-          btn.classList.add('disabled');
-          btn.disabled = true;
-          btn.setAttribute('aria-disabled', 'true');
-        } else {
-          btn.addEventListener('click', () => choose(choice.action, btn));
-        }
-        btn.style.opacity = '0';
-        btn.style.transform = 'translateY(10px)';
-        btn.style.transition = 'opacity .3s ease, transform .3s ease';
-        choicesContainer.appendChild(btn);
-        window.setTimeout(() => {
-          if (myToken === sceneToken) { btn.style.opacity = '1'; btn.style.transform = 'translateY(0)'; }
-        }, index * 80);
-      });
-      choicesContainer.style.opacity = '1';
-      sceneTransitionPending = false;
-    }, 200);
-  }
-
-  function choose(action, button) {
-    if (sceneTransitionPending || !button || button.disabled || flags.gameEnded) return;
-    sceneTransitionPending = true;
-    choicesContainer.querySelectorAll('button').forEach(item => { item.disabled = true; });
-    const previousSceneToken = sceneToken;
-    try {
-      action();
-      updateStatsUI();
-      if (checkBankruptcy() || flags.gameEnded) return;
-
-      // Случайное событие запускается только после того, как loadScene завершил переход.
-      const destinationToken = sceneToken;
-      if (destinationToken !== previousSceneToken) {
-        window.setTimeout(() => {
-          if (destinationToken !== sceneToken || flags.gameEnded) return;
-          if (Math.random() < 0.35 && currentSceneKey !== 'final_calc') {
-            const totalWeight = randomEvents.reduce((sum, item) => sum + (item.weight || 1), 0);
-            let roll = Math.random() * totalWeight;
-            const event = randomEvents.find(item => (roll -= (item.weight || 1)) <= 0) || randomEvents[randomEvents.length - 1];
-            showRandomEvent(event);
-          }
-        }, 230);
-      } else {
-        // Действие без смены сцены: разблокируем интерфейс.
-        sceneTransitionPending = false;
-        choicesContainer.querySelectorAll('button').forEach(item => { item.disabled = false; });
-      }
-    } catch (error) {
-      console.error('Ошибка выбора:', error);
-      sceneTransitionPending = false;
-      choicesContainer.querySelectorAll('button').forEach(item => { item.disabled = false; });
-    }
-  }
-
-  function generateEnding(type) {
-    if (flags.gameEnded && type !== 'bankrupt') return;
-    if (type !== 'bankrupt' && checkBankruptcy()) return;
-    let title = '', endingText = '';
-
-    if (type === 'bankrupt') {
-      endGameBankrupt();
-      return;
-    }
-
-    if (stats.money >= 1000000 && flags.friends > 30) { title = 'Империя'; endingText = 'Марк сколотил миллион. Друзья работают на него. Бальжин рядом.'; }
-    else if (flags.baikalLove && stats.love > 60 && flags.married && !flags.brokeUp) { title = 'Любовь на Байкале'; endingText = 'Марк и Бальжин вместе много лет.'; }
-    else if (flags.studyProject && stats.study > 50) { title = 'Гений науки'; endingText = 'Марк стал выдающимся ученым.'; }
-    else if (stats.love > 50 && flags.brokeUp) { title = 'Любовь всей жизни'; endingText = 'Марк и Бальжин расстались, но он всю жизнь помнил её.'; }
-    else {
-      if (stats.study > 40) { title = 'Одинокий ум'; endingText = 'Марк был отличником, но остался один.'; }
-      else if (stats.gaming > 40) { title = 'Задрот'; endingText = 'Марк так и остался в играх.'; }
-      else { title = 'Серая жизнь'; endingText = 'Марк прожил жизнь, но ничего не добился.'; }
-    }
-
-    flags.gameEnded = true;
-    storyText.innerHTML = `<div class="ending-screen"><div class="ending-tag">ФИНАЛ: ${title}</div><h2>Судьба Марка (30 лет)</h2><p>${endingText}</p><br><p style="font-size:.9rem;color:#6b7280;">Статы: Учеба (${stats.study}) | Киберспорт (${stats.gaming}) | Любовь (${stats.love}) | Репутация (${stats.rep}) | Баланс (${stats.money}₽) | Энергия (${stats.energy}) | Стресс (${stats.stress})</p></div>`;
-    restartBtn.style.display = 'block';
-    updateStatsUI();
-  }
-
-  const shootingModal = document.getElementById('shootingModal');
-  const shootingCanvas = document.getElementById('shootingCanvas');
-  const shootCtx = shootingCanvas.getContext('2d');
-  const SHOOT_GOAL = 15;
-  const shooting = {
-    active:false, raf:0, last:0, time:60, hits:0, hp:100, mana:100,
-    targets:[], particles:[], pointer:{x:500,y:430}, heroX:500,
-    cooldown:{q:0,w:0,e:0}, slow:0, shake:0, damageFlash:0, rewardClaimed:false
-  };
-
-  function updateShootingHud() {
-    document.getElementById('shootHpText').textContent = `${Math.ceil(shooting.hp)} / 100`;
-    document.getElementById('shootHpBar').style.width = `${Math.max(0,shooting.hp)}%`;
-    document.getElementById('shootManaText').textContent = Math.floor(shooting.mana);
-    document.getElementById('shootManaBar').style.width = `${Math.max(0,shooting.mana)}%`;
-    document.getElementById('shootTime').textContent = Math.max(0,Math.ceil(shooting.time));
-    [['q','Q'],['w','W'],['e','E']].forEach(([key,label]) => {
-      const cd = shooting.cooldown[key];
-      const el = document.getElementById('cd'+label);
-      const btn = document.getElementById('ability'+label);
-      el.textContent = cd > 0 ? cd.toFixed(1) : '';
-      btn.classList.toggle('on-cd',cd > 0);
-      btn.disabled = !shooting.active || cd > 0 || (key !== 'e' && shooting.mana < (key === 'q' ? 25 : 35));
-    });
-    const rewardLabel = document.getElementById('shootingRewardLabel');
-    const gameButton = document.getElementById('shootingGameBtn');
-    if (flags.shootingRewardClaimed || flags.gameEnded) {
-      rewardLabel.textContent = '· награда получена'; gameButton.disabled = true;
-    } else { rewardLabel.textContent = '· награда 10 000 ₽'; gameButton.disabled = false; }
-  }
-
-  function openShootingGame() {
-    if (flags.shootingRewardClaimed || flags.gameEnded) return;
-    shootingModal.classList.add('open');
-    document.getElementById('shootStartBtn').focus();
-    drawShootingScene();
-    updateShootingHud();
-  }
-  function closeShootingGame() {
-    shooting.active = false;
-    cancelAnimationFrame(shooting.raf);
-    shootingModal.classList.remove('open');
-    updateShootingHud();
-  }
-  function reloadShootingGame() {
-    shooting.active = false; cancelAnimationFrame(shooting.raf);
-    shooting.time=60; shooting.hits=0; shooting.hp=100; shooting.mana=100;
-    shooting.targets=[]; shooting.particles=[]; shooting.cooldown={q:0,w:0,e:0};
-    shooting.slow=0; shooting.shake=0; shooting.damageFlash=0;
-    document.getElementById('shootingResult').textContent='Линия спокойна. Готовься к атаке.';
-    document.getElementById('shootStartBtn').disabled=false;
-    document.getElementById('abilityDescription').textContent='Уничтожь 15 вражеских крипов, пока они не разрушили Древний.';
-    updateShootingHud(); drawShootingScene();
-  }
-  function spawnShootingTarget() {
-    const laneY = 150 + Math.random()*160;
-    const elite = Math.random() < .18;
-    shooting.targets.push({
-      x:105+Math.random()*230, y:laneY, r:elite?23:17,
-      hp:elite?2:1, maxHp:elite?2:1,
-      vx:elite?25:38+Math.random()*14,
-      phase:Math.random()*6.28, attack:0, elite
-    });
-  }
-  function startShootingGame() {
-    if (flags.shootingRewardClaimed || shooting.active || flags.gameEnded) return;
-    reloadShootingGame(); shooting.active=true; shooting.last=performance.now();
-    document.getElementById('shootStartBtn').disabled=true;
-    document.getElementById('shootingResult').textContent='Вражеская волна приближается. Защищай Древний!';
-    for(let i=0;i<5;i++) spawnShootingTarget();
-    shooting.raf=requestAnimationFrame(shootingLoop);
-  }
-
-  function drawTree(c,x,y,s=1) {
-    c.save(); c.translate(x,y); c.scale(s,s);
-    c.fillStyle='#392d20'; c.fillRect(-4,0,8,24);
-    const g=c.createRadialGradient(-5,-15,2,0,-12,28);
-    g.addColorStop(0,'#78905a');g.addColorStop(1,'#172d25');
-    c.fillStyle=g;c.beginPath();c.arc(0,-15,24,0,Math.PI*2);c.fill();
-    c.restore();
-  }
-  function drawTower(c,x,y,enemy=false) {
-    c.save();c.translate(x,y);
-    c.fillStyle='#11191a';c.beginPath();c.ellipse(0,14,34,13,0,0,Math.PI*2);c.fill();
-    c.fillStyle=enemy?'#5c2724':'#68775a';
-    c.beginPath();c.moveTo(-20,10);c.lineTo(-14,-42);c.lineTo(0,-58);c.lineTo(14,-42);c.lineTo(20,10);c.closePath();c.fill();
-    c.strokeStyle=enemy?'#d16a48':'#c6b67a';c.lineWidth=3;c.stroke();
-    c.fillStyle=enemy?'#ff633f':'#a9d8a1';c.shadowColor=c.fillStyle;c.shadowBlur=15;
-    c.beginPath();c.arc(0,-32,7,0,Math.PI*2);c.fill();c.shadowBlur=0;
-    c.restore();
-  }
-  function drawAncient(c) {
-    c.save();c.translate(500,475);
-    c.fillStyle='#111a17';c.beginPath();c.ellipse(0,18,120,28,0,0,Math.PI*2);c.fill();
-    c.fillStyle='#5b6954';c.strokeStyle='#c1a66b';c.lineWidth=3;
-    c.beginPath();c.moveTo(-72,14);c.lineTo(-55,-35);c.lineTo(-26,-55);c.lineTo(0,-88);c.lineTo(27,-54);c.lineTo(57,-34);c.lineTo(73,14);c.closePath();c.fill();c.stroke();
-    c.fillStyle='#a9e3bc';c.shadowColor='#69dca0';c.shadowBlur=25;
-    c.beginPath();c.arc(0,-25,13,0,Math.PI*2);c.fill();c.shadowBlur=0;
-    c.restore();
-  }
-  function drawCreep(c,t,now) {
-    c.save();c.translate(t.x,t.y+Math.sin(now/180+t.phase)*2);
-    c.fillStyle='#050807';c.beginPath();c.ellipse(0,17,t.r+8,7,0,0,Math.PI*2);c.fill();
-    c.fillStyle=t.elite?'#6d2924':'#8c4935';c.strokeStyle='#d5b17a';c.lineWidth=2;
-    c.beginPath();c.arc(0,-3,t.r*.72,0,Math.PI*2);c.fill();c.stroke();
-    c.fillStyle='#d9c39a';c.fillRect(-t.r*.85,3, t.r*1.7,7);
-    c.fillStyle='#e7d8b8';c.fillRect(-t.r*.95,-t.r-8, t.r*1.9,4);
-    c.fillStyle='#c84b3e';c.fillRect(-t.r*.95,-t.r-8,(t.r*1.9)*(t.hp/t.maxHp),4);
-    c.fillStyle='#f8c56d';c.beginPath();c.arc(-5,-5,2,0,Math.PI*2);c.arc(5,-5,2,0,Math.PI*2);c.fill();
-    c.restore();
-  }
-  function drawShootingScene(now=performance.now()) {
-    const c=shootCtx,w=shootingCanvas.width,h=shootingCanvas.height;
-    c.clearRect(0,0,w,h);
-    const bg=c.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#263b32');bg.addColorStop(.52,'#172a25');bg.addColorStop(1,'#0b1514');
-    c.fillStyle=bg;c.fillRect(0,0,w,h);
-    // Forest canopy and distant fog
-    for(let i=0;i<12;i++){const x=i*94+((i%2)*20);drawTree(c,x,70+(i%3)*22,.85+(i%3)*.18);}
-    const fog=c.createLinearGradient(0,80,0,390);fog.addColorStop(0,'#9aa98a00');fog.addColorStop(1,'#9aa98a18');c.fillStyle=fog;c.fillRect(0,70,w,330);
-    // Stone lane, edge and runes
-    c.fillStyle='#4b4c3b';c.beginPath();c.moveTo(0,130);c.lineTo(1000,130);c.lineTo(1000,430);c.lineTo(0,430);c.closePath();c.fill();
-    c.fillStyle='#555747';c.beginPath();c.moveTo(0,170);c.lineTo(1000,170);c.lineTo(1000,395);c.lineTo(0,395);c.closePath();c.fill();
-    c.strokeStyle='#77745a';c.lineWidth=3;c.setLineDash([18,14]);c.beginPath();c.moveTo(0,282);c.lineTo(1000,282);c.stroke();c.setLineDash([]);
-    for(let x=30;x<1000;x+=80){c.fillStyle='#8c8663';c.globalAlpha=.22;c.fillRect(x,185+(x%3)*15,36,3);c.globalAlpha=1;}
-    // Rocks, roots and lane-side foliage
-    for(let i=0;i<16;i++){const x=(i*71+31)%1000,y=i%2?145:410;c.fillStyle=i%2?'#39453a':'#303b32';c.beginPath();c.ellipse(x,y,18+(i%3)*5,8,0,0,Math.PI*2);c.fill();}
-    for(let i=0;i<9;i++)drawTree(c,i*130+35,450,.62);
-    drawTower(c,80,270,true);drawTower(c,920,270,false);drawAncient(c);
-    // Enemy wave progress and target units
-    shooting.targets.forEach(t=>drawCreep(c,t,now));
-    // Hero
-    c.save();c.translate(shooting.heroX,430);
-    c.fillStyle='#050807';c.beginPath();c.ellipse(0,14,27,9,0,0,Math.PI*2);c.fill();
-    c.fillStyle='#263e55';c.strokeStyle='#c6b17a';c.lineWidth=3;
-    c.beginPath();c.moveTo(-18,8);c.lineTo(-14,-24);c.lineTo(0,-39);c.lineTo(14,-24);c.lineTo(18,8);c.closePath();c.fill();c.stroke();
-    c.fillStyle='#dfc18a';c.beginPath();c.arc(0,-35,11,0,Math.PI*2);c.fill();
-    c.strokeStyle='#8fd7c2';c.lineWidth=4;c.beginPath();c.moveTo(15,-13);c.lineTo(31,-35);c.stroke();
-    c.restore();
-    // Spell and hit particles
-    shooting.particles.forEach(p=>{c.globalAlpha=Math.max(0,p.life);c.fillStyle=p.color;c.shadowColor=p.color;c.shadowBlur=12;c.beginPath();c.arc(p.x,p.y,p.size||4,0,Math.PI*2);c.fill();});
-    c.globalAlpha=1;c.shadowBlur=0;
-    if(shooting.damageFlash>0){c.fillStyle=`rgba(190,35,28,${shooting.damageFlash*.25})`;c.fillRect(0,0,w,h);}
-    // Vignette + reticle
-    const vig=c.createRadialGradient(500,280,170,500,280,620);vig.addColorStop(0,'#00000000');vig.addColorStop(1,'#020706a8');c.fillStyle=vig;c.fillRect(0,0,w,h);
-    const p=shooting.pointer;c.strokeStyle='#f3dfaa';c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,14,0,Math.PI*2);c.moveTo(p.x-24,p.y);c.lineTo(p.x-8,p.y);c.moveTo(p.x+8,p.y);c.lineTo(p.x+24,p.y);c.moveTo(p.x,p.y-24);c.lineTo(p.x,p.y-8);c.moveTo(p.x,p.y+8);c.lineTo(p.x,p.y+24);c.stroke();
-    c.fillStyle='#f0d99c';c.font='bold 14px Manrope';c.fillText(`КРИПЫ: ${shooting.hits}/${SHOOT_GOAL}`,18,28);
-    c.fillStyle='#e3b77b';c.font='12px Manrope';c.fillText('ЗАЩИТА ДРЕВНЕГО',18,48);
-  }
-  function addSpellBurst(x,y,color,count=20) {
-    for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,s=45+Math.random()*170;shooting.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.65+Math.random()*.4,color,size:2+Math.random()*4});}
-  }
-  function shootAt(x,y) {
-    if(!shooting.active)return;
-    shooting.pointer={x,y};
-    let hit=-1;
-    for(let i=shooting.targets.length-1;i>=0;i--){const t=shooting.targets[i];if(Math.hypot(t.x-x,t.y-y)<t.r+12){hit=i;break;}}
-    if(hit>=0){
-      const t=shooting.targets[hit];t.hp--;addSpellBurst(t.x,t.y,'#e7c77f',9);
-      if(t.hp<=0){shooting.targets.splice(hit,1);shooting.hits++;addSpellBurst(t.x,t.y,'#f1a64a',18);}
-      document.getElementById('shootingResult').textContent= t.hp>0?'Попадание! У элитного крипа ещё осталось здоровье.':`Крип уничтожен! ${shooting.hits}/${SHOOT_GOAL}`;
-    } else {
-      addSpellBurst(x,y,'#b7c5b4',4);
-    }
-    if(shooting.hits>=SHOOT_GOAL){finishShootingGame(true);return;}
-    drawShootingScene();
-  }
-  function castAbility(key) {
-    if(!shooting.active || shooting.cooldown[key]>0)return;
-    const manaCost={q:25,w:35,e:0}[key];
-    if(shooting.mana<manaCost)return;
-    if(key==='q'){
-      shooting.mana-=25;shooting.cooldown.q=5;
-      const x=shooting.pointer.x,y=shooting.pointer.y;
-      addSpellBurst(x,y,'#ff8b42',48);
-      for(let i=shooting.targets.length-1;i>=0;i--){const t=shooting.targets[i];if(Math.hypot(t.x-x,t.y-y)<100){t.hp-=2;if(t.hp<=0){shooting.targets.splice(i,1);shooting.hits++;addSpellBurst(t.x,t.y,'#ffbd68',18);}}}
-      document.getElementById('abilityDescription').textContent='Огненный шар! Урон по области.';
-    } else if(key==='w'){
-      shooting.mana-=35;shooting.cooldown.w=8;shooting.slow=3;
-      addSpellBurst(500,280,'#8bdcff',65);
-      document.getElementById('abilityDescription').textContent='Ледяной взрыв замедлил всех крипов на 3 секунды.';
-    } else {
-      if(shooting.hp>=100)return;
-      shooting.hp=Math.min(100,shooting.hp+35);shooting.cooldown.e=12;
-      addSpellBurst(shooting.heroX,430,'#8de6b2',30);
-      document.getElementById('abilityDescription').textContent='Восстановлено 35 здоровья.';
-    }
-    if(shooting.hits>=SHOOT_GOAL){finishShootingGame(true);return;}
-    updateShootingHud();drawShootingScene();
-  }
-  function shootingLoop(now) {
-    if(!shooting.active)return;
-    const dt=Math.min((now-shooting.last)/1000,.04);shooting.last=now;
-    shooting.time-=dt;shooting.mana=Math.min(100,shooting.mana+dt*5);
-    shooting.slow=Math.max(0,shooting.slow-dt);
-    shooting.damageFlash=Math.max(0,shooting.damageFlash-dt*2);
-    Object.keys(shooting.cooldown).forEach(k=>shooting.cooldown[k]=Math.max(0,shooting.cooldown[k]-dt));
-    shooting.targets.forEach(t=>{
-      t.x+=t.vx*dt*(shooting.slow>0?.25:1);
-      t.y+=Math.sin(now/360+t.phase)*8*dt;
-      t.attack+=dt;
-      if(t.x>850 && t.attack>1.8){t.attack=0;shooting.hp=Math.max(0,shooting.hp-(t.elite?12:7));shooting.damageFlash=.8;shooting.targets.splice(shooting.targets.indexOf(t),1);}
-    });
-    shooting.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=dt*1.5;});
-    shooting.particles=shooting.particles.filter(p=>p.life>0);
-    if(shooting.targets.length<7 && Math.random()<dt*.75)spawnShootingTarget();
-    if(shooting.hp<=0){finishShootingGame(false,'Древний пал. Герой пал — попробуй ещё раз.');return;}
-    if(shooting.time<=0){finishShootingGame(false,`Время вышло. Уничтожено крипов: ${shooting.hits}/${SHOOT_GOAL}.`);return;}
-    updateShootingHud();drawShootingScene(now);shooting.raf=requestAnimationFrame(shootingLoop);
-  }
-  function finishShootingGame(won,message='') {
-    shooting.active=false;cancelAnimationFrame(shooting.raf);
-    const result=document.getElementById('shootingResult');
-    if(flags.gameEnded){result.textContent='Основная игра завершена.';return;}
-    if(won){
-      if(!flags.shootingRewardClaimed){
-        flags.shootingRewardClaimed=true;stats.money+=10000;updateStatsUI();updateShootingHud();
-        result.textContent='ПОБЕДА! Линия удержана. +10 000 ₽ добавлено к балансу.';
-        log('⚔ Защитил Древний! +10 000₽');
-      } else result.textContent='Награда за эту мини-игру уже получена.';
-    } else result.textContent=message||`Поражение. Уничтожено крипов: ${shooting.hits}/${SHOOT_GOAL}. Попробуй другую тактику.`;
-    document.getElementById('shootStartBtn').disabled=flags.shootingRewardClaimed;
-    updateShootingHud();drawShootingScene();
-  }
-  function canvasPoint(event){
-    const r=shootingCanvas.getBoundingClientRect();
-    return {x:(event.clientX-r.left)*shootingCanvas.width/r.width,y:(event.clientY-r.top)*shootingCanvas.height/r.height};
-  }
-  shootingCanvas.addEventListener('pointermove',e=>{shooting.pointer=canvasPoint(e);if(!shooting.active)drawShootingScene();});
-  shootingCanvas.addEventListener('pointerdown',e=>{e.preventDefault();const p=canvasPoint(e);shootAt(p.x,p.y);});
-  document.getElementById('abilityQ').addEventListener('click',()=>castAbility('q'));
-  document.getElementById('abilityW').addEventListener('click',()=>castAbility('w'));
-  document.getElementById('abilityE').addEventListener('click',()=>castAbility('e'));
-  document.addEventListener('keydown',e=>{
-    if(!shootingModal.classList.contains('open'))return;
-    if(e.code==='Space'){e.preventDefault();shootAt(shooting.pointer.x,shooting.pointer.y);}
-    if(e.key.toLowerCase()==='q')castAbility('q');
-    if(e.key.toLowerCase()==='w')castAbility('w');
-    if(e.key.toLowerCase()==='e')castAbility('e');
-    if(e.key==='Escape')closeShootingGame();
-  });
-  shootingModal.addEventListener('click',e=>{if(e.target===shootingModal)closeShootingGame();});
-
-  function resetGame() {
-    sceneTransitionPending = false;
-    sceneToken++;
-    flags.isBankrupt = false;
-    flags.gameEnded = false;
-    closeShootingGame();
-    stats = { study: 0, gaming: 0, love: 0, rep: 0, money: 5000, energy: 100, stress: 0 };
-    flags = {
-      gf: 'balzhin', esports: false, married: false, kid: false, brokeUp: false, criminal: false,
-      friends: 0, dashaFriend: false, baikalLove: false, addicted: false, soldSoul: false,
-      blogger: false, university: false, valeraFun: false, akimStrong: false,
-      altanaSecret: false, savedAltana: false, majorWin: false, teamManager: false, csLegend: false,
-      vanyaFriend: false, abasheevaFriend: false, isBankrupt: false, studyProject: false,
-      doorFixed: false, ruslanHelped: false, tournamentWon: false, shootingRewardClaimed: false,
-      gameEnded: false
-    };
-    eventLog = [];
-    achievements = new Set();
-    currentSceneKey = 'start';
-    renderLog();
-    reloadShootingGame();
-    setMood('default');
-    updateBackgroundByAge(15);
-    updateStatsUI();
-    storyText.innerHTML = '';
-    loadScene('start');
-  }
-
-  function bootStoryGame() {
-    renderLog();
-    loadScene('start');
-    const splash = document.getElementById('dotaBootScreen');
-    if (splash) {
-      // CSS handles the normal fade; this timer is a fallback for reduced/odd browser animations.
-      setTimeout(() => { splash.style.opacity = '0'; splash.style.visibility = 'hidden'; }, 4300);
-    }
-  }
-  if (document.readyState === 'complete') bootStoryGame();
-  else window.addEventListener('load', bootStoryGame, { once:true });
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6)); renderer.setSize(innerWidth,innerHeight);
+});
+updateAmmo();updateVitals();
 </script>
 </body>
 </html>
