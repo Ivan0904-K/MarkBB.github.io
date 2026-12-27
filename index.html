@@ -3,12 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Strike Arena — Mobile FPS</title>
+<title>Strike Arena — Lobby & Fix</title>
 <style>
-:root{color-scheme:dark;--gold:#e7b64b;--panel:rgba(9,14,18,.88);--muted:#aab4bc;--green:#5cd65c;--red:#ff5252}
+:root{color-scheme:dark;--gold:#e7b64b;--panel:rgba(9,14,18,.92);--muted:#aab4bc;--green:#5cd65c;--red:#ff5252;--blue:#4b9ce7}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111a20;font-family:Inter,Segoe UI,Arial,sans-serif;color:#f4f6f7;touch-action:none;user-select:none;-webkit-user-select:none}
-#game{position:fixed;inset:0}canvas{display:block;touch-action:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1116;font-family:Inter,Segoe UI,Arial,sans-serif;color:#f4f6f7;touch-action:none;user-select:none;-webkit-user-select:none}
+#game{position:fixed;inset:0;z-index:1}canvas{display:block;touch-action:none}
+
+/* ---------- Загрузочный фон (стиль CS) ---------- */
+#loadingBg{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:
+ radial-gradient(circle at 50% 35%,#1a2630 0%,#0b1116 65%,#050809 100%);
+ transition:opacity .6s ease, visibility .6s ease;}
+#loadingBg.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-content{width:min(680px,92vw);text-align:center;position:relative}
+.loader-title{font-size:clamp(26px,5vw,46px);font-weight:900;letter-spacing:6px;color:var(--gold);text-shadow:0 0 30px rgba(231,182,75,.35);margin-bottom:6px}
+.loader-sub{color:var(--muted);font-size:13px;letter-spacing:3px;text-transform:uppercase;margin-bottom:28px}
+.loader-bar{width:100%;height:6px;background:#1c2830;border-radius:3px;overflow:hidden;border:1px solid #ffffff18}
+.loader-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#e7b64b,#f3d67d);transition:width .3s ease;box-shadow:0 0 12px #e7b64b88}
+.loader-status{margin-top:12px;font-size:11px;color:#8fa0ac;letter-spacing:2px}
+.loader-grid{position:absolute;inset:0;pointer-events:none;opacity:.08;background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle,black 35%,transparent 80%)}
+/* Силуэт оружия на фоне */
+.loader-gun{position:absolute;bottom:-10px;right:-20px;width:280px;height:120px;opacity:.12;pointer-events:none}
+.loader-gun:before{content:"";position:absolute;inset:0;background:var(--gold);clip-path:polygon(0 45%,55% 30%,62% 30%,62% 55%,85% 55%,85% 70%,100% 70%,100% 85%,60% 85%,60% 70%,35% 70%,30% 100%,0 100%,8% 60%)}
+
+/* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 4px #000;z-index:2}
 .top{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 14px;background:var(--panel);border:1px solid #ffffff20;border-radius:8px;backdrop-filter:blur(8px)}
 .team{font-size:9px;letter-spacing:1px;color:var(--muted)}.score{font-size:18px;font-weight:800}.timer{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:800;font-size:15px}
@@ -21,39 +39,73 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111a20;fon
 .weapon{font-weight:800;letter-spacing:1px;font-size:13px}.weapon-sub{font-size:8px;color:var(--muted);letter-spacing:.8px;margin-top:2px}.ammo{font-size:18px;font-weight:800}.ammo span{font-size:11px;color:var(--muted)}
 .scope{position:fixed;inset:0;display:none;pointer-events:none;background:radial-gradient(circle,transparent 0 17%,#050607 17.4%);z-index:3}.scope:before,.scope:after{content:"";position:absolute;background:#111;width:1px;height:100%;left:50%;top:0}.scope:after{width:100%;height:1px;left:0;top:50%}.scope-dot{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #111;border-radius:50%;transform:translate(-50%,-50%)}
 #message{position:absolute;top:20%;left:50%;transform:translateX(-50%);font-size:13px;font-weight:800;letter-spacing:2px;color:var(--gold);opacity:0;transition:opacity .2s}
-#overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(120deg,rgba(5,9,13,.94),rgba(12,21,28,.9));z-index:5}
-.menu{width:min(440px,calc(100vw - 24px));padding:22px;background:linear-gradient(145deg,#18232b,#0c1218);border:1px solid #ffffff24;border-radius:14px;box-shadow:0 25px 90px #0009}
-.brand{font-size:10px;letter-spacing:3px;color:var(--gold);font-weight:800}.menu h1{font-size:28px;line-height:1;margin:10px 0}.menu p{color:#b6c0c8;line-height:1.5;font-size:12px}.menu button{border:0;background:var(--gold);color:#171717;padding:12px 18px;font-weight:900;letter-spacing:1px;border-radius:5px;cursor:pointer;margin-top:10px;width:100%;font-size:14px}.menu button:hover{filter:brightness(1.1)}
-.keys{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;color:#aab3bb;font-size:10px}.keys b{color:#fff}
 #toast{position:fixed;top:8px;right:8px;background:#101820ef;padding:7px 10px;border:1px solid #ffffff22;border-radius:6px;color:#dce4e9;font-size:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:8}
-/* Мобильные контролы */
-#mobileControls{position:fixed;inset:0;z-index:4;display:none;pointer-events:none}
-#mobileControls.active{display:block}
-.joystick{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);touch-action:none;pointer-events:auto}
-.joystick .knob{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.35);transform:translate(-50%,-50%);pointer-events:none}
-#joyMove{left:20px;bottom:20px}
-#joyLook{right:20px;bottom:20px}
-.action-btn{position:absolute;border-radius:50%;background:rgba(231,182,75,.25);border:2px solid rgba(231,182,75,.6);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;pointer-events:auto;touch-action:none;user-select:none}
-.action-btn:active{background:rgba(231,182,75,.5)}
-#btnFire{right:150px;bottom:40px;width:76px;height:76px;font-size:13px;background:rgba(255,82,82,.35);border-color:rgba(255,82,82,.7)}
-#btnJump{right:20px;bottom:160px;width:54px;height:54px}
-#btnReload{right:150px;bottom:130px;width:54px;height:54px}
-#btnScope{right:85px;bottom:215px;width:54px;height:54px}
-#btnCrouch{left:150px;bottom:40px;width:54px;height:54px}
-#btnBuy{left:20px;bottom:150px;width:54px;height:54px}
-#buyMenu{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.85);z-index:10;pointer-events:auto}
-.buy-panel{width:min(420px,90vw);background:#141d24;border:1px solid #ffffff33;border-radius:12px;padding:18px}
-.buy-panel h2{margin-top:0;color:var(--gold);text-align:center;font-size:16px}
+
+/* ---------- Лобби / Меню ---------- */
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(120deg,rgba(5,9,13,.96),rgba(12,21,28,.94));z-index:50;backdrop-filter:blur(4px)}
+.menu{width:min(560px,calc(100vw - 24px));padding:26px;background:linear-gradient(145deg,#18232b,#0c1218);border:1px solid #ffffff24;border-radius:14px;box-shadow:0 25px 90px #0009}
+.brand{font-size:10px;letter-spacing:3px;color:var(--gold);font-weight:800}
+.menu h1{font-size:clamp(26px,5vw,38px);line-height:1.05;margin:10px 0 8px}
+.menu p{color:#b6c0c8;line-height:1.5;font-size:12px;margin-bottom:14px}
+.menu button.primary{border:0;background:var(--gold);color:#171717;padding:14px 18px;font-weight:900;letter-spacing:1px;border-radius:6px;cursor:pointer;width:100%;font-size:15px;transition:.15s}
+.menu button.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.lobby-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0}
+.lobby-stat{background:#0e161d;border:1px solid #ffffff14;border-radius:8px;padding:10px;text-align:center}
+.lobby-stat small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px;margin-bottom:3px}
+.lobby-stat strong{font-size:18px;color:var(--gold)}
+.lobby-modes{display:flex;gap:8px;margin-bottom:14px}
+.mode-btn{flex:1;padding:10px;border-radius:6px;border:1px solid #ffffff20;background:#0e161d;color:#dfe7ec;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:.15s}
+.mode-btn.active{border-color:var(--gold);background:#1f2a17;color:var(--gold)}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;color:#aab3bb;font-size:10px}.keys b{color:#fff}
+
+/* ---------- Магазин ---------- */
+#buyMenu{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.85);z-index:60;pointer-events:auto;backdrop-filter:blur(3px)}
+.buy-panel{width:min(440px,92vw);background:#141d24;border:1px solid #ffffff33;border-radius:12px;padding:20px;box-shadow:0 20px 80px #000}
+.buy-panel h2{margin-top:0;color:var(--gold);text-align:center;font-size:16px;letter-spacing:2px}
 .buy-items{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.buy-item{background:#1f2a33;padding:10px;border-radius:8px;cursor:pointer;border:1px solid transparent;transition:0.15s;font-size:12px}
-.buy-item:hover{border-color:var(--gold)}
+.buy-item{background:#1f2a33;padding:10px;border-radius:8px;cursor:pointer;border:1px solid transparent;transition:.15s;font-size:12px;user-select:none}
+.buy-item:hover{border-color:var(--gold);transform:translateY(-1px)}
 .buy-item .name{font-weight:700}.buy-item .price{color:var(--gold);font-size:11px}
 .money-display{text-align:center;font-size:16px;margin-bottom:8px;color:var(--green)}
-@media(max-width:600px){.menu h1{font-size:24px}}
+.buy-close{width:100%;padding:10px;background:#333;border:none;color:#fff;border-radius:6px;cursor:pointer;font-size:13px;font-weight:700}
+.buy-close:hover{background:#444}
+
+/* ---------- Мобильные контролы ---------- */
+#mobileControls{position:fixed;inset:0;z-index:40;display:none;pointer-events:none}
+#mobileControls.active{display:block}
+.joystick{position:absolute;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);touch-action:none;pointer-events:auto}
+.joystick .knob{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.35);transform:translate(-50%,-50%);pointer-events:none}
+#joyMove{left:16px;bottom:16px}
+#joyLook{right:16px;bottom:16px}
+.action-btn{position:absolute;border-radius:50%;background:rgba(231,182,75,.25);border:2px solid rgba(231,182,75,.6);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;pointer-events:auto;touch-action:none;user-select:none;text-align:center;line-height:1.1;padding:2px}
+.action-btn:active{background:rgba(231,182,75,.5)}
+#btnFire{right:138px;bottom:34px;width:72px;height:72px;font-size:12px;background:rgba(255,82,82,.35);border-color:rgba(255,82,82,.7)}
+#btnJump{right:16px;bottom:140px;width:50px;height:50px}
+#btnReload{right:138px;bottom:120px;width:50px;height:50px}
+#btnScope{right:76px;bottom:196px;width:50px;height:50px}
+#btnCrouch{left:138px;bottom:34px;width:50px;height:50px}
+#btnBuy{left:16px;bottom:140px;width:50px;height:50px}
+#btnSwitch{right:196px;bottom:120px;width:50px;height:50px}
+
+@media(max-width:600px){.bottom-left{bottom:100px}.bottom-right{bottom:100px}}
 </style>
 </head>
 <body>
+
+<!-- Загрузочный фон -->
+<div id="loadingBg">
+ <div class="loader-grid"></div>
+ <div class="loader-gun"></div>
+ <div class="loader-content">
+  <div class="loader-title">STRIKE ARENA</div>
+  <div class="loader-sub">ЗАГРУЗКА ПОЛИГОНА</div>
+  <div class="loader-bar"><div class="loader-bar-fill" id="loaderFill"></div></div>
+  <div class="loader-status" id="loaderStatus">ИНИЦИАЛИЗАЦИЯ...</div>
+ </div>
+</div>
+
 <div id="game"></div>
+
 <div id="hud">
  <div class="top">
   <div><div class="team">СПЕЦНАЗ</div><div class="score" id="ctScore">0</div></div>
@@ -80,57 +132,87 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111a20;fon
  <div class="action-btn" id="btnScope">ПРИЦЕЛ</div>
  <div class="action-btn" id="btnCrouch">ПРИСЕД</div>
  <div class="action-btn" id="btnBuy">МАГАЗИН</div>
+ <div class="action-btn" id="btnSwitch">ОРУЖИЕ</div>
 </div>
 
-<div id="overlay"><div class="menu">
- <div class="brand">STRIKE ARENA / MOBILE</div>
- <h1>ПОЛИГОН<br>ОТКРЫТ</h1>
- <p>Мобильная версия с сенсорным управлением и оптимизацией FPS. Левая часть экрана — движение, правая — обзор. Кнопки действий справа.</p>
- <button id="start">НАЧАТЬ ТРЕНИРОВКУ</button>
- <div class="keys">
-  <div><b>Левый джойстик</b> — движение</div><div><b>Правый джойстик</b> — обзор</div>
-  <div><b>ОГОНЬ</b> — стрельба</div><div><b>R</b> — перезарядка</div>
-  <div><b>ПРИСЕД</b> — присесть</div><div><b>ПРИЦЕЛ</b> — оптика AWP</div>
-  <div><b>ПРЫЖОК</b> — прыжок</div><div><b>МАГАЗИН</b> — покупка</div>
+<!-- Лобби -->
+<div id="overlay">
+ <div class="menu">
+  <div class="brand">STRIKE ARENA / LOBBY</div>
+  <h1>ДОБРО ПОЖАЛОВАТЬ<br>В ЛОББИ</h1>
+  <p>Выберите режим и нажмите «В БОЙ». На ПК захват мыши произойдёт автоматически, на телефоне появятся джойстики.</p>
+
+  <div class="lobby-stats">
+   <div class="lobby-stat"><small>ПОБЕДЫ</small><strong id="statWins">0</strong></div>
+   <div class="lobby-stat"><small>УБИЙСТВА</small><strong id="statKills">0</strong></div>
+   <div class="lobby-stat"><small>БАЛАНС</small><strong id="statMoney">$800</strong></div>
+  </div>
+
+  <div class="lobby-modes">
+   <button class="mode-btn active" data-mode="training">ТРЕНИРОВКА</button>
+   <button class="mode-btn" data-mode="classic">КЛАССИКА</button>
+  </div>
+
+  <button class="primary" id="start">В БОЙ</button>
+
+  <div class="keys">
+   <div><b>WASD</b> — движение</div><div><b>Мышь</b> — прицеливание</div>
+   <div><b>ЛКМ</b> — стрельба</div><div><b>R</b> — перезарядка</div>
+   <div><b>1–5</b> — смена оружия</div><div><b>B</b> — магазин</div>
+   <div><b>ПКМ</b> — прицел AWP</div><div><b>Space</b> — прыжок</div>
+  </div>
  </div>
-</div></div>
+</div>
+
+<!-- Магазин -->
 <div id="buyMenu"><div class="buy-panel">
  <h2>МАГАЗИН</h2>
  <div class="money-display">Баланс: <span id="buyMoney">$800</span></div>
  <div class="buy-items" id="buyItems"></div>
- <button id="closeBuy" style="width:100%;padding:10px;background:#333;border:none;color:#fff;border-radius:6px;cursor:pointer;font-size:13px">ЗАКРЫТЬ</button>
+ <button class="buy-close" id="closeBuy">ЗАКРЫТЬ</button>
 </div></div>
+
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
 const $ = id => document.getElementById(id);
-const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || 'ontouchstart' in window;
+const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || ('ontouchstart' in window && window.innerWidth < 1024);
 const root = $('game');
+
+// --- Загрузочный прогресс ---
+let loadPct = 0;
+const loadTimer = setInterval(()=>{
+ loadPct = Math.min(100, loadPct + 8 + Math.random()*14);
+ $('loaderFill').style.width = loadPct + '%';
+ $('loaderStatus').textContent = loadPct < 40 ? 'ЗАГРУЗКА РЕСУРСОВ...' : loadPct < 80 ? 'ПОСТРОЕНИЕ КАРТЫ...' : 'ПОДГОТОВКА БОТОВ...';
+ if(loadPct >= 100){
+  clearInterval(loadTimer);
+  $('loaderStatus').textContent = 'ГОТОВО';
+  setTimeout(()=>{ $('loadingBg').classList.add('hidden'); }, 350);
+ }
+}, 140);
+
+// --- Сцена ---
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9ba9ad);
-scene.fog = new THREE.Fog(0x9ba9ad, 20, isMobile?55:82);
+scene.fog = new THREE.Fog(0x9ba9ad, 20, isMobile ? 55 : 82);
 const camera = new THREE.PerspectiveCamera(76, innerWidth/innerHeight, .1, 120);
 camera.position.set(0, 1.7, 10);
 const renderer = new THREE.WebGLRenderer({antialias:!isMobile, powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile?1.0:1.6));
+renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.0 : 1.6));
 renderer.setSize(innerWidth, innerHeight);
-if(!isMobile){
- renderer.shadowMap.enabled = true;
- renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-}
+if(!isMobile){ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe4edf2, 0x5c604f, isMobile?2.2:1.9));
-const sun = new THREE.DirectionalLight(0xffe2b9, isMobile?1.6:2.0);
+scene.add(new THREE.HemisphereLight(0xe4edf2, 0x5c604f, isMobile ? 2.2 : 1.9));
+const sun = new THREE.DirectionalLight(0xffe2b9, isMobile ? 1.6 : 2.0);
 sun.position.set(-12, 24, 10);
 if(!isMobile){ sun.castShadow = true; sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-34; sun.shadow.camera.right=34; sun.shadow.camera.top=34; sun.shadow.camera.bottom=-34; }
 scene.add(sun);
 
-// На мобильных используем более дешёвые материалы
-const material = (color, roughness=.86) => isMobile
- ? new THREE.MeshLambertMaterial({color})
- : new THREE.MeshStandardMaterial({color, roughness});
+const material = (color, roughness=.86) => isMobile ? new THREE.MeshLambertMaterial({color}) : new THREE.MeshStandardMaterial({color, roughness});
 const sand=material(0xb5a17e), wall=material(0x99988a), dark=material(0x424b4d), wood=material(0x796447), metal=material(0x30383d,.48);
 const obstacles=[];
 function block(x,y,z,sx,sy,sz,m,solid=true){
@@ -160,7 +242,7 @@ let weaponIndex=0,ammo=weaponDefs[0].mag,reserve=weaponDefs[0].reserve,scoped=fa
 const ammoState=weaponDefs.map(w=>({ammo:w.mag,reserve:w.reserve}));
 const gun=new THREE.Group(); camera.add(gun); scene.add(camera);
 function buildWeaponModel(){
- while(gun.children.length)gun.remove(gun.children[0]);
+ while(gun.children.length) gun.remove(gun.children[0]);
  const d=weaponDefs[weaponIndex],bodyMat=material(d.color,.42),gripMat=material(d.wood,.78),black=material(0x171b1e,.38);
  const body=new THREE.Mesh(new THREE.BoxGeometry(.22,.18,weaponIndex===2?1.05:.72),bodyMat);gun.add(body);
  const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.032,.038,weaponIndex===2?.9:.62,9),black);barrel.rotation.x=Math.PI/2;barrel.position.set(0,.015,weaponIndex===2?-.77:-.55);gun.add(barrel);
@@ -193,7 +275,8 @@ function spawnBot(x,z){
 function clearBots(){for(const b of bots)scene.remove(b);bots.length=0;}
 function spawnAllBots(){clearBots();spawnPoints.forEach(p=>spawnBot(...p));}
 
-let money=800, roundActive=false, roundTime=100, ctScore=0, tScore=0, playing=false, locked=false, reloading=false;
+let money=800, roundActive=false, roundTime=100, ctScore=0, tScore=0, totalKills=0, totalWins=0;
+let playing=false, locked=false, reloading=false;
 let health=100,armor=100;
 let yaw=0,pitch=0,lastShot=0,shotKick=0,moveBob=0,verticalVelocity=0,onGround=true,isCrouched=false,triggerHeld=false;
 const raycaster=new THREE.Raycaster();
@@ -204,8 +287,9 @@ const keys={};
 function showToast(message){ $('toast').textContent=message; $('toast').style.opacity=1; clearTimeout(showToast.timeout); showToast.timeout=setTimeout(()=>$('toast').style.opacity=0,1500); }
 function updateAmmo(){ $('ammo').textContent=ammo; $('reserve').textContent=reserve; }
 function updateVitals(){ $('health').textContent=health; $('armor').textContent=armor; }
-function updateMoney(){ $('money').textContent='$'+money; $('buyMoney').textContent='$'+money; }
+function updateMoney(){ $('money').textContent='$'+money; $('buyMoney').textContent='$'+money; $('statMoney').textContent='$'+money; }
 function showMessage(message){ $('message').textContent=message; $('message').style.opacity=1; clearTimeout(showMessage.timeout); showMessage.timeout=setTimeout(()=>$('message').style.opacity=0,850); }
+function updateLobbyStats(){ $('statWins').textContent=totalWins; $('statKills').textContent=totalKills; $('statMoney').textContent='$'+money; }
 
 function startRound(){
  roundActive=true; roundTime=100; health=100; armor=100;
@@ -216,9 +300,9 @@ function startRound(){
 }
 function endRound(win){
  roundActive=false; playing=false; if(!isMobile) document.exitPointerLock();
- if(win){ ctScore++; money+=3250; showMessage('ПОБЕДА! +$3250'); }
+ if(win){ ctScore++; totalWins++; money+=3250; showMessage('ПОБЕДА! +$3250'); }
  else { tScore++; money+=1400; showMessage('ПОРАЖЕНИЕ'); }
- $('ctScore').textContent=ctScore; $('tScore').textContent=tScore; updateMoney();
+ $('ctScore').textContent=ctScore; $('tScore').textContent=tScore; updateMoney(); updateLobbyStats();
  setTimeout(()=>{ startRound(); }, 3000);
 }
 function openBuyMenu(){
@@ -237,7 +321,7 @@ function openBuyMenu(){
  items.forEach(item=>{
   const div=document.createElement('div'); div.className='buy-item';
   div.innerHTML=`<div class="name">${item.name}</div><div class="price">$${item.price}</div>`;
-  div.onclick=()=>{ item.action(); updateBuyMenu(); };
+  div.onclick=(e)=>{ e.stopPropagation(); item.action(); updateBuyMenu(); };
   container.appendChild(div);
  });
  updateBuyMenu();
@@ -251,21 +335,38 @@ function buyWeapon(idx){
  if(weaponIndex===idx){ ammo=w.mag; reserve=w.reserve; updateAmmo(); }
  showToast('КУПЛЕНО: '+w.name);
 }
-$('closeBuy').onclick=()=>{
+
+// --- Кнопка ЗАКРЫТЬ магазин ---
+$('closeBuy').addEventListener('click', (e)=>{
+ e.preventDefault(); e.stopPropagation();
  $('buyMenu').style.display='none';
- if(!isMobile){ renderer.domElement.requestPointerLock(); } else { if(!playing) playing=true; }
-};
-
-$('start').addEventListener('click',()=>{
- $('overlay').style.display='none'; playing=true;
- if(isMobile){ $('mobileControls').classList.add('active'); startRound(); }
- else { startRound(); renderer.domElement.requestPointerLock(); }
+ if(!isMobile){ try{ renderer.domElement.requestPointerLock(); }catch(_){} }
 });
 
-// --- Управление мышью (ПК) ---
-document.addEventListener('pointerlockchange',()=>{
- locked=document.pointerLockElement===renderer.domElement;
+// --- Кнопка СТАРТ ---
+$('start').addEventListener('click', (e)=>{
+ e.preventDefault();
+ $('overlay').style.display='none';
+ playing=true;
+ if(isMobile){
+  $('mobileControls').classList.add('active');
+  startRound();
+ } else {
+  startRound();
+  try{ renderer.domElement.requestPointerLock(); }catch(_){}
+ }
 });
+
+// --- Режимы в лобби ---
+document.querySelectorAll('.mode-btn').forEach(btn=>{
+ btn.addEventListener('click', ()=>{
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+ });
+});
+
+// --- ПК управление ---
+document.addEventListener('pointerlockchange',()=>{ locked=document.pointerLockElement===renderer.domElement; });
 document.addEventListener('mousemove',e=>{
  if(!locked)return;
  yaw-=e.movementX*.0022; pitch-=e.movementY*.0022;
@@ -278,7 +379,7 @@ document.addEventListener('keydown',e=>{
  if(e.code.startsWith('Digit'))switchWeapon(Number(e.code.slice(5))-1);
  if(e.code==='Space'&&onGround&&locked){verticalVelocity=5.1;onGround=false;}
  if(e.code==='ControlLeft'||e.code==='ControlRight')isCrouched=true;
- if(e.code==='KeyB'){ if(roundActive){ if($('buyMenu').style.display==='grid'){ $('buyMenu').style.display='none'; if(playing) renderer.domElement.requestPointerLock(); } else openBuyMenu(); } }
+ if(e.code==='KeyB'){ if(roundActive){ if($('buyMenu').style.display==='grid'){ $('buyMenu').style.display='none'; if(playing) { try{renderer.domElement.requestPointerLock();}catch(_){} } } else openBuyMenu(); } }
 });
 document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ControlLeft'||e.code==='ControlRight')isCrouched=false;if(e.code==='Mouse0')triggerHeld=false;});
 document.addEventListener('mousedown',e=>{if(e.button===0){triggerHeld=true;shoot()}if(e.button===2){toggleScope();}});
@@ -318,7 +419,7 @@ function shoot(){
  if(headshot)showToast('В ГОЛОВУ!');
  if(target.userData.hp<=0){
   target.userData.alive=false;scene.remove(target);
-  money+=300; updateMoney();
+  money+=300; totalKills++; updateMoney(); updateLobbyStats();
   showMessage(headshot?'УБИЙСТВО В ГОЛОВУ':'ПРОТИВНИК УСТРАНЁН');
   if(bots.every(b=>!b.userData.alive)){ endRound(true); }
  }
@@ -375,26 +476,26 @@ function updateBots(dt,time){
 }
 
 // --- Мобильные джойстики ---
-let moveTouchId=null, lookTouchId=null, moveVec={x:0,y:0};
+let moveVec={x:0,y:0};
 function setupJoystick(el, onMove, onEnd){
  const knob = el.querySelector('.knob');
- let rect = null, activeId = null, center = {x:0,y:0};
+ let activeId = null, center = {x:0,y:0}, maxR=50;
  el.addEventListener('touchstart', e=>{
   e.preventDefault();
   const t = e.changedTouches[0]; activeId = t.identifier;
-  rect = el.getBoundingClientRect();
+  const rect = el.getBoundingClientRect();
   center = {x: rect.left + rect.width/2, y: rect.top + rect.height/2};
+  maxR = rect.width/2 - 8;
  }, {passive:false});
  el.addEventListener('touchmove', e=>{
   e.preventDefault();
   for(const t of e.changedTouches){
    if(t.identifier !== activeId) continue;
    let dx = t.clientX - center.x, dy = t.clientY - center.y;
-   const max = rect.width/2 - 10;
    const len = Math.hypot(dx,dy);
-   if(len > max){ dx = dx/len*max; dy = dy/len*max; }
+   if(len > maxR){ dx = dx/len*maxR; dy = dy/len*maxR; }
    knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-   onMove(dx/max, dy/max);
+   onMove(dx/maxR, dy/maxR);
   }
  }, {passive:false});
  const end = e=>{
@@ -413,7 +514,6 @@ if(isMobile){
   pitch = Math.max(-1.35, Math.min(1.35, pitch));
   camera.rotation.set(pitch, yaw, 0, 'YXZ');
  }, ()=>{});
- // Кнопки
  $('btnFire').addEventListener('touchstart', e=>{ e.preventDefault(); triggerHeld=true; shoot(); }, {passive:false});
  $('btnFire').addEventListener('touchend', e=>{ e.preventDefault(); triggerHeld=false; }, {passive:false});
  $('btnJump').addEventListener('touchstart', e=>{ e.preventDefault(); if(onGround){verticalVelocity=5.1;onGround=false;} }, {passive:false});
@@ -421,13 +521,13 @@ if(isMobile){
  $('btnScope').addEventListener('touchstart', e=>{ e.preventDefault(); toggleScope(); }, {passive:false});
  $('btnCrouch').addEventListener('touchstart', e=>{ e.preventDefault(); isCrouched=!isCrouched; showToast(isCrouched?'ПРИСЕД':'ВСТАЛ'); }, {passive:false});
  $('btnBuy').addEventListener('touchstart', e=>{ e.preventDefault(); openBuyMenu(); }, {passive:false});
+ $('btnSwitch').addEventListener('touchstart', e=>{ e.preventDefault(); switchWeapon((weaponIndex+1)%weaponDefs.length); }, {passive:false});
 }
 
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
  if(playing && roundActive){
-  // Движение с джойстика
   if(isMobile){
    const fwd = moveVec.y * -1;
    const strafe = moveVec.x;
@@ -453,7 +553,7 @@ addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
  renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile?1.0:1.6)); renderer.setSize(innerWidth,innerHeight);
 });
-updateAmmo();updateVitals();updateMoney();
+updateAmmo();updateVitals();updateMoney();updateLobbyStats();
 </script>
 </body>
 </html>
