@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Strike Arena — Browser FPS</title>
+<title>Strike Arena — Browser FPS v2</title>
 <style>
-:root{color-scheme:dark;--gold:#e7b64b;--panel:rgba(9,14,18,.88);--muted:#aab4bc}
+:root{color-scheme:dark;--gold:#e7b64b;--panel:rgba(9,14,18,.88);--muted:#aab4bc;--green:#5cd65c;--red:#ff5252}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111a20;font-family:Inter,Segoe UI,Arial,sans-serif;color:#f4f6f7}
 #game{position:fixed;inset:0}canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 4px #000}
@@ -24,7 +24,15 @@
 .brand{font-size:12px;letter-spacing:4px;color:var(--gold);font-weight:800}.menu h1{font-size:40px;line-height:1;margin:12px 0}.menu p{color:#b6c0c8;line-height:1.55;font-size:14px}.menu button{border:0;background:var(--gold);color:#171717;padding:14px 22px;font-weight:900;letter-spacing:1px;border-radius:5px;cursor:pointer;margin-top:12px;width:100%}.menu button:hover{filter:brightness(1.1)}
 .keys{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;color:#aab3bb;font-size:12px}.keys b{color:#fff}
 #toast{position:fixed;top:16px;right:16px;background:#101820ef;padding:10px 14px;border:1px solid #ffffff22;border-radius:6px;color:#dce4e9;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:8}
-@media(max-width:600px){.top{gap:10px;padding:8px 12px}.team{font-size:9px}.score{font-size:18px}.bottom-left{left:8px;bottom:10px;gap:5px}.stat{min-width:65px;padding:7px}.stat strong{font-size:19px}.bottom-right{right:8px;bottom:10px;padding:7px}.ammo{font-size:19px}#hint{display:none}.menu h1{font-size:32px}}
+#buyMenu{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.8);z-index:10}
+.buy-panel{width:min(500px,90vw);background:#141d24;border:1px solid #ffffff33;border-radius:12px;padding:24px}
+.buy-panel h2{margin-top:0;color:var(--gold);text-align:center}
+.buy-items{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.buy-item{background:#1f2a33;padding:12px;border-radius:8px;cursor:pointer;border:1px solid transparent;transition:0.15s}
+.buy-item:hover{border-color:var(--gold)}
+.buy-item .name{font-weight:700}.buy-item .price{color:var(--gold);font-size:13px}
+.money-display{text-align:center;font-size:20px;margin-bottom:10px;color:var(--green)}
+@media(max-width:600px){.top{gap:10px;padding:8px 12px}.team{font-size:9px}.score{font-size:18px}.bottom-left{left:8px;bottom:10px;gap:5px}.stat{min-width:65px;padding:7px}.stat strong{font-size:19px}.bottom-right{right:8px;bottom:10px;padding:7px}.ammo{font-size:19px}#hint{display:none}.menu h1{font-size:32px}.buy-items{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -32,41 +40,46 @@
 <div id="hud">
  <div class="top">
   <div><div class="team">СПЕЦНАЗ</div><div class="score" id="ctScore">0</div></div>
-  <div class="timer" id="timer">02:00</div>
+  <div class="timer" id="timer">01:40</div>
   <div><div class="team">ТЕРРОРИСТЫ</div><div class="score" id="tScore">0</div></div>
  </div>
  <div id="crosshair"></div><div id="message">ПРОТИВНИК УСТРАНЁН</div>
  <div class="bottom-left">
   <div class="stat"><small>ЗДОРОВЬЕ</small><strong id="health">100</strong></div>
   <div class="stat"><small>БРОНЯ</small><strong id="armor">100</strong></div>
+  <div class="stat"><small>ДЕНЬГИ</small><strong id="money">$800</strong></div>
  </div>
  <div class="bottom-right"><div class="weapon" id="weaponName">AK-47</div><div class="weapon-sub" id="weaponType">ШТУРМОВАЯ ВИНТОВКА</div><div class="ammo"><span id="ammo">30</span> <span>/ <span id="reserve">90</span></span></div></div>
- <div id="hint">WASD — движение · Мышь — обзор · ЛКМ — огонь · 1–5 — оружие · R — перезарядка · Ctrl — присесть · ПКМ — прицел</div>
+ <div id="hint">WASD — движение · Мышь — обзор · ЛКМ — огонь · 1–5 — оружие · R — перезарядка · Ctrl — присесть · ПКМ — прицел · B — магазин</div>
 </div>
 <div id="toast"></div><div class="scope" id="scope"><div class="scope-dot"></div></div>
 <div id="overlay"><div class="menu">
- <div class="brand">STRIKE ARENA / TRAINING BUILD</div>
+ <div class="brand">STRIKE ARENA / V2</div>
  <h1>ПОЛИГОН<br>ОТКРЫТ</h1>
- <p>Первый браузерный FPS-прототип: вид от первого лица, тренировочная карта, боты, стрельба и перезарядка. Нажми «Начать», затем кликни по игровому окну, чтобы захватить мышь.</p>
+ <p>Полноценный соревновательный цикл: экономика, покупка оружия, раунды и активные боты с ИИ. Нажми «Начать», затем кликни по окну для захвата мыши.</p>
  <button id="start">НАЧАТЬ ТРЕНИРОВКУ</button>
  <div class="keys">
   <div><b>W A S D</b> — движение</div><div><b>Мышь</b> — прицеливание</div>
   <div><b>ЛКМ</b> — стрельба</div><div><b>R</b> — перезарядка</div>
   <div><b>Shift / Ctrl</b> — бег / присесть</div><div><b>ПКМ</b> — прицел AWP</div><div><b>1–5</b> — смена оружия</div><div><b>Space</b> — прыжок</div>
+  <div><b>B</b> — магазин</div><div><b>Esc</b> — пауза</div>
  </div>
+</div></div>
+<div id="buyMenu"><div class="buy-panel">
+ <h2>МАГАЗИН</h2>
+ <div class="money-display">Баланс: <span id="buyMoney">$800</span></div>
+ <div class="buy-items" id="buyItems"></div>
+ <button id="closeBuy" style="width:100%;padding:10px;background:#333;border:none;color:#fff;border-radius:6px;cursor:pointer">ЗАКРЫТЬ (B)</button>
 </div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
 const $ = id => document.getElementById(id);
 const root = $('game');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9ba9ad);
 scene.fog = new THREE.Fog(0x9ba9ad, 30, 82);
-
 const camera = new THREE.PerspectiveCamera(76, innerWidth/innerHeight, .1, 120);
 camera.position.set(0, 1.7, 10);
-
 const renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
 renderer.setSize(innerWidth, innerHeight);
@@ -76,16 +89,11 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 root.appendChild(renderer.domElement);
-
 scene.add(new THREE.HemisphereLight(0xe4edf2, 0x5c604f, 1.9));
 const sun = new THREE.DirectionalLight(0xffe2b9, 2.0);
-sun.position.set(-12, 24, 10);
-sun.castShadow = true;
-sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left = -34; sun.shadow.camera.right = 34;
-sun.shadow.camera.top = 34; sun.shadow.camera.bottom = -34;
+sun.position.set(-12, 24, 10); sun.castShadow = true; sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left = -34; sun.shadow.camera.right = 34; sun.shadow.camera.top = 34; sun.shadow.camera.bottom = -34;
 scene.add(sun);
-
 const material = (color, roughness=.86) => new THREE.MeshStandardMaterial({color, roughness});
 const sand=material(0xb5a17e), wall=material(0x99988a), dark=material(0x424b4d), wood=material(0x796447), metal=material(0x30383d,.48);
 const obstacles=[];
@@ -97,25 +105,21 @@ function block(x,y,z,sx,sy,sz,m,solid=true){
 }
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),sand);
 ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
-
-// Закрытая тренировочная площадка
 block(0,3,-25,54,6,1,wall); block(0,3,25,54,6,1,wall);
 block(-27,3,0,1,6,50,wall); block(27,3,0,1,6,50,wall);
-// Внутренние стены и укрытия
 block(-9,1.3,-4,8,2.6,2,wall); block(10,1.1,5,7,2.2,2,wall);
 block(0,.85,-12,4,1.7,3,wood); block(15,.85,-8,3,1.7,3,wood);
 block(-16,.85,9,4,1.7,3,wood); block(-19,2,-1,1.4,4,8,dark); block(19,2,0,1.4,4,8,dark);
 for(const [x,z] of [[-19,-17],[19,-17],[-19,17],[19,17]]) block(x,3.8,z,6,7.6,5,dark);
-// Декоративные полосы на полу
 for(let i=-20;i<=20;i+=5){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.045,.012,42),metal);stripe.position.set(i,.008,0);scene.add(stripe)}
 
-// Арсенал: характеристики отличаются скорострельностью, уроном, магазином и точностью.
+// --- Оружие с ценами ---
 const weaponDefs=[
- {name:'AK-47',type:'ШТУРМОВАЯ ВИНТОВКА',mag:30,reserve:90,damage:34,rate:105,reload:1900,spread:.0045,recoil:.055,auto:true,color:0x30383d,wood:0x796447},
- {name:'M4A1-S',type:'ШТУРМОВАЯ ВИНТОВКА',mag:20,reserve:80,damage:29,rate:92,reload:1750,spread:.0035,recoil:.038,auto:true,color:0x28383a,wood:0x343b37},
- {name:'AWP',type:'СНАЙПЕРСКАЯ ВИНТОВКА',mag:5,reserve:30,damage:115,rate:900,reload:2600,spread:.0004,recoil:.15,auto:false,color:0x343c40,wood:0x6a705e},
- {name:'DESERT EAGLE',type:'ПИСТОЛЕТ',mag:7,reserve:35,damage:65,rate:340,reload:1700,spread:.009,recoil:.11,auto:false,color:0x8c9699,wood:0x292d30},
- {name:'GLOCK-18',type:'ПИСТОЛЕТ',mag:20,reserve:80,damage:22,rate:125,reload:1500,spread:.008,recoil:.035,auto:true,color:0x252a2d,wood:0x34383a}
+ {name:'AK-47',type:'ШТУРМОВАЯ ВИНТОВКА',mag:30,reserve:90,damage:34,rate:105,reload:1900,spread:.0045,recoil:.055,auto:true,color:0x30383d,wood:0x796447,price:2700},
+ {name:'M4A1-S',type:'ШТУРМОВАЯ ВИНТОВКА',mag:20,reserve:80,damage:29,rate:92,reload:1750,spread:.0035,recoil:.038,auto:true,color:0x28383a,wood:0x343b37,price:3100},
+ {name:'AWP',type:'СНАЙПЕРСКАЯ ВИНТОВКА',mag:5,reserve:30,damage:115,rate:900,reload:2600,spread:.0004,recoil:.15,auto:false,color:0x343c40,wood:0x6a705e,price:4750},
+ {name:'DESERT EAGLE',type:'ПИСТОЛЕТ',mag:7,reserve:35,damage:65,rate:340,reload:1700,spread:.009,recoil:.11,auto:false,color:0x8c9699,wood:0x292d30,price:700},
+ {name:'GLOCK-18',type:'ПИСТОЛЕТ',mag:20,reserve:80,damage:22,rate:125,reload:1500,spread:.008,recoil:.035,auto:true,color:0x252a2d,wood:0x34383a,price:200}
 ];
 let weaponIndex=0,ammo=weaponDefs[0].mag,reserve=weaponDefs[0].reserve,scoped=false;
 const ammoState=weaponDefs.map(w=>({ammo:w.mag,reserve:w.reserve}));
@@ -138,6 +142,7 @@ function switchWeapon(index){
  buildWeaponModel();updateAmmo();showToast('ВЫБРАНО: '+weaponDefs[index].name);
 }
 
+// --- Боты с ИИ ---
 const bots=[];
 const botBody=material(0x85513d), botHead=material(0xc18d6c), botVest=material(0x3e4a4b);
 const spawnPoints=[[-14,-8],[13,-13],[17,11],[-13,14],[2,-19],[4,9]];
@@ -147,17 +152,27 @@ function spawnBot(x,z){
  const vest=new THREE.Mesh(new THREE.BoxGeometry(.56,.56,.3),botVest); vest.position.set(0,1.08,.02); group.add(vest);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.21,12,10),botHead); head.position.y=1.65; head.castShadow=true; group.add(head);
  const legs=new THREE.Mesh(new THREE.BoxGeometry(.46,.52,.29),dark); legs.position.y=.36; group.add(legs);
- group.position.set(x,0,z); group.userData={hp:100,alive:true,phase:Math.random()*6,homeX:x,homeZ:z};
+ group.position.set(x,0,z);
+ group.userData={hp:100,alive:true,phase:Math.random()*6,homeX:x,homeZ:z,target:null,lastShot:0,dir:new THREE.Vector3()};
  scene.add(group); bots.push(group);
 }
-spawnPoints.forEach(p=>spawnBot(...p));
+function clearBots(){for(const b of bots)scene.remove(b);bots.length=0;}
+function spawnAllBots(){clearBots();spawnPoints.forEach(p=>spawnBot(...p));}
 
-const keys={};
-let yaw=0,pitch=0,locked=false,playing=false,reloading=false;
-let health=100,armor=100,roundTime=120,kills=0,lastShot=0,shotKick=0,moveBob=0,verticalVelocity=0,onGround=true,isCrouched=false,triggerHeld=false;
+// --- Экономика и раунды ---
+let money=800;
+let roundActive=false;
+let roundTime=100;
+let ctScore=0, tScore=0;
+let playing=false;
+let locked=false;
+let reloading=false;
+let health=100,armor=100;
+let yaw=0,pitch=0,lastShot=0,shotKick=0,moveBob=0,verticalVelocity=0,onGround=true,isCrouched=false,triggerHeld=false;
 const raycaster=new THREE.Raycaster();
 const clock=new THREE.Clock();
 const playerRadius=.42;
+const keys={};
 
 function showToast(message){
  $('toast').textContent=message; $('toast').style.opacity=1;
@@ -165,18 +180,70 @@ function showToast(message){
 }
 function updateAmmo(){ $('ammo').textContent=ammo; $('reserve').textContent=reserve; }
 function updateVitals(){ $('health').textContent=health; $('armor').textContent=armor; }
+function updateMoney(){ $('money').textContent='$'+money; $('buyMoney').textContent='$'+money; }
 function showMessage(message){
  $('message').textContent=message; $('message').style.opacity=1;
  clearTimeout(showMessage.timeout); showMessage.timeout=setTimeout(()=>$('message').style.opacity=0,850);
 }
-function startGame(){
- $('overlay').style.display='none'; playing=true;
- renderer.domElement.requestPointerLock();
+
+function startRound(){
+ roundActive=true; roundTime=100; health=100; armor=100;
+ updateVitals(); spawnAllBots();
+ camera.position.set(0,1.7,10); yaw=0; pitch=0; camera.rotation.set(0,0,0);
+ money=Math.max(money,800); updateMoney();
+ openBuyMenu();
+ showToast('РАУНД НАЧАЛСЯ');
 }
-$('start').addEventListener('click',startGame);
+function endRound(win){
+ roundActive=false; playing=false; document.exitPointerLock();
+ if(win){ ctScore++; money+=3250; showMessage('ПОБЕДА! +$3250'); }
+ else { tScore++; money+=1400; showMessage('ПОРАЖЕНИЕ'); }
+ $('ctScore').textContent=ctScore; $('tScore').textContent=tScore; updateMoney();
+ setTimeout(()=>{ startRound(); }, 3000);
+}
+function openBuyMenu(){
+ if(!roundActive) return;
+ $('buyMenu').style.display='grid';
+ document.exitPointerLock();
+ // Рендер предметов
+ const items = [
+  {name:'AK-47', price:2700, action:()=>buyWeapon(0)},
+  {name:'M4A1-S', price:3100, action:()=>buyWeapon(1)},
+  {name:'AWP', price:4750, action:()=>buyWeapon(2)},
+  {name:'Desert Eagle', price:700, action:()=>buyWeapon(3)},
+  {name:'Glock-18', price:200, action:()=>buyWeapon(4)},
+  {name:'Броня +100', price:650, action:()=>{ if(money>=650){money-=650;armor=100;updateVitals();updateMoney();showToast('БРОНЯ КУПЛЕНА');}}}
+ ];
+ const container = $('buyItems'); container.innerHTML='';
+ items.forEach(item=>{
+  const div=document.createElement('div'); div.className='buy-item';
+  div.innerHTML=`<div class="name">${item.name}</div><div class="price">$${item.price}</div>`;
+  div.onclick=()=>{ item.action(); updateBuyMenu(); };
+  container.appendChild(div);
+ });
+ updateBuyMenu();
+}
+function updateBuyMenu(){
+ $('buyMoney').textContent='$'+money;
+}
+function buyWeapon(idx){
+ const w=weaponDefs[idx];
+ if(money<w.price){ showToast('НЕДОСТАТОЧНО СРЕДСТВ'); return; }
+ money-=w.price; updateMoney();
+ ammoState[idx]={ammo:w.mag,reserve:w.reserve};
+ if(weaponIndex===idx){ ammo=w.mag; reserve=w.reserve; updateAmmo(); }
+ showToast('КУПЛЕНО: '+w.name);
+}
+$('closeBuy').onclick=()=>{ $('buyMenu').style.display='none'; if(playing) renderer.domElement.requestPointerLock(); else { playing=true; renderer.domElement.requestPointerLock(); } };
+
+$('start').addEventListener('click',()=>{
+ $('overlay').style.display='none'; playing=true; startRound();
+ renderer.domElement.requestPointerLock();
+});
+
 document.addEventListener('pointerlockchange',()=>{
  locked=document.pointerLockElement===renderer.domElement;
- if(playing&&!locked) $('overlay').style.display='grid';
+ if(playing&&!locked&&!roundActive) { /* overlay already shown */ }
 });
 document.addEventListener('mousemove',e=>{
  if(!locked)return;
@@ -190,6 +257,7 @@ document.addEventListener('keydown',e=>{
  if(e.code.startsWith('Digit'))switchWeapon(Number(e.code.slice(5))-1);
  if(e.code==='Space'&&onGround&&locked){verticalVelocity=5.1;onGround=false;}
  if(e.code==='ControlLeft'||e.code==='ControlRight')isCrouched=true;
+ if(e.code==='KeyB'){ if(roundActive){ if($('buyMenu').style.display==='grid'){ $('buyMenu').style.display='none'; if(playing) renderer.domElement.requestPointerLock(); } else openBuyMenu(); } }
 });
 document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ControlLeft'||e.code==='ControlRight')isCrouched=false;if(e.code==='Mouse0')triggerHeld=false;});
 document.addEventListener('mousedown',e=>{if(e.button===0){triggerHeld=true;shoot()}if(e.button===2){if(weaponIndex===2){scoped=!scoped;$('scope').style.display=scoped?'block':'none';camera.fov=scoped?22:76;camera.updateProjectionMatrix();}}});
@@ -225,14 +293,26 @@ function shoot(){
  target.userData.hp-=headshot?d.damage*2.5:d.damage;
  if(headshot)showToast('В ГОЛОВУ!');
  if(target.userData.hp<=0){
-  target.userData.alive=false;scene.remove(target);kills++;
-  $('ctScore').textContent=kills;showMessage(headshot?'УБИЙСТВО В ГОЛОВУ':'ПРОТИВНИК УСТРАНЁН');
-  if(kills%3===0){reserve+=d.mag;ammoState[weaponIndex]={ammo,reserve};updateAmmo();showToast('+'+d.mag+' ПАТРОНОВ');}
-  if(bots.every(b=>!b.userData.alive))setTimeout(()=>{spawnPoints.forEach(p=>spawnBot(...p));showToast('НОВАЯ ВОЛНА ПРОТИВНИКОВ')},1100);
+  target.userData.alive=false;scene.remove(target);
+  money+=300; updateMoney();
+  showMessage(headshot?'УБИЙСТВО В ГОЛОВУ':'ПРОТИВНИК УСТРАНЁН');
+  if(bots.every(b=>!b.userData.alive)){ endRound(true); }
  }
 }
-
-// Проверка столкновения игрока с укрытиями и стенами
+// Бот стреляет по игроку
+function botShoot(bot){
+ const now=performance.now();
+ if(now-bot.userData.lastShot<800) return;
+ bot.userData.lastShot=now;
+ // Проверка дистанции и видимости (упрощённо)
+ const dist=camera.position.distanceTo(bot.position);
+ if(dist<30 && Math.random()<0.5){
+  const dmg=8;
+  if(armor>0){ armor-=dmg; if(armor<0)armor=0; } else { health-=dmg; }
+  if(health<=0){ health=0; updateVitals(); endRound(false); }
+  updateVitals();
+ }
+}
 function blocked(x,z){
  if(Math.abs(x)>25.8||Math.abs(z)>23.8)return true;
  return obstacles.some(o=>Math.abs(x-o.x)<o.hx+playerRadius&&Math.abs(z-o.z)<o.hz+playerRadius);
@@ -254,20 +334,35 @@ function updateBots(dt,time){
  for(const bot of bots){
   if(!bot.userData.alive)continue;
   const u=bot.userData;
-  bot.position.x=u.homeX+Math.sin(time*.8+u.phase)*.45;
-  bot.position.z=u.homeZ+Math.cos(time*.65+u.phase)*.35;
-  bot.rotation.y=Math.atan2(camera.position.x-bot.position.x,camera.position.z-bot.position.z);
+  // ИИ: патрулирование + преследование игрока
+  const toPlayer = new THREE.Vector3().subVectors(camera.position, bot.position);
+  const dist = toPlayer.length();
+  if(dist < 25){
+   // Преследование
+   const dir = toPlayer.clone().normalize();
+   const speed = 2.2;
+   const nx = bot.position.x + dir.x * speed * dt;
+   const nz = bot.position.z + dir.z * speed * dt;
+   if(!blocked(nx, bot.position.z)) bot.position.x = nx;
+   if(!blocked(bot.position.x, nz)) bot.position.z = nz;
+   bot.lookAt(camera.position.x, bot.position.y, camera.position.z);
+   botShoot(bot);
+  } else {
+   // Патрулирование вокруг дома
+   bot.position.x = u.homeX + Math.sin(time*.8+u.phase)*1.5;
+   bot.position.z = u.homeZ + Math.cos(time*.65+u.phase)*1.2;
+  }
  }
 }
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
- if(playing){
+ if(playing && roundActive){
   movePlayer(dt); updateBots(dt,time);if(triggerHeld&&weaponDefs[weaponIndex].auto)shoot();
   roundTime=Math.max(0,roundTime-dt);
   const mins=Math.floor(roundTime/60),secs=Math.floor(roundTime%60);
   $('timer').textContent=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
-  if(roundTime===0){playing=false;document.exitPointerLock();showToast('ВРЕМЯ ВЫШЛО')}
+  if(roundTime===0){ endRound(false); }
  }
  shotKick=Math.max(0,shotKick-dt*.34);
  gun.position.z=(weaponIndex===2?-.9:-.65)+shotKick;
@@ -281,7 +376,7 @@ addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6)); renderer.setSize(innerWidth,innerHeight);
 });
-updateAmmo();updateVitals();
+updateAmmo();updateVitals();updateMoney();
 </script>
 </body>
 </html>
